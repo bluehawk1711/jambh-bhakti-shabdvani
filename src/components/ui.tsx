@@ -33,7 +33,9 @@ export function AppText({ children, size = 16, color, serif = false, bold = fals
         },
         style,
       ]}
-    />
+    >
+      {children}
+    </Text>
   );
 }
 
