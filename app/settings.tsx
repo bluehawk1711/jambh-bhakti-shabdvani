@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Check, Circle } from 'lucide-react-native';
+import { AppHeader, AppText, BottomNav, Card, Chip, Screen } from '../src/components/ui';
+import { useAppStore, type Appearance, type FontSize } from '../src/store';
+import { useThemeColors } from '../src/theme';
+
+const cities = ['बीकानेर', 'जोधपुर', 'नागौर', 'फलौदी', 'नई दिल्ली'];
+const reminderRows = [
+  { id: 'paush-amavasya', title: 'अमावस्या व्रत', when: 'एक दिन पहले' },
+  { id: 'melas', title: 'मेले और दिवस', when: 'सात दिन पहले' },
+  { id: 'daily-sabad', title: 'आज का सबद', when: 'रोज़ सुबह' },
+  { id: 'daily-rule', title: 'आज का नियम', when: 'रोज़ सुबह' },
+  { id: 'evening-aarti', title: 'संध्या और आरती', when: 'रोज़ सूर्यास्त पर' },
+];
+
+export default function SettingsScreen() {
+  const router = useRouter();
+  const colors = useThemeColors();
+  const city = useAppStore((state) => state.city);
+  const setCity = useAppStore((state) => state.setCity);
+  const appearance = useAppStore((state) => state.appearance);
+  const setAppearance = useAppStore((state) => state.setAppearance);
+  const fontSize = useAppStore((state) => state.fontSize);
+  const setFontSize = useAppStore((state) => state.setFontSize);
+  const reminders = useAppStore((state) => state.reminders);
+  const setReminder = useAppStore((state) => state.setReminder);
+  const [info, setInfo] = useState(false);
+  return (
+    <Screen footer={<BottomNav />} contentStyle={{ gap: 16 }}>
+      <AppHeader title="सूचनाएँ और शहर" right={<Pressable onPress={() => setInfo((value) => !value)} style={styles.help}><AppText size={13} bold color={colors.primary}>जानकारी</AppText></Pressable>} />
+      <AppText size={17} bold>तय करें कि ऐप कब याद दिलाए</AppText>
+      <Card style={{ padding: 0, overflow: 'hidden' }}>
+        {reminderRows.map((item) => {
+          const enabled = reminders[item.id] ?? false;
+          return <Pressable key={item.id} onPress={() => setReminder(item.id, !enabled)} accessibilityRole="switch" accessibilityState={{ checked: enabled }} style={[styles.reminderRow, { borderBottomColor: colors.divider }]}>
+            <View style={{ flex: 1 }}><AppText size={15} bold>{item.title}</AppText><AppText size={12} color={colors.muted}>{item.when}</AppText></View>
+            {enabled ? <Check size={21} color={colors.primary} /> : <Circle size={21} color={colors.muted} />}
+          </Pressable>;
+        })}
+      </Card>
+      {info ? <>
+        <Card tone="tint">
+          <AppText size={15} bold color={colors.primary}>सूचना अनुमति: बंद</AppText>
+          <AppText size={13} color={colors.muted}>नमूना ऐप में अनुमति नहीं माँगी जाती और अलर्ट शेड्यूल नहीं होते। याद रखने की पसंद केवल इस डिवाइस पर रहती है।</AppText>
+        </Card>
+        <Card>
+          <AppText size={13} color={colors.muted}>भविष्य API लोडिंग स्थिति · नमूना</AppText>
+          <View style={[styles.skeleton, { backgroundColor: colors.divider, width: '35%' }]} />
+          <View style={[styles.skeleton, { backgroundColor: colors.tint, width: '100%' }]} />
+          <View style={[styles.skeleton, { backgroundColor: colors.tint, width: '72%' }]} />
+        </Card>
+      </> : null}
+      <AppText size={17} bold>आपका शहर</AppText>
+      <AppText size={12} color={colors.muted}>भविष्य की वास्तविक सूर्योदय, सूर्यास्त और राहुकाल गणना शहर-आधारित होगी।</AppText>
+      <View style={styles.cityRow}>{cities.map((item) => <Chip key={item} label={item} selected={city === item} onPress={() => setCity(item)} />)}</View>
+      <Card>
+        <AppText size={17} bold>प्रदर्शन और अक्षर आकार</AppText>
+        <View style={styles.optionRow}>{(['system', 'light', 'dark'] as Appearance[]).map((item) => <Chip key={item} label={item === 'system' ? 'सिस्टम' : item === 'light' ? 'दिन' : 'रात'} selected={appearance === item} onPress={() => setAppearance(item)} />)}</View>
+        <View style={[styles.rule, { backgroundColor: colors.divider }]} />
+        <View style={styles.optionRow}><AppText size={13} color={colors.muted}>पाठ आकार</AppText>{(['small', 'medium', 'large'] as FontSize[]).map((item) => <Chip key={item} label={item === 'small' ? 'छोटा' : item === 'medium' ? 'मध्यम' : 'बड़ा'} selected={fontSize === item} onPress={() => setFontSize(item)} />)}</View>
+      </Card>
+      <Card tone="tint"><AppText size={16} bold color={colors.primary}>ऑफ़लाइन पठन उपलब्ध</AppText><AppText size={13} color={colors.muted}>शब्दवाणी, 29 नियम, भक्ति सूची और नमूना पंचांग बिना इंटरनेट के खुलते हैं।</AppText></Card>
+      <Pressable onPress={() => router.push('/saved')}><Card><AppText size={15} bold>सहेजे हुए पाठ देखें</AppText><AppText size={13} color={colors.muted}>बुकमार्क और पठन पसंद इस डिवाइस पर रखे जाते हैं।</AppText></Card></Pressable>
+      <AppText size={11} color={colors.muted}>Jambh Bhakti Shabdvani · नमूना डेटा · API उपलब्ध होने पर स्रोत जानकारी जोड़ी जाएगी।</AppText>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  help: { minHeight: 40, paddingHorizontal: 8, justifyContent: 'center' },
+  reminderRow: { minHeight: 58, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
+  cityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5, flexWrap: 'wrap' },
+  rule: { height: 1 },
+  skeleton: { height: 14, borderRadius: 8 },
+});

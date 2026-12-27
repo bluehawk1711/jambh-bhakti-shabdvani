@@ -1,0 +1,49 @@
+import { useColorScheme } from 'react-native';
+import { useAppStore } from './store';
+
+export const lightColors = {
+  primary: '#153D31',
+  forest: '#0B2E26',
+  sage: '#466F58',
+  accent: '#D68C29',
+  gold: '#F5C767',
+  amberText: '#855017',
+  background: '#F7F4EB',
+  surface: '#FFFFFF',
+  tint: '#E8EEE5',
+  divider: '#DCE2D8',
+  ink: '#182B23',
+  muted: '#52645B',
+  onPrimary: '#FFFFFF',
+  danger: '#A52D2D',
+};
+
+export const darkColors = {
+  primary: '#E9B65D',
+  forest: '#0B211A',
+  sage: '#8AB59B',
+  accent: '#E9B65D',
+  gold: '#F5C767',
+  amberText: '#F5C767',
+  background: '#101F19',
+  surface: '#192C23',
+  tint: '#274E41',
+  divider: '#3F6658',
+  ink: '#F2EDE2',
+  muted: '#B9C9BC',
+  onPrimary: '#101F19',
+  danger: '#FFB4AB',
+};
+
+export type AppColors = typeof lightColors;
+
+export function useThemeColors(): AppColors {
+  const appearance = useAppStore((state) => state.appearance);
+  const systemScheme = useColorScheme();
+  return appearance === 'dark' || (appearance === 'system' && systemScheme === 'dark') ? darkColors : lightColors;
+}
+
+export function scaledFont(base: number, size: 'small' | 'medium' | 'large') {
+  const factor = size === 'small' ? 0.92 : size === 'large' ? 1.16 : 1;
+  return Math.round(base * factor);
+}
