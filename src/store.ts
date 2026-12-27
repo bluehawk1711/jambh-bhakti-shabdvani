@@ -42,7 +42,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       city: 'बीकानेर',
-      appearance: 'system',
+      appearance: 'light',
       fontSize: 'medium',
       bookmarks: [],
       readingPositions: {},

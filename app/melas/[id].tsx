@@ -3,7 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bell, Landmark } from 'lucide-react-native';
 import { AppHeader, AppText, Card, Screen } from '../../src/components/ui';
-import { SymbolicDhamArt } from '../../src/components/art';
+import { DhamIllustration } from '../../src/components/dham-illustration';
 import { events } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
@@ -25,7 +25,7 @@ export default function MelaDetailScreen() {
     <Screen contentStyle={{ gap: 14 }}>
       <AppHeader title="मेला विवरण" />
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <SymbolicDhamArt height={205} />
+        <DhamIllustration id={event.id.includes('mukam') ? 'mukam' : event.id.includes('jambholav') ? 'jambholav' : 'samrathal'} height={205} />
         <View style={{ padding: 15, gap: 6 }}>
           <AppText size={22} serif bold>{event.title}</AppText>
           <AppText size={13} color={colors.muted}>{event.kind} · नमूना आयोजन</AppText>

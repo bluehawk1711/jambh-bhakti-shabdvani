@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react-native';
 import { AppHeader, AppText, BottomNav, Card, Screen } from '../../src/components/ui';
-import { SymbolicDhamArt } from '../../src/components/art';
+import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams, events } from '../../src/content/data';
 import { useThemeColors } from '../../src/theme';
 
@@ -18,7 +18,7 @@ export default function DhamDetailScreen() {
     <Screen footer={<BottomNav />} contentStyle={{ gap: 15 }}>
       <AppHeader title={dham.name} />
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <SymbolicDhamArt height={220} />
+        <DhamIllustration id={dham.id} height={220} />
         <ViewPad>
           <AppText size={23} serif bold>{dham.name}</AppText>
           <AppText size={14} color={colors.muted}>{dham.subtitle} · {dham.place}</AppText>

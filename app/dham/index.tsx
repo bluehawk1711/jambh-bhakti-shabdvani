@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { AppHeader, AppText, BottomNav, Card, Screen } from '../../src/components/ui';
-import { SymbolicDhamArt } from '../../src/components/art';
+import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams } from '../../src/content/data';
 import { useThemeColors } from '../../src/theme';
 
@@ -15,14 +15,14 @@ export default function DhamDirectoryScreen() {
       <AppHeader title="धाम दर्शन" subtitle="जाम्भोजी से जुड़े पवित्र स्थान" />
       <Pressable onPress={() => router.push(`/dham/${lead.id}`)} accessibilityRole="button">
         <Card style={{ padding: 0, overflow: 'hidden' }}>
-          <SymbolicDhamArt height={185} />
+          <DhamIllustration id={lead.id} height={185} />
           <View style={styles.leadCopy}><View style={{ flex: 1 }}><AppText size={20} serif bold>{lead.name}</AppText><AppText size={13} color={colors.muted}>{lead.subtitle} · {lead.place}</AppText></View><ChevronRight size={21} color={colors.primary} /></View>
         </Card>
       </Pressable>
       <View style={styles.grid}>
         {dhams.slice(1).map((dham) => (
           <Pressable key={dham.id} onPress={() => router.push(`/dham/${dham.id}`)} accessibilityRole="button" style={[styles.tile, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-            <SymbolicDhamArt height={100} />
+            <DhamIllustration id={dham.id} height={100} />
             <View style={{ padding: 11, gap: 2 }}><AppText size={15} bold>{dham.name}</AppText><AppText size={12} color={colors.muted}>{dham.subtitle}</AppText></View>
           </Pressable>
         ))}

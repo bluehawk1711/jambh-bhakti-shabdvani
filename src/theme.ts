@@ -20,18 +20,18 @@ export const lightColors = {
 
 export const darkColors = {
   primary: '#E9B65D',
-  forest: '#0B211A',
+  forest: '#211F1B',
   sage: '#8AB59B',
   accent: '#E9B65D',
   gold: '#F5C767',
   amberText: '#F5C767',
-  background: '#101F19',
-  surface: '#192C23',
-  tint: '#274E41',
-  divider: '#3F6658',
+  background: '#1C1C19',
+  surface: '#262722',
+  tint: '#34352F',
+  divider: '#44453D',
   ink: '#F2EDE2',
-  muted: '#B9C9BC',
-  onPrimary: '#101F19',
+  muted: '#BDBDB2',
+  onPrimary: '#1C1C19',
   danger: '#FFB4AB',
 };
 

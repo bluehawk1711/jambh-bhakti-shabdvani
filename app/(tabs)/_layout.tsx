@@ -1,6 +1,8 @@
 import { Tabs } from 'expo-router';
 import { BookOpen, CalendarDays, House, ListChecks, CircleDot } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppText } from '../../src/components/ui';
 import { useThemeColors } from '../../src/theme';
 import { HI } from '../../src/i18n/hi';
 
@@ -21,14 +23,17 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontFamily: 'NotoSansBold', fontSize: 11, marginTop: -2 },
+        tabBarLabelStyle: { fontSize: 11, marginTop: 1 },
+        tabBarItemStyle: { paddingTop: 3, paddingBottom: 1 },
         tabBarStyle: {
-          height: 61 + Math.max(insets.bottom, 7),
-          paddingTop: 5,
-          paddingBottom: Math.max(insets.bottom, 7),
+          height: 70 + Math.max(insets.bottom, 8),
+          paddingTop: 4,
+          paddingBottom: Math.max(insets.bottom, 8),
           backgroundColor: colors.surface,
           borderTopColor: colors.divider,
-          elevation: 0,
+          borderTopLeftRadius: 18,
+          borderTopRightRadius: 18,
+          elevation: 8,
         },
         tabBarHideOnKeyboard: true,
       }}
@@ -40,10 +45,29 @@ export default function TabLayout() {
           options={{
             title,
             tabBarAccessibilityLabel: `${title} टैब`,
-            tabBarIcon: ({ color, focused }) => <Icon size={21} color={color} strokeWidth={focused ? 2.4 : 1.8} />,
+            tabBarLabel: ({ focused }) => (
+              <AppText size={11} bold={focused} color={focused ? colors.primary : colors.muted} style={{ lineHeight: 14 }}>
+                {title}
+              </AppText>
+            ),
+            tabBarIcon: ({ color, focused }) => (
+              <View style={[styles.iconPill, focused && { backgroundColor: colors.tint }]}>
+                <Icon size={20} color={color} strokeWidth={focused ? 2.5 : 1.8} />
+              </View>
+            ),
           }}
         />
       ))}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconPill: {
+    width: 44,
+    height: 29,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

@@ -20,7 +20,7 @@ function Navigation() {
   const colors = useThemeColors();
   return (
     <>
-      <StatusBar style={colors.background === '#101F19' ? 'light' : 'dark'} />
+      <StatusBar style={colors.ink === '#F2EDE2' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'slide_from_right' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="panchang" />

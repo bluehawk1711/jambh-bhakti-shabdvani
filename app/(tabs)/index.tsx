@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, BookOpen, Bookmark, CalendarDays, ChevronRight, Flame, Heart, Landmark, ListChecks, MapPin, Moon, Search, Sparkles, TreePine, UserRound } from 'lucide-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Bell, BookOpen, Bookmark, CalendarDays, ChevronRight, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
 import { AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
-import { DuneSilhouette, SymbolicDhamArt } from '../../src/components/art';
+import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams, events, panchangSnapshot, rules, sabads } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
@@ -53,8 +52,7 @@ export default function HomeScreen() {
       </View>
 
       <Pressable onPress={() => router.push('/panchang')} accessibilityRole="button" accessibilityLabel="पूरा नमूना पंचांग खोलें">
-        <LinearGradient colors={['#0B2E26', '#153D31', '#284638']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tithiHero}>
-          <View pointerEvents="none" style={styles.dunes}><DuneSilhouette /></View>
+        <ImageBackground source={require('../../assets/images/tithi-hero.jpg')} resizeMode="cover" imageStyle={styles.tithiHeroImage} style={styles.tithiHero}>
           <View style={styles.heroTop}>
             <AppText size={14} bold color="#F5C767">आज की तिथि</AppText>
             <View style={styles.sampleTag}><AppText size={12} bold color="#F5C767">नमूना · 27 दिसंबर 2026</AppText></View>
@@ -66,9 +64,7 @@ export default function HomeScreen() {
             <AppText size={13} color="#FFFFFF">रविवार, 27 दिसंबर 2026</AppText>
             <AppText size={12} color="#D8E0D7">विक्रम संवत 2083 · {city}</AppText>
           </View>
-          <TreePine size={78} color="#6E8A70" strokeWidth={1.1} style={styles.heroTree} />
-          <Moon size={28} color="#F5C767" fill="#F5C767" style={styles.heroMoon} />
-        </LinearGradient>
+        </ImageBackground>
         <View style={[styles.panchangFacts, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
           <View style={styles.fact}><AppText size={12} color={colors.amberText}>सूर्योदय</AppText><AppText size={15} bold>{panchangSnapshot.sunrise}</AppText></View>
           <View style={styles.fact}><AppText size={12} color={colors.amberText}>सूर्यास्त</AppText><AppText size={15} bold>{panchangSnapshot.sunset}</AppText></View>
@@ -113,8 +109,8 @@ export default function HomeScreen() {
 
       <SectionHeading title="जाम्भोजी का सब कुछ" />
       <View style={styles.featureTiles}>
-        <Pressable onPress={() => router.push('/(tabs)/shabdvani')} style={[styles.featureTile, { backgroundColor: colors.primary }]}>
-          <BookOpen size={20} color="#F5C767" /><AppText size={12} color="#F5C767">120 सबद</AppText><AppText size={19} bold color="#FFFFFF">शब्दवाणी</AppText><AppText size={12} color="#DDE4DF">पढ़ें और सहेजें</AppText>
+        <Pressable onPress={() => router.push('/(tabs)/shabdvani')} style={[styles.featureTile, { backgroundColor: colors.tint, borderColor: colors.divider, borderWidth: 1 }]}>
+          <BookOpen size={20} color={colors.primary} /><AppText size={12} color={colors.muted}>120 सबद</AppText><AppText size={19} bold>शब्दवाणी</AppText><AppText size={12} color={colors.muted}>पढ़ें और सहेजें</AppText>
         </Pressable>
         <Pressable onPress={() => router.push('/(tabs)/niyam')} style={[styles.featureTile, { backgroundColor: colors.surface, borderColor: colors.divider, borderWidth: 1 }]}>
           <ListChecks size={20} color={colors.primary} /><AppText size={12} color={colors.muted}>29 नियम</AppText><AppText size={19} bold>उनतीस नियम</AppText><AppText size={12} color={colors.muted}>सूची और संदर्भ</AppText>
@@ -129,10 +125,10 @@ export default function HomeScreen() {
       </View>
 
       <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button">
-        <Card tone="forest" style={styles.japCard}>
-          <View style={[styles.japRing, { borderColor: '#52765E' }]}><AppText size={20} serif bold color="#FFFFFF">{japCount}</AppText></View>
-          <View style={{ flex: 1 }}><AppText size={17} bold color="#F5C767">विष्णु जप</AppText><AppText size={13} color="#FFFFFF">{japCount} / 108 · आज की माला</AppText></View>
-          <View style={[styles.japButton, { backgroundColor: colors.gold }]}><AppText size={14} bold color={colors.forest}>जप करें</AppText></View>
+        <Card tone="tint" style={styles.japCard}>
+          <View style={[styles.japRing, { borderColor: colors.sage }]}><AppText size={20} serif bold color={colors.primary}>{japCount}</AppText></View>
+          <View style={{ flex: 1 }}><AppText size={17} bold color={colors.primary}>विष्णु जप</AppText><AppText size={13} color={colors.muted}>{japCount} / 108 · आज की माला</AppText></View>
+          <View style={[styles.japButton, { backgroundColor: colors.primary }]}><AppText size={14} bold color={colors.onPrimary}>जप करें</AppText></View>
         </Card>
       </Pressable>
 
@@ -162,7 +158,7 @@ export default function HomeScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 3 }}>
         {dhams.slice(0, 4).map((dham) => (
           <Pressable key={dham.id} onPress={() => router.push(`/dham/${dham.id}`)} accessibilityRole="button" style={[styles.dhamTile, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-            <SymbolicDhamArt height={92} />
+            <DhamIllustration id={dham.id} height={92} />
             <View style={{ padding: 11, gap: 2 }}><AppText size={14} bold>{dham.name}</AppText><AppText size={12} color={colors.muted}>{dham.subtitle}</AppText></View>
           </Pressable>
         ))}
@@ -185,13 +181,11 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityPill: { height: 40, borderRadius: 22, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  tithiHero: { overflow: 'hidden', minHeight: 218, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 6 },
+  tithiHero: { overflow: 'hidden', minHeight: 218, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 6, justifyContent: 'flex-start' },
+  tithiHeroImage: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 3 },
   sampleTag: { borderWidth: 1, borderColor: '#997B43', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#163D31CC' },
   heroFooter: { borderTopWidth: 1, borderTopColor: '#FFFFFF2B', marginTop: 3, paddingTop: 6, gap: 1 },
-  heroTree: { position: 'absolute', right: 9, bottom: 20, opacity: 0.35 },
-  heroMoon: { position: 'absolute', right: 72, top: 62, opacity: 0.72 },
-  dunes: { position: 'absolute', right: 0, bottom: 0, width: '100%', height: 96 },
   panchangFacts: { flexDirection: 'row', justifyContent: 'space-around', gap: 8, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderTopWidth: 0 },
   fact: { flex: 1, gap: 2 },
   panchangLink: { minHeight: 42, borderWidth: 1, borderTopWidth: 0, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingHorizontal: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
