@@ -6,7 +6,7 @@ Read this file before changing screens, navigation, shared components, theme, ap
 
 - Build real Expo React Native screens with Expo Router. The app is phone-first at 320–430 dp; HTML in `ui/` is a visual and content reference, not a web page to embed or copy into a route.
 - Match the supplied screen folder for the route being changed. In particular: `01b_home_full_scroll_overview`, `02_full_panchang`, `03_shabdvani_catalogue`, `04_sabad_reader_day`, and `04b_sabad_reader_night_large_text`. Read the screenshot and `code.html` together before changing that screen.
-- Use warm ivory as the light page ground, white raised cards, sage-tinted highlights, ink text, fine dividers, and restrained amber. Forest green is for a contained hero, primary action, or small highlighted card. **Do not make a whole screen or most of a page green.** Jap uses the normal theme page ground and a light card surface.
+- Use warm ivory as the light page ground, white raised cards, sage-tinted highlights, ink text, fine dividers, and restrained amber. Use the dark yellow accent `#7C6500` in light mode and the paired gold `#E9B65D` in dark mode; keep it on readable text, icons, indicators and primary actions. Forest green is for a contained hero or small highlighted card. **Do not make a whole screen or most of a page green.** Jap uses the normal theme page ground and a light card surface.
 - In dark mode use the implemented neutral charcoal palette (`#1C1C19` page, `#262722` surfaces, `#34352F` tint, `#F2EDE2` text, `#E9B65D` primary accent). Do not introduce a second green-heavy dark palette.
 - The Home tithi banner shows a moon-phase glyph and label derived from the same displayed paksha/tithi. Mark the fixture as sample; do not imply a live astronomical calculation or show a phase that contradicts the displayed lunar data.
 - The not-found screen is a styled recovery screen, not a dead end: explain that the link/content was unavailable and offer both Home and Search actions. Use `/(tabs)` or `/` as the Home destination; never point recovery at an implementation-only `/(tabs)/index` path.
@@ -31,7 +31,7 @@ Read this file before changing screens, navigation, shared components, theme, ap
 
 ## Sheets, dialogs, feedback, and Expo setup
 
-- Use PanelUI `BottomSheet` for pickers and multi-step mobile choices, PanelUI `Dialog` for confirmations, and PanelUI `useToast` for transient save/reminder feedback. Do not use `Alert.alert`, inline grids where the reference specifies a sheet, or hand-built platform popups.
+- Use PanelUI `BottomSheet` for pickers and multi-step mobile choices, PanelUI `Dialog` for confirmations, PanelUI `Switch` for boolean settings, and PanelUI `useToast` for transient save/reminder feedback. Keep action toasts compact and content-sized with a short title and smaller optional description. Do not use `Alert.alert`, inline grids where the reference specifies a sheet, or hand-built platform popups.
 - Use BNA UI's animated mode-toggle for light/dark. Its hook must use this app's Zustand store; do not mount BNA's independent `ModeProvider`.
 - `PanelUIProvider` must remain mounted once at the app root. Keep `metro.config.js`, `src/global.css`, PanelUI's source scan and theme tokens aligned. A sheet that type-checks but has no root portal/provider is incomplete.
 - React Native primitives such as `View`, `Text`, `Pressable`, and `TextInput` remain appropriate for layout and app-specific controls; “custom UI” does not mean replacing every layout primitive with a library wrapper.

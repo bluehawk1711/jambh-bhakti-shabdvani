@@ -2,12 +2,13 @@ import { useColorScheme } from 'react-native';
 import { useAppStore } from './store';
 
 export const lightColors = {
-  primary: '#153D31',
+  primary: '#7C6500',
   forest: '#0B2E26',
   sage: '#466F58',
-  accent: '#D68C29',
+  accent: '#7C6500',
+  accentTint: '#F4E8D5',
   gold: '#F5C767',
-  amberText: '#855017',
+  amberText: '#7C6500',
   background: '#F7F4EB',
   surface: '#FFFFFF',
   tint: '#E8EEE5',
@@ -23,6 +24,7 @@ export const darkColors = {
   forest: '#211F1B',
   sage: '#8AB59B',
   accent: '#E9B65D',
+  accentTint: '#34352F',
   gold: '#F5C767',
   amberText: '#F5C767',
   background: '#1C1C19',

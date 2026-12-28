@@ -51,7 +51,7 @@ export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, ins
             {
               left: 0,
               width: Math.max(0, cellWidth - 8),
-              backgroundColor: colors.tint,
+              backgroundColor: colors.accentTint,
               borderColor: colors.divider,
             },
             indicatorStyle,
@@ -116,7 +116,14 @@ function TabItem({
     >
       <Animated.View style={[styles.itemContent, itemStyle]}>
         <Icon size={20} color={selected ? colors.primary : colors.muted} strokeWidth={selected ? 2.35 : 1.8} />
-        <AppText size={11} bold={selected} color={selected ? colors.primary : colors.muted} numberOfLines={1} style={styles.label}>
+        <AppText
+          size={11}
+          bold={selected}
+          color={selected ? colors.primary : colors.muted}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+          style={styles.label}
+        >
           {title}
         </AppText>
       </Animated.View>
@@ -145,5 +152,5 @@ const styles = StyleSheet.create({
   },
   item: { flex: 1, minWidth: 0, minHeight: 58, alignItems: 'center', justifyContent: 'center' },
   itemContent: { width: '100%', minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  label: { lineHeight: 14 },
+  label: { width: '100%', minWidth: 0, paddingHorizontal: 2, lineHeight: 14, textAlign: 'center' },
 });

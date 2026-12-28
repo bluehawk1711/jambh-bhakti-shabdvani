@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useCanGoBack, useRouter } from 'expo-router';
 import { ArrowRight, Check, Languages, Moon, Smartphone, Sun } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ActionButton, AnimatedSegmentedControl, AppHeader, AppText, Card, Screen } from '../src/components/ui';
@@ -14,6 +14,7 @@ const appearanceChoices: Array<{ value: Appearance; label: string; detail: strin
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const canGoBack = useCanGoBack();
   const colors = useThemeColors();
   const language = useAppStore((state) => state.language);
   const setLanguage = useAppStore((state) => state.setLanguage);
@@ -24,13 +25,13 @@ export default function OnboardingScreen() {
   const finish = () => {
     setOnboardingComplete(true);
     showActionToast('आपकी पसंद सहेजी गई', 'शब्दवाणी में आपका स्वागत है।');
-    if (router.canGoBack()) router.back();
+    if (canGoBack) router.back();
     else router.replace('/(tabs)');
   };
 
   return (
     <Screen contentStyle={styles.content}>
-      <AppHeader title="शुरुआती पसंद" back={router.canGoBack()} />
+      <AppHeader title="शुरुआती पसंद" back={canGoBack} />
       <View style={styles.intro}>
         <View style={[styles.welcomeIcon, { backgroundColor: colors.tint }]}>
           <Languages size={25} color={colors.primary} />

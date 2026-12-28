@@ -21,6 +21,7 @@ type AppTextProps = {
   bold?: boolean;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
+  maxFontSizeMultiplier?: number;
   accessibilityLabel?: string;
 };
 
