@@ -24,7 +24,7 @@ export default function KathaDirectoryScreen() {
           <ItemRow key={item.id} title={item.title} leading={<View style={[styles.partBadge, { backgroundColor: colors.tint }]}><AppText size={14} bold color={colors.primary}>{item.part}</AppText><AppText size={10} color={colors.muted}>भाग</AppText></View>} trailing={<ChevronRight size={18} color={colors.muted} />} onPress={() => router.push(`/katha/${item.id}`)} />
         )) : <View style={styles.empty}><AppText size={16} bold>इस श्रृंखला में अभी पाठ नहीं है</AppText><AppText size={13} color={colors.muted}>दूसरी श्रृंखला चुनें।</AppText></View>}
       </Card>
-      <AppText size={11} color={colors.muted}>कथा शीर्षक सूची नमूना है। भाग संख्या स्रोत सूची के अनुसार रखी गई है।</AppText>
+      <AppText size={11} color={colors.muted}>कथा का पूरा पाठ उपलब्ध होने पर यहाँ जोड़ा जाएगा।</AppText>
     </Screen>
   );
 }

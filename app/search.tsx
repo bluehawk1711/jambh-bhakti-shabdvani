@@ -43,7 +43,7 @@ export default function SearchScreen() {
         {recent.length ? <><AppText size={14} color={colors.muted}>हाल की खोज</AppText><View style={styles.chips}>{recent.map((item) => <Chip key={item} label={item} onPress={() => setQuery(item)} />)}</View></> : null}
         <AppText size={14} color={colors.muted}>सुझाव</AppText>
         <View style={styles.chips}>{suggestions.map((item) => <Chip key={item} label={item} onPress={() => setQuery(item)} />)}</View>
-        <Card tone="tint"><AppText size={15} bold>ऑफ़लाइन खोज</AppText><AppText size={13} color={colors.muted}>सबद शीर्षक, नियम, कथा, धाम और नमूना मेलों में खोजें।</AppText></Card>
+        <Card tone="tint"><AppText size={15} bold>ऑफ़लाइन खोज</AppText><AppText size={13} color={colors.muted}>सबद शीर्षक, नियम, कथा, धाम और मेले खोजें।</AppText></Card>
       </> : <>
         <View style={styles.resultHeading}><AppText size={18} serif bold>{results.length} नतीजे</AppText><Pressable onPress={() => { setQuery(''); showActionToast('खोज साफ़ की गई', undefined, 'info'); }} accessibilityRole="button" style={styles.clear}><X size={17} color={colors.primary} /><AppText size={13} bold color={colors.primary}>साफ़ करें</AppText></Pressable></View>
         {results.length ? <Card style={{ padding: 0, overflow: 'hidden' }}>{results.map((item) => <ItemRow key={`${item.type}-${item.id}`} title={item.title} subtitle={`${item.type} · ${item.subtitle ?? ''}`} onPress={() => openResult(item)} />)}</Card> : <Card style={styles.empty}><AppText size={19} bold>कोई परिणाम नहीं मिला</AppText><AppText size={14} color={colors.muted}>दूसरा हिंदी शब्द या सबद/नियम संख्या खोजें।</AppText></Card>}

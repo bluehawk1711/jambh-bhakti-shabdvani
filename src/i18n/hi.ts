@@ -3,7 +3,6 @@ export const HI = {
     name: 'जम्भ भक्ति',
     title: 'जम्भ भक्ति — शब्दवाणी',
     greeting: 'निवण प्रणाम',
-    sample: 'नमूना',
     unavailable: 'जानकारी उपलब्ध नहीं',
     missingText: 'पूरा पाठ अभी उपलब्ध नहीं है',
     search: 'खोजें',
@@ -23,6 +22,5 @@ export const HI = {
   panchang: {
     today: 'आज की तिथि',
     full: 'पूरा पंचांग',
-    sampleDate: 'नमूना पंचांग · 27 दिसंबर 2026',
   },
 };

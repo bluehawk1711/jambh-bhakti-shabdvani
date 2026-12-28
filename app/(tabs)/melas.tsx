@@ -29,15 +29,15 @@ export default function MelasScreen() {
     setMonth({ year: next.getFullYear(), month: next.getMonth() });
     showActionToast('कैलेंडर महीना बदला', `${monthNames[next.getMonth()]} ${next.getFullYear()}`, 'info');
   };
-  const selectTodaySample = () => {
+  const selectPanchangDate = () => {
     setMonth({ year: 2026, month: 11 });
     setSelected('2026-12-27');
-    showActionToast('नमूना दिन चुना', '27 दिसंबर 2026 · बीकानेर', 'info');
+    showActionToast('पंचांग की तारीख चुनी', '27 दिसंबर 2026 · बीकानेर', 'info');
   };
 
   return (
     <Screen contentStyle={{ gap: 14 }}>
-      <AppHeader title="मेले और तिथि" back={false} right={<Pressable onPress={selectTodaySample} style={[styles.today, { backgroundColor: colors.tint }]}><AppText size={13} bold color={colors.primary}>नमूना दिन</AppText></Pressable>} />
+      <AppHeader title="मेले और तिथि" back={false} right={<Pressable accessibilityRole="button" accessibilityLabel="उपलब्ध पंचांग की तारीख पर जाएँ" onPress={selectPanchangDate} style={[styles.today, { backgroundColor: colors.tint }]}><AppText size={13} bold color={colors.primary}>पंचांग</AppText></Pressable>} />
       <Card style={{ padding: 12, gap: 10 }}>
         <View style={styles.monthBar}>
           <IconButton icon={ChevronLeft} label="पिछला महीना" onPress={() => moveMonth(-1)} />
@@ -50,15 +50,15 @@ export default function MelasScreen() {
             if (day === null) return <View key={`empty-${index}`} style={styles.calendarCell} />;
             const iso = `${month.year}-${pad(month.month + 1)}-${pad(day)}`;
             const event = events.find((item) => item.date === iso);
-            const isSampleTithi = iso === panchangSnapshot.date;
+            const hasPanchang = iso === panchangSnapshot.date;
             const isSelected = selected === iso;
             return (
               <Pressable key={iso} accessibilityRole="button" accessibilityLabel={`${day} ${monthNames[month.month]} ${event ? `, ${event.title}` : ''}`} accessibilityState={{ selected: isSelected }} onPress={() => {
                 setSelected(iso);
-                showActionToast('तारीख चुनी गई', event?.title ?? (isSampleTithi ? 'नमूना पंचांग उपलब्ध है।' : 'इस तारीख का अतिरिक्त डेटा उपलब्ध नहीं है।'), 'info');
-              }} style={[styles.calendarCell, isSampleTithi && !isSelected && { borderWidth: 1, borderColor: colors.accent, borderRadius: 11 }, isSelected && { backgroundColor: colors.primary, borderRadius: 11 }]}>
+                showActionToast('तारीख चुनी गई', event?.title ?? (hasPanchang ? 'इस तारीख का पंचांग उपलब्ध है।' : 'इस तारीख का अतिरिक्त डेटा उपलब्ध नहीं है।'), 'info');
+              }} style={[styles.calendarCell, hasPanchang && !isSelected && { borderWidth: 1, borderColor: colors.accent, borderRadius: 11 }, isSelected && { backgroundColor: colors.primary, borderRadius: 11 }]}>
                 <AppText size={13} bold={isSelected} color={isSelected ? colors.onPrimary : colors.ink}>{day}</AppText>
-                <AppText size={9} color={isSelected ? colors.onPrimary : event ? colors.amberText : colors.muted} numberOfLines={1}>{isSampleTithi ? 'चतुर्थी' : event ? 'मेला' : ''}</AppText>
+                <AppText size={9} color={isSelected ? colors.onPrimary : event ? colors.amberText : colors.muted} numberOfLines={1}>{hasPanchang ? 'चतुर्थी' : event ? 'मेला' : ''}</AppText>
                 {event ? <View style={[styles.dot, { backgroundColor: isSelected ? '#F5C767' : colors.accent }]} /> : null}
               </Pressable>
             );
@@ -66,21 +66,21 @@ export default function MelasScreen() {
         </View>
         <View style={[styles.legend, { borderTopColor: colors.divider }]}>
           <View style={styles.legendItem}><View style={[styles.dot, { backgroundColor: colors.primary }]} /><AppText size={11} color={colors.muted}>चयनित</AppText></View>
-          <View style={styles.legendItem}><View style={[styles.dot, { backgroundColor: colors.accent }]} /><AppText size={11} color={colors.muted}>नमूना तिथि</AppText></View>
-          <View style={styles.legendItem}><View style={[styles.dot, { backgroundColor: colors.sage }]} /><AppText size={11} color={colors.muted}>नमूना मेला</AppText></View>
+          <View style={styles.legendItem}><View style={[styles.dot, { backgroundColor: colors.accent }]} /><AppText size={11} color={colors.muted}>पंचांग</AppText></View>
+          <View style={styles.legendItem}><View style={[styles.dot, { backgroundColor: colors.sage }]} /><AppText size={11} color={colors.muted}>मेला</AppText></View>
           <AppText size={11} color={colors.muted}>तिथि डेटा सीमित</AppText>
         </View>
       </Card>
       <Card tone="tint">
         <AppText size={16} bold>{selectedEvent?.title ?? (selected === panchangSnapshot.date ? `${selectedDate.getDate()} दिसंबर · ${panchangSnapshot.paksha}, ${panchangSnapshot.tithi}` : `${selectedDate.getDate()} ${monthNames[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`)}</AppText>
-        <AppText size={13} color={colors.muted}>{selectedEvent?.detail ?? (selected === panchangSnapshot.date ? 'नमूना पंचांग · बीकानेर' : 'इस तारीख का पंचांग और मेला विवरण उपलब्ध नहीं है।')}</AppText>
+        <AppText size={13} color={colors.muted}>{selectedEvent?.detail ?? (selected === panchangSnapshot.date ? 'पौष कृष्ण पक्ष · बीकानेर' : 'इस तारीख का पंचांग और मेला विवरण उपलब्ध नहीं है।')}</AppText>
       </Card>
       <SectionHeading title="आने वाले सभी मेले" />
       {events.map((event) => (
         <Pressable key={event.id} onPress={() => router.push(`/melas/${event.id}`)} accessibilityRole="button">
           <Card style={styles.eventCard}>
             <View style={[styles.eventDate, { backgroundColor: colors.tint }]}><AppText size={16} serif bold color={colors.primary}>{event.dateLabel.split(' ')[0]}</AppText><AppText size={10} color={colors.muted}>{event.dateLabel.split(' ').slice(1).join(' ')}</AppText></View>
-            <View style={{ flex: 1 }}><AppText size={15} bold>{event.title}</AppText><AppText size={12} color={colors.muted}>{event.place}</AppText><AppText size={11} color={colors.amberText}>नमूना आयोजन · पुष्टि करें</AppText></View>
+            <View style={{ flex: 1, minWidth: 0 }}><AppText size={15} bold>{event.title}</AppText>{event.place ? <AppText size={12} color={colors.muted}>{event.place}</AppText> : null}</View>
             <ChevronRight size={18} color={colors.muted} />
           </Card>
         </Pressable>

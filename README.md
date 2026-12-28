@@ -1,6 +1,6 @@
 # Jambh Bhakti — Shabdvani
 
-Hindi-first, offline reading companion for Guru Jambheshwar Bhagwan, the 120 Sabad catalogue, the 29 rules, devotional collections, Vishnu Jap, a sample Panchang, melas and sacred places.
+Hindi-first, offline reading companion for Guru Jambheshwar Bhagwan, the 120 Sabad catalogue, the 29 rules, devotional collections, Vishnu Jap, Panchang, melas and sacred places.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ The display name is **Jambh Bhakti Shabdvani**. The current Android package and 
 
 ## Content notes
 
-The Panchang is a labeled Bikaner snapshot for 27 December 2026, not live data. Other dates show missing Panchang values. Event dates are examples and should be confirmed with organizers. Sabad, Aarti, Katha and Bhajan readers do not invent verse text or commentary; they show a missing-content notice until verified material is provided. Dham images are symbolic illustrations.
+The available Panchang snapshot is for Bikaner on 27 December 2026; other dates show missing Panchang values. The UI shows dates plainly without sample/demo badges and does not present the snapshot as today's live data. Confirm event dates with organizers. Sabad, Aarti, Katha and Bhajan readers do not invent verse text or commentary; they show a missing-content notice until verified material is provided. Dham images are symbolic illustrations.
 
 See [screen coverage](docs/SCREEN-COVERAGE.md) and [content boundaries](docs/CONTENT-GAPS.md).
 
@@ -49,7 +49,7 @@ Motion follows the same shared contract: a single Reanimated capsule travels bet
 
 Android back returns through the route stack; an opened screen with no history falls back to Home. On Home, one back press shows an exit hint and a second press within two seconds exits. Feature artwork uses an absolute-fill `Image` inside a clipped `View`, never deprecated `ImageBackground`. `Screen` owns the top safe area and its compact header spacing; do not add another status-bar inset.
 
-The Home tithi hero derives its moon glyph from the same displayed paksha/tithi fixture and keeps the sample label visible. Do not substitute a guessed live moon phase.
+The Home tithi hero derives its moon glyph from the same displayed paksha/tithi and date. Do not add sample/demo badges or substitute a guessed live moon phase.
 
 Unknown routes show a themed recovery card with Home and Search actions. Root Home navigation uses `/` or `/(tabs)`; do not send fallback actions to `/(tabs)/index`.
 

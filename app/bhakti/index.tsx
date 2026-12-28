@@ -30,13 +30,13 @@ export default function BhaktiScreen() {
         options={bhaktiCategories.map((item) => ({ value: item.id, label: `${item.title} (${item.count})` }))}
       />
       <View style={styles.savedToggle}><Chip label="सभी" selected={!savedOnly} onPress={() => setSavedOnly(false)} /><Chip label={`सहेजे हुए (${bookmarks.filter((id) => id.startsWith(`${category}-`)).length})`} selected={savedOnly} onPress={() => setSavedOnly(true)} /></View>
-      <Card tone="tint"><View style={styles.intro}><AppText size={14} color={colors.muted}>{selectedCategory.subtitle} · नमूना सूची</AppText><Pressable onPress={() => router.push('/bhajan')}><AppText size={13} bold color={colors.primary}>सभी भजन →</AppText></Pressable></View></Card>
+      <Card tone="tint"><View style={styles.intro}><AppText size={14} color={colors.muted}>{selectedCategory.subtitle}</AppText><Pressable onPress={() => router.push('/bhajan')}><AppText size={13} bold color={colors.primary}>सभी भजन →</AppText></Pressable></View></Card>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         {items.length ? items.map((item) => (
           <ItemRow key={item.id} title={item.title} subtitle={item.author ? `रचना: ${item.author}` : `${selectedCategory.title} · पूरा पाठ उपलब्ध नहीं`} trailing={<ChevronRight size={18} color={colors.muted} />} onPress={() => openItem(item.id)} />
         )) : <View style={styles.empty}><AppText size={16} bold>यहाँ अभी कुछ सहेजा नहीं गया</AppText><AppText size={13} color={colors.muted}>पाठक में बुकमार्क दबाकर जोड़ें।</AppText></View>}
       </Card>
-      <AppText size={11} color={colors.muted}>सूची के शीर्षक नमूना हैं। पूरा पाठ और टीका सत्यापित सामग्री से जोड़े जाएँगे।</AppText>
+      <AppText size={11} color={colors.muted}>पूरा पाठ और टीका प्रमाणित सामग्री उपलब्ध होने पर जोड़े जाएँगे।</AppText>
     </Screen>
   );
 }

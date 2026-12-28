@@ -20,7 +20,7 @@ export default function NotificationHistoryScreen() {
         </View>
         <AppText size={20} serif bold style={styles.center}>अभी कोई सूचना नहीं</AppText>
         <AppText size={14} color={colors.muted} style={styles.center}>
-          इस डेमो में याद दिलाने की पसंद सहेजी जाती है, लेकिन फ़ोन पर वास्तविक सूचना शेड्यूल नहीं होती।
+          याद दिलाने की पसंद सहेजी जाती है, लेकिन फ़ोन पर वास्तविक सूचना शेड्यूल नहीं होती।
         </AppText>
         <View style={[styles.status, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
           <AppText size={13} bold>{enabledCount ? `${enabledCount} याद दिलाने की पसंद चालू` : 'कोई याद दिलाने की पसंद चालू नहीं'}</AppText>

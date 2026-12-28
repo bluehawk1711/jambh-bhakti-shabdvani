@@ -90,7 +90,7 @@ export function ReaderLayout({
           <AppText size={14} bold color={colors.amberText}>{contentLabel}</AppText>
           {excerpt ? <AppText size={17} serif>{excerpt}</AppText> : null}
           <View style={[styles.notice, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
-            <AppText size={14} color={colors.muted}>यहाँ इस पाठ का प्रमाणित मूल पाठ जुड़ेगा — नमूना संस्करण।</AppText>
+            <AppText size={14} color={colors.muted}>इस पाठ का प्रमाणित मूल पाठ अभी उपलब्ध नहीं है।</AppText>
           </View>
         </Card>
 

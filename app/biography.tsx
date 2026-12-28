@@ -42,7 +42,6 @@ export default function BiographyScreen() {
           </View>
         ))}
       </Card>
-      <AppText size={12} color={colors.muted}>सभी वर्ष विक्रम संवत में हैं। जीवन-वृत्त परंपरा-आधारित नमूना है; प्रकाशन से पहले संपादकीय पुष्टि आवश्यक है।</AppText>
       <Pressable onPress={() => router.push('/katha')}><Card tone="tint"><BookOpen size={18} color={colors.primary} /><AppText size={15} bold>कथाएँ पढ़ें</AppText></Card></Pressable>
       <Pressable onPress={() => router.push('/dham')}><Card tone="tint"><Landmark size={18} color={colors.primary} /><AppText size={15} bold>धाम देखें</AppText></Card></Pressable>
     </Screen>

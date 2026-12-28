@@ -38,7 +38,7 @@ export default function PanchangScreen() {
   const colors = useThemeColors();
   const city = useAppStore((state) => state.city);
   const [date, setDate] = useState(panchangSnapshot.date);
-  const sample = date === panchangSnapshot.date;
+  const hasSnapshot = date === panchangSnapshot.date;
 
   const moveDate = (amount: number) => {
     const next = new Date(`${date}T12:00:00`);
@@ -46,7 +46,7 @@ export default function PanchangScreen() {
     const nextDate = formatDate(next);
     setDate(nextDate);
     const nextDateLabel = next.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-    showActionToast('पंचांग की तारीख बदली', `${nextDateLabel} · ${nextDate === panchangSnapshot.date ? 'नमूना पंचांग उपलब्ध है।' : 'पंचांग डेटा उपलब्ध नहीं है।'}`, 'info');
+    showActionToast('पंचांग की तारीख बदली', `${nextDateLabel} · ${nextDate === panchangSnapshot.date ? 'इस तारीख का पंचांग उपलब्ध है।' : 'पंचांग डेटा उपलब्ध नहीं है।'}`, 'info');
   };
 
   return (
@@ -64,9 +64,9 @@ export default function PanchangScreen() {
         </Pressable>
         <Pressable onPress={() => {
           setDate(panchangSnapshot.date);
-          showActionToast('नमूना पंचांग पर लौटे', panchangSnapshot.dateLabel, 'info');
-        }} accessibilityRole="button" style={[styles.todayButton, { backgroundColor: colors.primary }]}>
-          <AppText size={12} bold color={colors.onPrimary}>आज</AppText>
+          showActionToast('उपलब्ध पंचांग पर लौटे', panchangSnapshot.dateLabel, 'info');
+        }} accessibilityRole="button" accessibilityLabel="उपलब्ध पंचांग पर लौटें" style={[styles.todayButton, { backgroundColor: colors.primary }]}>
+          <AppText size={12} bold color={colors.onPrimary}>पंचांग</AppText>
         </Pressable>
         <Pressable onPress={() => moveDate(1)} accessibilityRole="button" style={styles.dateButton}>
           <AppText size={12}>अगला दिन</AppText><ChevronRight size={17} color={colors.ink} />
@@ -82,28 +82,26 @@ export default function PanchangScreen() {
         />
         <LinearGradient colors={['rgba(11,46,38,0.91)', 'rgba(11,46,38,0.82)', 'rgba(11,46,38,0.68)']} style={StyleSheet.absoluteFill} />
         <View style={styles.heroTop}>
-          <AppText size={12} bold color="#F5C767">{sample ? panchangSnapshot.dateLabel : date}</AppText>
-          <View style={styles.sampleTag}><AppText size={10} bold color="#F5C767">नमूना</AppText></View>
+          <AppText size={12} bold color="#F5C767">{hasSnapshot ? panchangSnapshot.dateLabel : date}</AppText>
         </View>
-        <AppText size={13} color="#E4E9E2">{sample ? panchangSnapshot.paksha : 'इस तारीख का नमूना उपलब्ध नहीं'}</AppText>
-        <AppText size={31} serif bold color="#FFFFFF">{sample ? panchangSnapshot.tithi : 'जानकारी उपलब्ध नहीं'}</AppText>
+        <AppText size={13} color="#E4E9E2">{hasSnapshot ? panchangSnapshot.paksha : 'इस तारीख का पंचांग उपलब्ध नहीं'}</AppText>
+        <AppText size={31} serif bold color="#FFFFFF">{hasSnapshot ? panchangSnapshot.tithi : 'जानकारी उपलब्ध नहीं'}</AppText>
       </View>
 
       <View style={[styles.table, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
         {fields.map(([label, value], index) => (
           <View key={label} style={[styles.tableRow, index < fields.length - 1 && { borderBottomColor: colors.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
             <AppText size={12} color={colors.muted}>{label}</AppText>
-            <AppText size={12} style={styles.tableValue}>{sample ? value : 'जानकारी उपलब्ध नहीं'}</AppText>
+            <AppText size={12} style={styles.tableValue}>{hasSnapshot ? value : 'जानकारी उपलब्ध नहीं'}</AppText>
           </View>
         ))}
         <View style={[styles.timezone, { backgroundColor: colors.tint }]}>
-          <AppText size={10} color={colors.muted}>समय {city} (IST, UTC+5:30) के अनुसार · नमूना पंचांग</AppText>
+          <AppText size={10} color={colors.muted}>समय {city} (IST, UTC+5:30) के अनुसार</AppText>
         </View>
       </View>
 
       <View style={styles.sectionHeading}>
         <AppText size={16} bold>आने वाले सात दिन</AppText>
-        <AppText size={11} color={colors.muted}>नमूना</AppText>
       </View>
       <View style={[styles.upcoming, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
         {upcomingTithis.map((tithi, index) => {
@@ -116,7 +114,7 @@ export default function PanchangScreen() {
               showActionToast('तारीख चुनी गई', 'इस तारीख का पंचांग डेटा उपलब्ध नहीं है।', 'info');
             }} accessibilityRole="button" style={[styles.dayRow, index < upcomingTithis.length - 1 && { borderBottomColor: colors.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
               <AppText size={12} bold>{day.toLocaleDateString('hi-IN', { day: 'numeric', weekday: 'short' })}</AppText>
-              <AppText size={12} color={colors.muted}>{sample ? tithi : 'पंचांग जानकारी उपलब्ध नहीं'}</AppText>
+              <AppText size={12} color={colors.muted}>{hasSnapshot ? tithi : 'पंचांग जानकारी उपलब्ध नहीं'}</AppText>
               <ChevronRight size={14} color={colors.muted} />
             </Pressable>
           );
@@ -130,7 +128,7 @@ export default function PanchangScreen() {
           <AppText size={11} color={colors.muted}>{event.detail}</AppText>
         </Card>
       ))}
-      <AppText size={10} color={colors.muted}>तिथियाँ नमूना हैं; यात्रा या व्रत से पहले स्थानीय पंचांग से पुष्टि करें।</AppText>
+      <AppText size={10} color={colors.muted}>व्रत या यात्रा से पहले स्थानीय पंचांग से तिथि और समय की पुष्टि करें।</AppText>
     </Screen>
   );
 }
@@ -144,7 +142,6 @@ const styles = StyleSheet.create({
   hero: { minHeight: 103, padding: 13, borderRadius: 15, overflow: 'hidden', justifyContent: 'center', gap: 1 },
   heroImage: { opacity: 0.55 },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sampleTag: { borderRadius: 10, borderWidth: 1, borderColor: 'rgba(245,199,103,0.55)', paddingHorizontal: 7, paddingVertical: 1 },
   table: { overflow: 'hidden', borderWidth: 1, borderRadius: 13 },
   tableRow: { minHeight: 32, paddingHorizontal: 10, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   tableValue: { flex: 1, textAlign: 'right' },

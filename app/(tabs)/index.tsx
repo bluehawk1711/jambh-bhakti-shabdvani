@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Bell, BookOpen, CalendarDays, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
+import { BhajanAppLink } from '../../src/components/bhajan-app-link';
 import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams, events, panchangSnapshot, rules, sabads } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
@@ -28,14 +29,6 @@ const journey = [
   { year: '1593', title: 'निर्वाण', detail: 'मिगसर वदी 9, लालासर' },
 ];
 
-function daysFromSampleDate(date: string) {
-  const toUtcDay = (value: string) => {
-    const [year, month, day] = value.split('-').map(Number);
-    return Date.UTC(year, month - 1, day);
-  };
-  return Math.round((toUtcDay(date) - toUtcDay(panchangSnapshot.date)) / 86_400_000);
-}
-
 export default function HomeScreen() {
   const router = useRouter();
   const colors = useThemeColors();
@@ -52,7 +45,7 @@ export default function HomeScreen() {
   const toggleReminder = () => {
     const next = !reminder;
     setReminder('paush-amavasya', next);
-    showActionToast(next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', 'डेमो में वास्तविक सूचना शेड्यूल नहीं होती।');
+    showActionToast(next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', 'वास्तविक सूचना शेड्यूल नहीं होती।');
   };
 
   return (
@@ -69,7 +62,7 @@ export default function HomeScreen() {
         <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} />
       </View>
 
-      <Pressable onPress={() => router.push('/panchang')} accessibilityRole="button" accessibilityLabel="पूरा नमूना पंचांग खोलें">
+      <Pressable onPress={() => router.push('/panchang')} accessibilityRole="button" accessibilityLabel="पूरा पंचांग खोलें">
         <View style={styles.tithiHero}>
           <Image
             pointerEvents="none"
@@ -85,8 +78,8 @@ export default function HomeScreen() {
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.heroTop}>
-            <AppText size={14} bold color="#F5C767">आज की तिथि</AppText>
-            <View style={styles.sampleTag}><AppText size={12} bold color="#F5C767">नमूना · 27 दिसंबर 2026</AppText></View>
+            <AppText size={14} bold color="#F5C767">पंचांग</AppText>
+            <AppText size={12} bold color="#F5C767">27 दिसंबर 2026</AppText>
           </View>
           <View style={styles.heroMain}>
             <View style={styles.tithiCopy}>
@@ -114,12 +107,11 @@ export default function HomeScreen() {
 
       <Card>
         <View style={styles.splitLine}>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <AppText size={19} bold>पौष अमावस्या व्रत</AppText>
             <AppText size={13} color={colors.muted}>शुरू: 6 जनवरी, रात 11:14</AppText>
             <AppText size={13} color={colors.muted}>समाप्ति: 8 जनवरी, रात 1:55</AppText>
           </View>
-          <View style={[styles.daysBadge, { backgroundColor: colors.primary }]}><AppText size={25} serif bold color={colors.onPrimary}>10</AppText><AppText size={12} color={colors.onPrimary}>दिन बाकी</AppText></View>
         </View>
         <Pressable accessibilityRole="button" onPress={toggleReminder} style={[styles.reminderButton, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
           <Bell size={17} color={colors.primary} /><AppText size={14} bold color={colors.primary}>{reminder ? 'याद दिलाएँ ✓' : 'मुझे याद दिलाएँ'}</AppText>
@@ -165,6 +157,7 @@ export default function HomeScreen() {
           </Pressable>
         ))}
       </View>
+      <BhajanAppLink />
 
       <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button">
         <Card tone="forest" style={styles.japCard}>
@@ -200,7 +193,6 @@ export default function HomeScreen() {
           <Card style={styles.eventCard}>
             <View style={[styles.dateBadge, { backgroundColor: colors.tint }]}><AppText size={17} serif bold color={colors.primary}>{day}</AppText><AppText size={11} color={colors.muted}>{month}</AppText></View>
             <View style={styles.eventCopy}><AppText size={15} bold>{event.title}</AppText><AppText size={12} color={colors.muted}>{event.place}</AppText></View>
-            <AppText size={11} bold color={colors.amberText} style={styles.eventCountdown}>{daysFromSampleDate(event.date)} दिन बाद</AppText>
           </Card>
         </Pressable>
         );
@@ -242,7 +234,6 @@ const styles = StyleSheet.create({
   heroTop: { minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 3 },
   heroMain: { minHeight: 132, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 7 },
   tithiCopy: { flex: 1, minWidth: 0, gap: 1 },
-  sampleTag: { maxWidth: '100%', flexShrink: 1, borderWidth: 1, borderColor: '#997B43', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: '#163D31CC' },
   heroFooter: { borderTopWidth: 1, borderTopColor: '#FFFFFF2B', marginTop: 3, paddingTop: 6, gap: 1 },
   panchangFacts: { flexDirection: 'row', justifyContent: 'space-around', gap: 8, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderTopWidth: 0 },
   fact: { flex: 1, minWidth: 0, gap: 2 },
@@ -250,7 +241,6 @@ const styles = StyleSheet.create({
   panchangLinkText: { flexShrink: 1, minWidth: 0 },
   panchangLinkAction: { textAlign: 'right' },
   splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
-  daysBadge: { width: 68, minHeight: 66, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 6 },
   reminderButton: { minHeight: 44, borderWidth: 1, borderRadius: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   sabadActions: { flexDirection: 'row', gap: 8 },
   sabadPrimary: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
@@ -266,7 +256,6 @@ const styles = StyleSheet.create({
   japButton: { borderRadius: 12, paddingVertical: 9, paddingHorizontal: 11 },
   eventCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11 },
   eventCopy: { flex: 1, minWidth: 0, gap: 2 },
-  eventCountdown: { maxWidth: 65, flexShrink: 1, textAlign: 'right' },
   dateBadge: { minWidth: 56, minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   dhamGrid: { flexDirection: 'row', gap: 12 },
   dhamTile: { flex: 1, borderWidth: 1, borderRadius: 16, overflow: 'hidden' },

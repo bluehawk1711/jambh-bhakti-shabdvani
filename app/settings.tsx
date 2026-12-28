@@ -54,13 +54,7 @@ export default function SettingsScreen() {
       {info ? <>
         <Card tone="tint">
           <AppText size={15} bold color={colors.primary}>सूचना अनुमति: बंद</AppText>
-          <AppText size={13} color={colors.muted}>नमूना ऐप में अनुमति नहीं माँगी जाती और अलर्ट शेड्यूल नहीं होते। याद रखने की पसंद केवल इस डिवाइस पर रहती है।</AppText>
-        </Card>
-        <Card>
-          <AppText size={13} color={colors.muted}>भविष्य API लोडिंग स्थिति · नमूना</AppText>
-          <View style={[styles.skeleton, { backgroundColor: colors.divider, width: '35%' }]} />
-          <View style={[styles.skeleton, { backgroundColor: colors.tint, width: '100%' }]} />
-          <View style={[styles.skeleton, { backgroundColor: colors.tint, width: '72%' }]} />
+          <AppText size={13} color={colors.muted}>सूचना अनुमति नहीं माँगी जाती और अलर्ट शेड्यूल नहीं होते। याद रखने की पसंद केवल इस डिवाइस पर रहती है।</AppText>
         </Card>
       </> : null}
       <AppText size={17} bold>आपका शहर</AppText>
@@ -94,10 +88,9 @@ export default function SettingsScreen() {
         <View style={[styles.rule, { backgroundColor: colors.divider }]} />
         <View style={styles.optionRow}><AppText size={13} color={colors.muted}>पाठ आकार</AppText>{(['small', 'medium', 'large'] as FontSize[]).map((item) => <Chip key={item} label={item === 'small' ? 'छोटा' : item === 'medium' ? 'मध्यम' : 'बड़ा'} selected={fontSize === item} onPress={() => setFontSize(item)} />)}</View>
       </Card>
-      <Card tone="tint"><AppText size={16} bold color={colors.primary}>ऑफ़लाइन पठन उपलब्ध</AppText><AppText size={13} color={colors.muted}>शब्दवाणी, 29 नियम, भक्ति सूची और नमूना पंचांग बिना इंटरनेट के खुलते हैं।</AppText></Card>
+      <Card tone="tint"><AppText size={16} bold color={colors.primary}>ऑफ़लाइन पठन उपलब्ध</AppText><AppText size={13} color={colors.muted}>शब्दवाणी, 29 नियम, भक्ति सूची और पंचांग बिना इंटरनेट के खुलते हैं।</AppText></Card>
       <ActionButton title="भाषा और शुरुआती पसंद बदलें" icon={Languages} secondary onPress={() => router.push('/onboarding')} />
       <Pressable onPress={() => router.push('/saved')}><Card><AppText size={15} bold>सहेजे हुए पाठ देखें</AppText><AppText size={13} color={colors.muted}>बुकमार्क और पठन पसंद इस डिवाइस पर रखे जाते हैं।</AppText></Card></Pressable>
-      <AppText size={11} color={colors.muted}>Jambh Bhakti Shabdvani · नमूना डेटा · API उपलब्ध होने पर स्रोत जानकारी जोड़ी जाएगी।</AppText>
     </Screen>
   );
 }
@@ -113,5 +106,4 @@ const styles = StyleSheet.create({
   previewCard: { flex: 1, borderWidth: 1, borderRadius: 4 },
   previewAccent: { width: 18, height: 4, borderRadius: 3 },
   rule: { height: 1 },
-  skeleton: { height: 14, borderRadius: 8 },
 });

@@ -33,7 +33,7 @@ export default function DhamDetailScreen() {
         <Card tone="tint" style={styles.eventLink}>
           <View style={styles.nextDhamCopy}>
             <AppText size={15} bold>मेला और दिवस</AppText>
-            <AppText size={13} color={colors.muted}>{event.title} · नमूना तिथि</AppText>
+            <AppText size={13} color={colors.muted}>{event.title} · {event.dateLabel}</AppText>
           </View>
           <View style={[styles.nextDhamArrow, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
             <ChevronRight size={19} color={colors.primary} />

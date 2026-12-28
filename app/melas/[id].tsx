@@ -20,7 +20,7 @@ export default function MelaDetailScreen() {
   const toggleReminder = () => {
     const next = !reminder;
     setReminder(`event-${id}`, next);
-    showActionToast(next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', 'डेमो में वास्तविक सूचना शेड्यूल नहीं होती।');
+    showActionToast(next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', 'वास्तविक सूचना शेड्यूल नहीं होती।');
   };
   return (
     <Screen contentStyle={{ gap: 14 }}>
@@ -29,14 +29,14 @@ export default function MelaDetailScreen() {
         <DhamIllustration id={event.id.includes('mukam') ? 'mukam' : event.id.includes('jambholav') ? 'jambholav' : 'samrathal'} height={205} />
         <View style={{ padding: 15, gap: 6 }}>
           <AppText size={22} serif bold>{event.title}</AppText>
-          <AppText size={13} color={colors.muted}>{event.kind} · नमूना आयोजन</AppText>
-          <AppText size={14} color={colors.muted}>तिथि और स्थल की जानकारी नमूना है। यात्रा से पहले आयोजक समिति से पुष्टि करें।</AppText>
+          <AppText size={13} color={colors.muted}>{event.kind}</AppText>
+          <AppText size={14} color={colors.muted}>यात्रा से पहले आयोजक समिति से तिथि और स्थल की पुष्टि करें।</AppText>
         </View>
       </Card>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         <View style={{ padding: 14, gap: 4 }}><AppText size={12} color={colors.muted}>तारीख</AppText><AppText size={16} bold>{event.dateLabel}</AppText></View>
         <View style={{ height: 1, backgroundColor: colors.divider }} />
-        <View style={{ padding: 14, gap: 4 }}><AppText size={12} color={colors.muted}>तिथि और स्थान</AppText><AppText size={15}>{event.detail}</AppText><AppText size={13} color={colors.muted}>{event.place}</AppText></View>
+        <View style={{ padding: 14, gap: 4 }}><AppText size={12} color={colors.muted}>तिथि और स्थान</AppText><AppText size={15}>{event.detail}</AppText>{event.place ? <AppText size={13} color={colors.muted}>{event.place}</AppText> : null}</View>
       </Card>
       <Pressable onPress={toggleReminder}><Card tone={reminder ? 'tint' : 'forest'} style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}><Bell size={18} color={reminder ? colors.primary : colors.onPrimary} /><AppText size={15} bold color={reminder ? colors.primary : colors.onPrimary}>{reminder ? 'याद रखने की पसंद सहेजी' : 'मुझे याद दिलाएँ'}</AppText></Card></Pressable>
       <Pressable onPress={() => router.push('/dham/mukam')}><Card><Landmark size={18} color={colors.primary} /><AppText size={15} bold>धाम की पूरी जानकारी</AppText></Card></Pressable>

@@ -8,7 +8,7 @@ Read this file before changing screens, navigation, shared components, theme, ap
 - Match the supplied screen folder for the route being changed. In particular: `01b_home_full_scroll_overview`, `02_full_panchang`, `03_shabdvani_catalogue`, `04_sabad_reader_day`, and `04b_sabad_reader_night_large_text`. Read the screenshot and `code.html` together before changing that screen.
 - Use warm ivory as the light page ground, white raised cards, sage-tinted highlights, ink text, fine dividers, and restrained amber. Use the dark yellow accent `#7C6500` in light mode and the paired gold `#E9B65D` in dark mode; keep it on readable text, icons, indicators and primary actions. Forest green is for a contained hero or small highlighted card. **Do not make a whole screen or most of a page green.** Jap uses the normal theme page ground and a light card surface.
 - In dark mode use the implemented neutral charcoal palette (`#1C1C19` page, `#262722` surfaces, `#34352F` tint, `#F2EDE2` text, `#E9B65D` primary accent). Do not introduce a second green-heavy dark palette.
-- The Home tithi banner shows a moon-phase glyph and label derived from the same displayed paksha/tithi. Mark the fixture as sample; do not imply a live astronomical calculation or show a phase that contradicts the displayed lunar data.
+- The Home tithi banner shows a moon-phase glyph and label derived from the same displayed paksha/tithi. Do not show sample/demo/static-data badges. Show the stored date as ordinary content, never call the old snapshot “today”, and do not imply live astronomical calculation.
 - The not-found screen is a styled recovery screen, not a dead end: explain that the link/content was unavailable and offer both Home and Search actions. Use `/(tabs)` or `/` as the Home destination; never point recovery at an implementation-only `/(tabs)/index` path.
 - Keep the five tabs visible on home and list screens: होम, सबद, जप, मेले, नियम. The selected tab must have a visible icon/container treatment and stronger label/contrast. Do not rely on color alone. Focused readers hide the tab bar and keep a sticky previous/current/next footer.
 - Motion is calm and tactile. Use one shared Reanimated indicator that slides between tab slots; never mount five separate active backgrounds that jump between items. Give tab presses a small scale response, and use the same moving indicator for segmented filters and number ranges. Animate reusable filter chips with a brief selected-state color transition.
@@ -48,7 +48,7 @@ Read this file before changing screens, navigation, shared components, theme, ap
 
 - Never invent sacred verses, commentary, Panchang values, events, or Dham photography. Keep unavailable content explicit. Only show the supplied reader meaning/context/glossary for Sabad 1; other reader bodies stay unavailable until approved source material is added.
 - Use local supplied assets from the matching `ui/` screen folder or approved `assets/` files. No hotlinked assets, screenshots as UI, fabricated site photos, or unused large HTML exports.
-- Label the 27 December 2026 Panchang snapshot and sample event dates as sample data. Do not call that past fixture “today” without a clearly labeled demo state.
+- Do not render sample/demo/static-data badges for bundled reference content. Show the Panchang and event dates as ordinary content, never call the 27 December 2026 snapshot “today”, and keep unsupported dates explicit.
 
 ## Before declaring a screen complete
 
