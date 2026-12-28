@@ -1,6 +1,6 @@
 # Screen coverage
 
-Implementation map for the supplied 22-screen UI reference. Screens use native React Native views and controls, Expo Router routes, shared Devanagari typography, the Desert Dawn palette, and the persistent five-tab navigation where applicable.
+Implementation map for the supplied 22-screen UI reference. Screens use Expo Router and shared React Native components, with PanelUI overlays and the persisted app theme. The exact HTML and screenshots in `ui/` are the screen-by-screen visual source of truth. Read [AGENTS.md](../AGENTS.md) before making UI changes.
 
 | Ref | Screen | App route / state |
 |---|---|---|
@@ -26,3 +26,26 @@ Implementation map for the supplied 22-screen UI reference. Screens use native R
 | 22 | Offline, loading example, no-result and settings states | `/settings`, `/search`, catalogue screens |
 
 The root tab bar contains exactly **होम · सबद · जप · मेले · नियम**. Focused readers use a separate header and previous/next footer.
+
+## Expo dev-client and startup coverage
+
+- `pnpm start` targets the custom Expo development client; `pnpm start:go` explicitly targets Expo Go.
+- Development builds include `expo-dev-client` and open its launcher when there is no reachable Metro session. They require Metro to show the current JavaScript UI. Preview/release builds are the standalone option.
+- The root layout mounts gesture handling, safe-area, PanelUI, query, theme and navigation providers once. AsyncStorage does not gate the first route. Font startup has a timeout and fallback, and the root error boundary hides splash and offers retry.
+- Native dependency or `app.json` plugin changes require a new development build through the **Build Android APK** GitHub Actions workflow; the workflow regenerates native Android. Screen-only TypeScript changes do not require a new APK.
+- Do not compile locally with Gradle or `expo run:android`. Push the changes first, run the manual workflow, download its artifact, then use local `pnpm start` only to serve Metro.
+- Native verification means opening the Android dev client against a fresh Metro server and seeing the home route. Web export, typecheck and native bundling catch different classes of faults and do not substitute for that check.
+
+See [Expo startup and device steps](../README.md#expo-startup-and-screen-checks) and the detailed [project contract](../AGENTS.md).
+
+## UI non-regression checklist
+
+- Page backgrounds remain warm ivory in light mode and neutral charcoal in dark mode. Green is restricted to contained hero/action accents; do not restore a full green page.
+- Each route matches its own `ui/<screen>/` reference, not just the home screen. Panchang keeps compact detail rows, seven upcoming-day rows and the four sample Amavasya cards. Shabdvani keeps search, resume, filter and result rows; “नंबर से खोलें” opens the PanelUI bottom sheet with 1–40, 41–80 and 81–120 ranges. The reader has the reference's मूल पाठ, सरल भावार्थ, प्रसंग, glossary and sticky navigation when supplied.
+- Every tab has a visible selected treatment. Readers hide the five-tab bar. All controls remain legible at 320 dp and with the large reader text setting.
+- Light/dark changes propagate to screen surfaces, text, headers, tabs, PanelUI overlays and system bars, and survive restart. Read colors from `useThemeColors()` instead of introducing screen-local hardcoded palettes.
+- Confirmations use PanelUI Dialog, task pickers use PanelUI BottomSheet, and transient feedback uses PanelUI Toast. No `Alert.alert` or inline number grid in place of the sheet.
+- HTML references are not embedded. `+html.tsx` is not a mobile fix; use it only for an explicit web document customization requirement.
+- Never restore a splash gate that waits for AsyncStorage. Do not interpret a CI debug APK as a standalone app; a dev client must connect to Metro, while a preview/release build embeds the app bundle.
+
+Before marking a screen complete, check its primary navigation, no-result/missing-data state, safe-area and sticky-footer spacing, light/dark appearance, long Hindi copy, and sheet/dialog close behavior. Keep the content boundaries in [CONTENT-GAPS.md](CONTENT-GAPS.md).

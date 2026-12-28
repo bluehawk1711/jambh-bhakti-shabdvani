@@ -37,8 +37,8 @@ yarn-error.*
 .env.*
 !.env.example
 credentials/
-requirement/
-ui/
+/requirement/
+/ui/
 
 # typescript
 *.tsbuildinfo

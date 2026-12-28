@@ -5,6 +5,7 @@ import { Check, Circle } from 'lucide-react-native';
 import { AppHeader, AppText, BottomNav, Card, Chip, Screen } from '../src/components/ui';
 import { useAppStore, type Appearance, type FontSize } from '../src/store';
 import { useThemeColors } from '../src/theme';
+import { ModeToggle } from '../components/ui/mode-toggle';
 
 const cities = ['बीकानेर', 'जोधपुर', 'नागौर', 'फलौदी', 'नई दिल्ली'];
 const reminderRows = [
@@ -57,6 +58,10 @@ export default function SettingsScreen() {
       <View style={styles.cityRow}>{cities.map((item) => <Chip key={item} label={item} selected={city === item} onPress={() => setCity(item)} />)}</View>
       <Card>
         <AppText size={17} bold>प्रदर्शन और अक्षर आकार</AppText>
+        <View style={styles.modeRow}>
+          <View style={{ flex: 1 }}><AppText size={14} bold>दिन और रात मोड</AppText><AppText size={12} color={colors.muted}>आपकी पसंद इस डिवाइस पर सहेजी जाती है।</AppText></View>
+          <ModeToggle />
+        </View>
         <View style={styles.optionRow}>{(['system', 'light', 'dark'] as Appearance[]).map((item) => <Chip key={item} label={item === 'system' ? 'सिस्टम' : item === 'light' ? 'दिन' : 'रात'} selected={appearance === item} onPress={() => setAppearance(item)} />)}</View>
         <View style={[styles.rule, { backgroundColor: colors.divider }]} />
         <View style={styles.optionRow}><AppText size={13} color={colors.muted}>पाठ आकार</AppText>{(['small', 'medium', 'large'] as FontSize[]).map((item) => <Chip key={item} label={item === 'small' ? 'छोटा' : item === 'medium' ? 'मध्यम' : 'बड़ा'} selected={fontSize === item} onPress={() => setFontSize(item)} />)}</View>
@@ -73,6 +78,7 @@ const styles = StyleSheet.create({
   reminderRow: { minHeight: 58, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
   cityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5, flexWrap: 'wrap' },
+  modeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rule: { height: 1 },
   skeleton: { height: 14, borderRadius: 8 },
 });

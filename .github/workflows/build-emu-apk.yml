@@ -125,3 +125,12 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+      - name: Explain debug APK launch
+        if: inputs.build_type == 'debug'
+        run: |
+          {
+            echo '## Development client APK'
+            echo ''
+            echo 'This debug APK contains expo-dev-client. Install it, run `pnpm start` on a reachable development computer, then select this project in the launcher. A debug client does not contain a standalone JavaScript bundle.'
+          } >> "$GITHUB_STEP_SUMMARY"

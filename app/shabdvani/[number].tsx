@@ -17,6 +17,15 @@ export default function SabadReaderScreen() {
       eyebrow={`सबद ${number} / 120${sabad.available ? '' : ' · शीर्षक उपलब्ध नहीं'}`}
       bookmarkId={sabad.id}
       source="गुरु जम्भेश्वर भगवान की शब्दवाणी · प्रमाणित मूल पाठ उपलब्ध होने पर जोड़ा जाएगा।"
+      excerpt={number === 1 ? `${sabad.title}…` : undefined}
+      explanation={number === 1 ? 'सच्चे गुरु को पहचानो और उसी के बताए धर्म की बात करो। गुरु का गहना उसका सहज स्वभाव, शील और ज्ञान है। जैसे कच्चे घड़े में पानी नहीं ठहरता, वैसे ही सच्चे उपदेश के बिना मन नहीं ठहरता।' : undefined}
+      context={number === 1 ? 'यह पहला सबद जाम्भोजी ने बाल्यकाल में पुरोहित खेमनराय से कहा, ऐसा टीका में बताया गया है।' : undefined}
+      glossary={number === 1 ? [
+        { term: 'चीन्हों', meaning: 'पहचानो' },
+        { term: 'बखाणी', meaning: 'बखान करना, बताना' },
+        { term: 'हुतासण', meaning: 'अग्नि' },
+      ] : []}
+      positionLabel={`${number} / 120`}
       previous={number > 1 ? () => router.replace(`/shabdvani/${number - 1}`) : undefined}
       next={number < 120 ? () => router.replace(`/shabdvani/${number + 1}`) : undefined}
       previousLabel="‹ पिछला"

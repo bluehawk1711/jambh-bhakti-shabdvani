@@ -9,17 +9,23 @@ corepack pnpm@10.34.10 install
 corepack pnpm@10.34.10 start
 ```
 
-Open the project in Expo Go, or build a native development app with `pnpm exec expo run:android` / `pnpm exec expo run:ios`.
+`pnpm start` starts Metro for the **development client**. Get the Android development APK from the GitHub Actions **Build Android APK** workflow with `build_type: debug`, install it, then choose/scan the Metro project in the dev-client launcher. A physical phone and computer must be on a network that can reach one another. If the launcher cannot reach Metro, it should remain on the launcher; it does not have an offline JavaScript bundle.
+
+To use Expo Go instead, run `pnpm start:go`. Expo Go is a separate path and does not install or rebuild the custom debug app. For an emulator, Expo CLI's Android open action uses the emulator's host route; do not hardcode that address for a physical phone.
+
+The native startup renders routes while saved preferences load. AsyncStorage cannot block the splash. Hindi fonts have a bounded wait and fall back to system fonts if loading fails. Native APKs are built only through GitHub Actions; do not run Gradle or `expo run:android` locally for this project. The workflows regenerate the native project from Expo config before building.
 
 The project uses Expo SDK 58, Expo Router and TypeScript. User preferences, saved items, reminders and Jap progress stay on the device. Bundled content does not require a network connection.
 
 ## Android builds
 
-The GitHub Actions tab has three manual workflows:
+Push the changes you want to build, then open the repository's **Actions** tab and run one of these manual workflows:
 
-- **Build Android APK** — phone APK, debug or signed release.
-- **Build Emulator APK** — arm64 and/or x86_64 APK.
+- **Build Android APK** — phone APK, debug development client or signed release.
+- **Build Emulator APK** — arm64 and/or x86_64 emulator APK.
 - **Build Android App Bundle** — signed AAB.
+
+Select **debug** in either APK workflow for a development-client build. Install that artifact, run `pnpm start` on the development machine, and connect the app to that Metro server. Select **release** when you need an APK that opens without a development server. The AAB workflow also builds remotely. Do not build APK/AAB files on the local workstation; the Android toolchain is intentionally delegated to these GitHub Actions workflows.
 
 Release workflows use the app-specific upload keystore. Local secrets live in the ignored `.env`; the keystore file lives in the ignored `credentials/` directory. GitHub Actions reads the matching repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Do not commit `.env` or the keystore.
 
@@ -32,3 +38,13 @@ The display name is **Jambh Bhakti Shabdvani**. The current Android package and 
 The Panchang is a labeled Bikaner snapshot for 27 December 2026, not live data. Other dates show missing Panchang values. Event dates are examples and should be confirmed with organizers. Sabad, Aarti, Katha and Bhajan readers do not invent verse text or commentary; they show a missing-content notice until verified material is provided. Dham images are symbolic illustrations.
 
 See [screen coverage](docs/SCREEN-COVERAGE.md) and [content boundaries](docs/CONTENT-GAPS.md).
+
+## UI implementation rules
+
+Read [AGENTS.md](AGENTS.md) before changing UI or Expo configuration. It records the non-regression rules for mobile layout, the restrained use of green, tab selection, persisted theme, PanelUI sheets/dialogs/toasts, BNA's mode toggle, and the supplied screen references. The [`ui/`](ui/) HTML files are design references; they are not app routes. Do not add `+html.tsx` to repair a native screen.
+
+The number picker is a PanelUI bottom sheet; reset confirmation uses a PanelUI dialog; transient reminder feedback uses PanelUI toast. The app root owns the single `PanelUIProvider` and Uniwind setup. Keep those pieces together when changing overlays or theme behavior.
+
+## Expo startup and screen checks
+
+The root provider order is `GestureHandlerRootView` → `SafeAreaProvider` → `PanelUIProvider` → app data provider → theme bridge → Expo Router `Stack`. Keep it mounted once. Do not gate the navigator on AsyncStorage or an unbounded font request. A root error boundary hides splash and exposes retry. For native startup verification, run the GitHub Actions debug APK workflow, install its artifact, start Metro with `pnpm start`, and confirm the home route appears. Do not substitute a local Gradle build; a successful web export alone does not prove native launch works. Follow [the full implementation contract](AGENTS.md) and [the per-screen coverage map](docs/SCREEN-COVERAGE.md).

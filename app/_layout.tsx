@@ -1,16 +1,30 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { NotoSansDevanagari_400Regular, NotoSansDevanagari_500Medium, NotoSansDevanagari_700Bold } from '@expo-google-fonts/noto-sans-devanagari';
-import { NotoSerifDevanagari_400Regular, NotoSerifDevanagari_700Bold } from '@expo-google-fonts/noto-serif-devanagari';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useThemeColors } from '../src/theme';
+import '../src/global.css';
 import 'react-native-reanimated';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  NotoSansDevanagari_400Regular,
+  NotoSansDevanagari_500Medium,
+  NotoSansDevanagari_700Bold,
+} from '@expo-google-fonts/noto-sans-devanagari';
+import {
+  NotoSerifDevanagari_400Regular,
+  NotoSerifDevanagari_700Bold,
+} from '@expo-google-fonts/noto-serif-devanagari';
+import { useFonts } from 'expo-font';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import * as SystemUI from 'expo-system-ui';
+import { PanelUIProvider } from 'panelui-native/provider';
+import { useTheme } from 'panelui-native/theme';
+import { useAppStore } from '../src/store';
+import { useThemeColors } from '../src/theme';
 
-void SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -18,10 +32,23 @@ const queryClient = new QueryClient({
 
 function Navigation() {
   const colors = useThemeColors();
+
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.background).catch((error) => {
+      console.warn('Could not update the Android system bar color.', error);
+    });
+  }, [colors.background]);
+
   return (
     <>
       <StatusBar style={colors.ink === '#F2EDE2' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'slide_from_right' }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          animation: 'slide_from_right',
+        }}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="panchang" />
         <Stack.Screen name="bhakti/index" />
@@ -43,26 +70,80 @@ function Navigation() {
   );
 }
 
+function ThemeBridge({ children }: { children: ReactNode }) {
+  const appearance = useAppStore((state) => state.appearance);
+  const { theme, setTheme } = useTheme();
+  const targetTheme = appearance === 'system' ? 'system' : appearance;
+
+  useEffect(() => {
+    if (theme !== targetTheme) setTheme(targetTheme);
+  }, [setTheme, targetTheme, theme]);
+
+  return children;
+}
+
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  return (
+    <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#F7F4EB' }}>
+      <Text style={{ color: '#163C31', fontSize: 24, fontWeight: '700' }}>ऐप शुरू नहीं हो पाया</Text>
+      <Text selectable style={{ color: '#53645B', fontSize: 14, lineHeight: 22, marginTop: 12 }}>
+        {error.message}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={retry}
+        style={{ alignSelf: 'flex-start', marginTop: 22, borderRadius: 12, backgroundColor: '#163C31', paddingHorizontal: 18, paddingVertical: 12 }}
+      >
+        <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>फिर कोशिश करें</Text>
+      </Pressable>
+    </SafeAreaView>
+  );
+}
+
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     NotoSans: NotoSansDevanagari_400Regular,
     NotoSansMedium: NotoSansDevanagari_500Medium,
     NotoSansBold: NotoSansDevanagari_700Bold,
     NotoSerif: NotoSerifDevanagari_400Regular,
     NotoSerifBold: NotoSerifDevanagari_700Bold,
   });
+  const [fontWaitExpired, setFontWaitExpired] = useState(false);
+  const [rootHasLaidOut, setRootHasLaidOut] = useState(false);
+  const splashCanHide = fontsLoaded || Boolean(fontError) || fontWaitExpired;
 
   useEffect(() => {
-    if (error) throw error;
-    if (loaded) void SplashScreen.hideAsync();
-  }, [error, loaded]);
+    if (fontsLoaded || fontError) {
+      if (fontError) console.warn('Hindi font loading failed; the system font fallback will be used.', fontError);
+      return;
+    }
 
-  if (!loaded) return null;
+    const timeout = setTimeout(() => setFontWaitExpired(true), 4000);
+    return () => clearTimeout(timeout);
+  }, [fontError, fontsLoaded]);
+
+  useEffect(() => {
+    if (!rootHasLaidOut || !splashCanHide) return;
+    void SplashScreen.hideAsync().catch((error) => {
+      console.warn('Could not hide the native splash screen.', error);
+    });
+  }, [rootHasLaidOut, splashCanHide]);
+
   return (
-    <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <Navigation />
-      </QueryClientProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }} onLayout={() => setRootHasLaidOut(true)}>
+      <SafeAreaProvider>
+        <PanelUIProvider>
+          <QueryClientProvider client={queryClient}>
+            <ThemeBridge>
+              <Navigation />
+            </ThemeBridge>
+          </QueryClientProvider>
+        </PanelUIProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

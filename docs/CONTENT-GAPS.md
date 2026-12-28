@@ -18,3 +18,16 @@ The app is a bundled offline demo with a repository boundary ready for an eventu
 - Real local notifications. Reminder preferences persist on device but no notification permission is requested and no alert is scheduled in demo mode.
 
 Missing text is marked as unavailable in the reader. The app does not scrape or mirror website prose, artwork or lyrics.
+
+## UI must preserve these boundaries
+
+- Show the supplied sample meaning, context and glossary only for Sabad 1. A title alone is not permission to invent a verse or explanation for another reader.
+- Keep the 27 December 2026 Panchang values and all event/tithi timings visibly marked as sample data. For unsupported dates, show `जानकारी उपलब्ध नहीं`; never extrapolate lunar dates or label the old fixture as live “आज”.
+- Do not use a green page background to suggest missing or unverified content. Use the same warm neutral page/surface hierarchy as the references and put any forest color inside a contained feature surface.
+- Do not fill missing image/text regions with HTML screenshots, stock photos of a specific Dham, or generated devotional copy. Use the supplied local illustration or a plain unavailable state.
+
+The shared implementation rules and mobile UI checklist are in [AGENTS.md](../AGENTS.md).
+
+## Delivery boundary for native startup fixes
+
+The Android debug artifact must include `expo-dev-client` and be built by the public repository's GitHub Actions **Build Android APK** workflow. A debug artifact is a development client and must connect to Metro; it is not a standalone offline preview. Do not run Gradle, `expo run:android`, or APK/AAB builds locally. Run `pnpm start` only to serve Metro, and use a release workflow when the APK must contain the app bundle.

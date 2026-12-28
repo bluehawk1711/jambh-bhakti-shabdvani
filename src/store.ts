@@ -82,6 +82,9 @@ export const useAppStore = create<AppState>()(
     {
       name: 'jambh-bhakti-shabdvani-v1',
       storage: createJSONStorage(() => AsyncStorage),
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) console.warn('Could not restore saved app preferences.', error);
+      },
       partialize: (state) => ({
         city: state.city,
         appearance: state.appearance,
