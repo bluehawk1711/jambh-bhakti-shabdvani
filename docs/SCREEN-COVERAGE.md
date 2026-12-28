@@ -19,6 +19,7 @@ Implementation map for the supplied 22-screen UI reference. Screens use Expo Rou
 | 14 | Biography timeline | `/biography` |
 | 15 | Hindi search, suggestions and empty result | `/search` |
 | 16 | City, appearance, text size and reminder preferences | `/settings` |
+| 16a | First-run language and appearance confirmation | `/onboarding` |
 | 17–18 | General Bhajan library and reader states | `/bhajan`, `/bhakti/bhajan/[id]` |
 | 19 | Katha reader | `/katha/[id]` |
 | 20 | Rule detail | `/niyam/[number]` |
@@ -50,6 +51,7 @@ See [Expo startup and device steps](../README.md#expo-startup-and-screen-checks)
 - Every discrete state change gives concise PanelUI toast feedback: bookmarks, reminders, city/appearance/font choices, filters, calendar dates, and Jap count/goal/reset. A new toast replaces the preceding action toast. Search inputs stay quiet while typing; submit and clear actions confirm. Navigation is confirmed by the screen transition.
 - Swiping left from Shabdvani returns to Home. The Home tab route is the group index (`/(tabs)`); do not navigate to `/(tabs)/index` from the swipe handler. Swiping at either end stays on that edge tab.
 - The 404 route provides clear unavailable-link guidance and working Home and Search recovery buttons. Keep it on the theme palette and phone-sized layout.
+- First launch routes to `/onboarding` after settings hydration without holding the splash. The screen confirms a supported language and appearance choice, persists completion, and remains available from Settings. Never advertise an untranslated interface as a working language option.
 - Light/dark changes propagate to screen surfaces, text, headers, tabs, PanelUI overlays and system bars, and survive restart. Read colors from `useThemeColors()` instead of introducing screen-local hardcoded palettes.
 - Confirmations use PanelUI Dialog, task pickers use PanelUI BottomSheet, and transient feedback uses PanelUI Toast. No `Alert.alert` or inline number grid in place of the sheet.
 - HTML references are not embedded. `+html.tsx` is not a mobile fix; use it only for an explicit web document customization requirement.

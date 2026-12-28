@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type Appearance = 'system' | 'light' | 'dark';
+export type AppLanguage = 'hi';
 export type FontSize = 'small' | 'medium' | 'large';
 
 const localDay = () => {
@@ -12,7 +13,9 @@ const localDay = () => {
 
 type AppState = {
   city: string;
+  language: AppLanguage;
   appearance: Appearance;
+  onboardingComplete: boolean;
   fontSize: FontSize;
   bookmarks: string[];
   readingPositions: Record<string, number>;
@@ -22,7 +25,9 @@ type AppState = {
   japGoal: 1 | 5 | 11;
   japDay: string;
   setCity: (city: string) => void;
+  setLanguage: (language: AppLanguage) => void;
   setAppearance: (appearance: Appearance) => void;
+  setOnboardingComplete: (complete: boolean) => void;
   setFontSize: (fontSize: FontSize) => void;
   setReadingPosition: (id: string, position: number) => void;
   toggleBookmark: (id: string) => void;
@@ -42,7 +47,9 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       city: 'बीकानेर',
+      language: 'hi',
       appearance: 'light',
+      onboardingComplete: false,
       fontSize: 'medium',
       bookmarks: [],
       readingPositions: {},
@@ -52,7 +59,9 @@ export const useAppStore = create<AppState>()(
       japGoal: 5,
       japDay: localDay(),
       setCity: (city) => set({ city }),
+      setLanguage: (language) => set({ language }),
       setAppearance: (appearance) => set({ appearance }),
+      setOnboardingComplete: (onboardingComplete) => set({ onboardingComplete }),
       setFontSize: (fontSize) => set({ fontSize }),
       setReadingPosition: (id, position) => set((state) => ({ readingPositions: { ...state.readingPositions, [id]: position } })),
       toggleBookmark: (id) =>
@@ -87,7 +96,9 @@ export const useAppStore = create<AppState>()(
       },
       partialize: (state) => ({
         city: state.city,
+        language: state.language,
         appearance: state.appearance,
+        onboardingComplete: state.onboardingComplete,
         fontSize: state.fontSize,
         bookmarks: state.bookmarks,
         readingPositions: state.readingPositions,

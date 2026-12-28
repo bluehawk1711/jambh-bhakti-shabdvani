@@ -53,6 +53,8 @@ The Home tithi hero derives its moon glyph from the same displayed paksha/tithi 
 
 Unknown routes show a themed recovery card with Home and Search actions. Root Home navigation uses `/` or `/(tabs)`; do not send fallback actions to `/(tabs)/index`.
 
+First launch shows `/onboarding` after persisted settings hydrate. It confirms a supported interface language and appearance choice, saves the existing theme preference, and persists completion. Users can reopen the preference screen from Settings. Do not offer a language that the app cannot actually render.
+
 ## Expo startup and screen checks
 
 The root provider order is `GestureHandlerRootView` → `SafeAreaProvider` → `PanelUIProvider` → app data provider → theme bridge → Expo Router `Stack`. Keep it mounted once. Do not gate the navigator on AsyncStorage or an unbounded font request. A root error boundary hides splash and exposes retry. For native startup verification, run the GitHub Actions debug APK workflow, install its artifact, start Metro with `pnpm start`, and confirm the home route appears. Do not substitute a local Gradle build; a successful web export alone does not prove native launch works. Follow [the full implementation contract](AGENTS.md) and [the per-screen coverage map](docs/SCREEN-COVERAGE.md).

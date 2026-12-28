@@ -44,6 +44,7 @@ function Navigation() {
 
   return (
     <>
+      <InitialOnboardingRedirect />
       <StatusBar style={colors.ink === '#F2EDE2' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -53,6 +54,7 @@ function Navigation() {
         }}
       >
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
         <Stack.Screen name="panchang" />
         <Stack.Screen name="bhakti/index" />
         <Stack.Screen name="bhakti/[type]/[id]" />
@@ -71,6 +73,28 @@ function Navigation() {
       </Stack>
     </>
   );
+}
+
+function InitialOnboardingRedirect() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const onboardingComplete = useAppStore((state) => state.onboardingComplete);
+  const [hydrated, setHydrated] = useState(() => useAppStore.persist.hasHydrated());
+
+  useEffect(() => {
+    if (hydrated) return;
+    const unsubscribe = useAppStore.persist.onFinishHydration(() => setHydrated(true));
+    // Close the small render-to-effect race if AsyncStorage finishes first.
+    if (useAppStore.persist.hasHydrated()) setHydrated(true);
+    return unsubscribe;
+  }, [hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || onboardingComplete || pathname === '/onboarding') return;
+    router.replace('/onboarding');
+  }, [hydrated, onboardingComplete, pathname, router]);
+
+  return null;
 }
 
 function ThemeBridge({ children }: { children: ReactNode }) {

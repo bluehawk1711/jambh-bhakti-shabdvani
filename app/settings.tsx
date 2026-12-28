@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Check, Circle } from 'lucide-react-native';
-import { AppHeader, AppText, BottomNav, Card, Chip, Screen } from '../src/components/ui';
+import { Check, Circle, Languages } from 'lucide-react-native';
+import { ActionButton, AppHeader, AppText, BottomNav, Card, Chip, Screen } from '../src/components/ui';
 import { useAppStore, type Appearance, type FontSize } from '../src/store';
 import { useThemeColors } from '../src/theme';
 import { ModeToggle } from '../components/ui/mode-toggle';
@@ -76,6 +76,7 @@ export default function SettingsScreen() {
         <View style={styles.optionRow}><AppText size={13} color={colors.muted}>पाठ आकार</AppText>{(['small', 'medium', 'large'] as FontSize[]).map((item) => <Chip key={item} label={item === 'small' ? 'छोटा' : item === 'medium' ? 'मध्यम' : 'बड़ा'} selected={fontSize === item} onPress={() => setFontSize(item)} />)}</View>
       </Card>
       <Card tone="tint"><AppText size={16} bold color={colors.primary}>ऑफ़लाइन पठन उपलब्ध</AppText><AppText size={13} color={colors.muted}>शब्दवाणी, 29 नियम, भक्ति सूची और नमूना पंचांग बिना इंटरनेट के खुलते हैं।</AppText></Card>
+      <ActionButton title="भाषा और शुरुआती पसंद बदलें" icon={Languages} secondary onPress={() => router.push('/onboarding')} />
       <Pressable onPress={() => router.push('/saved')}><Card><AppText size={15} bold>सहेजे हुए पाठ देखें</AppText><AppText size={13} color={colors.muted}>बुकमार्क और पठन पसंद इस डिवाइस पर रखे जाते हैं।</AppText></Card></Pressable>
       <AppText size={11} color={colors.muted}>Jambh Bhakti Shabdvani · नमूना डेटा · API उपलब्ध होने पर स्रोत जानकारी जोड़ी जाएगी।</AppText>
     </Screen>

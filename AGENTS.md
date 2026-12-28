@@ -26,6 +26,7 @@ Read this file before changing screens, navigation, shared components, theme, ap
 - Read colors through `useThemeColors()`; do not hardcode page, card, text, border, or selected-state colors inside screens. Hardcoded white/gold is allowed only for text/icons over a deliberately dark contained surface with verified contrast.
 - All screens, tab chrome, dialogs, sheets, toasts, status bar, and Android window background must follow the persisted `appearance` setting (`system | light | dark`). Use the shared Zustand store. Do not add a local theme toggle or a second theme store/provider.
 - The BNA UI `ModeToggle` is connected to the persisted store. Keep that connection intact when updating the control.
+- First launch shows a phone-first onboarding screen after persisted settings hydrate. It confirms a supported language choice and `system | light | dark` appearance, writes appearance through the existing Zustand store, and persists completion. Users can reopen preferences from Settings. Never offer a language as selectable unless the app actually supports that interface language; devotional source text remains unchanged.
 - Render navigation immediately with safe default theme values, then apply persisted settings when Zustand finishes AsyncStorage hydration. **Never hold the native splash or return `null` while persistence hydrates.** Storage errors must log and fall back to defaults instead of preventing the app from opening.
 
 ## Sheets, dialogs, feedback, and Expo setup
