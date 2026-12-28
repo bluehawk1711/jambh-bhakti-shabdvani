@@ -17,7 +17,7 @@ on:
         options: [arm64, x86_64, all]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.ref }}-${{ inputs.build_type }}-${{ inputs.target }}
@@ -117,7 +117,9 @@ jobs:
           if [[ "$BUILD_TYPE" == release ]]; then TASK=assembleRelease; else TASK=assembleDebug; fi
           ./gradlew "$TASK" -PreactNativeArchitectures="$ABIS" -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" --no-daemon --console=plain
 
-      - name: Upload APK
+      - name: Upload APK artifact
+        id: upload_apk_artifact
+        continue-on-error: true
         uses: actions/upload-artifact@v7.0.2
         with:
           name: shabdvani-${{ inputs.build_type }}-${{ inputs.target }}-${{ github.sha }}
@@ -125,6 +127,37 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+      - name: Upload APK to GitHub Release if artifact storage is unavailable
+        if: ${{ steps.upload_apk_artifact.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_TYPE: ${{ inputs.build_type }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=("android/app/build/outputs/apk/${BUILD_TYPE}"/*.apk)
+          if ((${#apks[@]} != 1)); then
+            echo "::error::Expected exactly one APK for the GitHub Release fallback; found ${#apks[@]}."
+            exit 1
+          fi
+
+          tag="fallback-apk-${BUILD_TYPE}-${TARGET}-${GITHUB_SHA:0:12}"
+          title="Shabdvani ${BUILD_TYPE} APK (${TARGET})"
+          notes="Fallback APK upload because GitHub Actions artifact storage was unavailable."$'\n\n'"Commit: ${GITHUB_SHA}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${apks[0]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "${apks[0]}" --repo "$GITHUB_REPOSITORY" --title "$title" --notes "$notes" --prerelease
+          fi
+          release_url="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
+          {
+            echo '## APK storage fallback'
+            echo ''
+            echo 'The Actions artifact upload failed, so the APK was attached to a GitHub prerelease.'
+            echo "Download: ${release_url}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Explain debug APK launch
         if: inputs.build_type == 'debug'

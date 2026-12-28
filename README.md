@@ -27,6 +27,8 @@ Push the changes you want to build, then open the repository's **Actions** tab a
 
 Select **debug** in either APK workflow for a development-client build. Install that artifact, run `pnpm start` on the development machine, and connect the app to that Metro server. Select **release** when you need an APK that opens without a development server. The AAB workflow also builds remotely. Do not build APK/AAB files on the local workstation; the Android toolchain is intentionally delegated to these GitHub Actions workflows.
 
+If **Build Android APK** cannot upload its APK to Actions artifact storage, it automatically attaches that APK to a uniquely tagged GitHub prerelease for the same build type, architecture and commit. Open the workflow run's job summary for the release link.
+
 Release workflows use the app-specific upload keystore. Local secrets live in the ignored `.env`; the keystore file lives in the ignored `credentials/` directory. GitHub Actions reads the matching repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Do not commit `.env` or the keystore.
 
 ## App identity
