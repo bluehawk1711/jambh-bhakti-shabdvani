@@ -8,6 +8,10 @@ import Animated, { ReduceMotion, interpolateColor, runOnJS, useAnimatedStyle, us
 import { useAppStore } from '../store';
 import { scaledFont, useThemeColors } from '../theme';
 import { HI } from '../i18n/hi';
+import { showActionToast } from '../feedback';
+
+const rootTabNames = ['index', 'shabdvani', 'jap', 'melas', 'niyam'] as const;
+const rootTabRoutes = ['/(tabs)', '/(tabs)/shabdvani', '/(tabs)/jap', '/(tabs)/melas', '/(tabs)/niyam'] as const;
 
 type AppTextProps = {
   children: ReactNode;
@@ -51,13 +55,11 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
   const colors = useThemeColors();
   const router = useRouter();
   const segments = useSegments() as string[];
-  const tabRoutes = ['/(tabs)/index', '/(tabs)/shabdvani', '/(tabs)/jap', '/(tabs)/melas', '/(tabs)/niyam'] as const;
-  const tabIndex = segments[0] === '(tabs)' && segments.length === 2
-    ? tabRoutes.findIndex((route) => route.endsWith(`/${segments[1]}`))
-    : -1;
+  const currentTab = segments[1] ?? 'index';
+  const tabIndex = segments[0] === '(tabs)' && segments.length <= 2 ? rootTabNames.indexOf(currentTab as (typeof rootTabNames)[number]) : -1;
   const canSwipeTabs = tabIndex >= 0;
   const changeTab = (direction: number) => {
-    const next = tabRoutes[tabIndex + direction];
+    const next = rootTabRoutes[tabIndex + direction];
     if (next) router.navigate(next as Href);
   };
   const swipeTabs = Gesture.Pan()
@@ -67,7 +69,9 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
     .onEnd((event) => {
       const horizontal = Math.abs(event.translationX);
       if (horizontal < 76 || horizontal < Math.abs(event.translationY) * 1.25) return;
-      runOnJS(changeTab)(event.translationX < 0 ? 1 : -1);
+      // Swiping left from a tab moves back through the tab order, so a left
+      // swipe from Shabd returns to Home as expected by the reference flow.
+      runOnJS(changeTab)(event.translationX < 0 ? -1 : 1);
     });
 
   return (
@@ -188,7 +192,10 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: Boolean(selected) }}
-      onPress={onPress}
+      onPress={() => {
+        onPress();
+        if (!selected) showActionToast('चयन अपडेट हुआ', label, 'info');
+      }}
       onPressIn={() => { scale.value = withSpring(0.96, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
       onPressOut={() => { scale.value = withSpring(1, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
     >
@@ -255,7 +262,11 @@ export function AnimatedSegmentedControl({
             option={option}
             selected={selected}
             Icon={Icon}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              if (selected) return;
+              onChange(option.value);
+              showActionToast('दृश्य बदल गया', option.label, 'info');
+            }}
           />
         );
       })}
@@ -349,7 +360,16 @@ export function BookmarkAction({ id }: { id: string }) {
   const saved = useAppStore((state) => state.bookmarks.includes(id));
   const toggle = useAppStore((state) => state.toggleBookmark);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'सहेजना हटाएँ' : 'सहेजें'} accessibilityState={{ selected: saved }} onPress={() => toggle(id)} style={styles.iconButton}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={saved ? 'सहेजना हटाएँ' : 'सहेजें'}
+      accessibilityState={{ selected: saved }}
+      onPress={() => {
+        toggle(id);
+        showActionToast(saved ? 'सहेजे हुए पाठ से हटाया' : 'पाठ सहेजा गया');
+      }}
+      style={styles.iconButton}
+    >
       <Bookmark size={21} color={saved ? colors.primary : colors.ink} fill={saved ? colors.primary : 'transparent'} />
     </Pressable>
   );
@@ -361,7 +381,7 @@ export function Divider() {
 }
 
 const mainTabs = [
-  { title: HI.navigation.home, route: '/(tabs)/index' as Href, icon: House },
+  { title: HI.navigation.home, route: '/(tabs)' as Href, icon: House },
   { title: HI.navigation.sabad, route: '/(tabs)/shabdvani' as Href, icon: BookOpen },
   { title: HI.navigation.jap, route: '/(tabs)/jap' as Href, icon: CircleDot },
   { title: HI.navigation.melas, route: '/(tabs)/melas' as Href, icon: CalendarDays },

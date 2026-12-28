@@ -7,6 +7,7 @@ import { AppHeader, AppText, BottomNav, Card, Screen } from '../src/components/u
 import { panchangSnapshot } from '../src/content/data';
 import { useAppStore } from '../src/store';
 import { useThemeColors } from '../src/theme';
+import { showActionToast } from '../src/feedback';
 
 const fields = [
   ['तिथि', `${panchangSnapshot.tithi}, शाम 5:15 तक`],
@@ -42,7 +43,10 @@ export default function PanchangScreen() {
   const moveDate = (amount: number) => {
     const next = new Date(`${date}T12:00:00`);
     next.setDate(next.getDate() + amount);
-    setDate(formatDate(next));
+    const nextDate = formatDate(next);
+    setDate(nextDate);
+    const nextDateLabel = next.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    showActionToast('पंचांग की तारीख बदली', `${nextDateLabel} · ${nextDate === panchangSnapshot.date ? 'नमूना पंचांग उपलब्ध है।' : 'पंचांग डेटा उपलब्ध नहीं है।'}`, 'info');
   };
 
   return (
@@ -58,7 +62,10 @@ export default function PanchangScreen() {
         <Pressable onPress={() => moveDate(-1)} accessibilityRole="button" style={styles.dateButton}>
           <ChevronLeft size={17} color={colors.ink} /><AppText size={12}>पिछला दिन</AppText>
         </Pressable>
-        <Pressable onPress={() => setDate(panchangSnapshot.date)} accessibilityRole="button" style={[styles.todayButton, { backgroundColor: colors.primary }]}>
+        <Pressable onPress={() => {
+          setDate(panchangSnapshot.date);
+          showActionToast('नमूना पंचांग पर लौटे', panchangSnapshot.dateLabel, 'info');
+        }} accessibilityRole="button" style={[styles.todayButton, { backgroundColor: colors.primary }]}>
           <AppText size={12} bold color={colors.onPrimary}>आज</AppText>
         </Pressable>
         <Pressable onPress={() => moveDate(1)} accessibilityRole="button" style={styles.dateButton}>
@@ -103,7 +110,11 @@ export default function PanchangScreen() {
           const day = new Date(`${date}T12:00:00`);
           day.setDate(day.getDate() + index + 1);
           return (
-            <Pressable key={tithi} onPress={() => setDate(formatDate(day))} accessibilityRole="button" style={[styles.dayRow, index < upcomingTithis.length - 1 && { borderBottomColor: colors.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+            <Pressable key={tithi} onPress={() => {
+              const selectedDate = formatDate(day);
+              setDate(selectedDate);
+              showActionToast('तारीख चुनी गई', 'इस तारीख का पंचांग डेटा उपलब्ध नहीं है।', 'info');
+            }} accessibilityRole="button" style={[styles.dayRow, index < upcomingTithis.length - 1 && { borderBottomColor: colors.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
               <AppText size={12} bold>{day.toLocaleDateString('hi-IN', { day: 'numeric', weekday: 'short' })}</AppText>
               <AppText size={12} color={colors.muted}>{sample ? tithi : 'पंचांग जानकारी उपलब्ध नहीं'}</AppText>
               <ChevronRight size={14} color={colors.muted} />

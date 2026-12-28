@@ -6,6 +6,7 @@ import { AppHeader, AppText, BottomNav, Card, Chip, ItemRow, Screen } from '../s
 import { bhaktiItems, kathas, rules, sabads } from '../src/content/data';
 import { useAppStore } from '../src/store';
 import { useThemeColors } from '../src/theme';
+import { showActionToast } from '../src/feedback';
 
 const groups = ['सबद', 'भक्ति', 'कथा', 'नियम'] as const;
 type Group = (typeof groups)[number];
@@ -41,7 +42,7 @@ export default function SavedScreen() {
     <Screen footer={<BottomNav />} contentStyle={{ gap: 14 }}>
       <AppHeader title="सहेजे हुए" />
       <View style={styles.tabs}>{groups.map((item) => <Chip key={item} label={item} selected={group === item} onPress={() => setGroup(item)} />)}</View>
-      {list.length ? <Card style={{ padding: 0, overflow: 'hidden' }}>{list.map((item) => <ItemRow key={item.id} title={item.title} subtitle={item.subtitle} trailing={<Pressable accessibilityRole="button" accessibilityLabel="सहेजना हटाएँ" onPress={() => toggleBookmark(item.id)}><Bookmark size={20} fill={colors.primary} color={colors.primary} /></Pressable>} onPress={() => router.push(item.route as never)} />)}</Card> : <Card tone="tint" style={styles.empty}><Bookmark size={27} color={colors.muted} /><AppText size={17} bold>अभी कुछ सहेजा नहीं गया</AppText><AppText size={13} color={colors.muted} style={{ textAlign: 'center' }}>पढ़ते समय बुकमार्क दबाकर सबद, आरती, कथा या नियम यहाँ रखें।</AppText><Pressable onPress={() => router.push('/(tabs)/shabdvani')}><AppText size={14} bold color={colors.primary}>शब्दवाणी खोलें ›</AppText></Pressable></Card>}
+      {list.length ? <Card style={{ padding: 0, overflow: 'hidden' }}>{list.map((item) => <ItemRow key={item.id} title={item.title} subtitle={item.subtitle} trailing={<Pressable accessibilityRole="button" accessibilityLabel="सहेजना हटाएँ" onPress={() => { toggleBookmark(item.id); showActionToast('सहेजे हुए पाठ से हटाया', item.title); }}><Bookmark size={20} fill={colors.primary} color={colors.primary} /></Pressable>} onPress={() => router.push(item.route as never)} />)}</Card> : <Card tone="tint" style={styles.empty}><Bookmark size={27} color={colors.muted} /><AppText size={17} bold>अभी कुछ सहेजा नहीं गया</AppText><AppText size={13} color={colors.muted} style={{ textAlign: 'center' }}>पढ़ते समय बुकमार्क दबाकर सबद, आरती, कथा या नियम यहाँ रखें।</AppText><Pressable onPress={() => router.push('/(tabs)/shabdvani')}><AppText size={14} bold color={colors.primary}>शब्दवाणी खोलें ›</AppText></Pressable></Card>}
     </Screen>
   );
 }

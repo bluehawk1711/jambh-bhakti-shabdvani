@@ -6,6 +6,7 @@ import { AppHeader, AppText, BottomNav, Card, Chip, Screen } from '../src/compon
 import { useAppStore, type Appearance, type FontSize } from '../src/store';
 import { useThemeColors } from '../src/theme';
 import { ModeToggle } from '../components/ui/mode-toggle';
+import { showActionToast } from '../src/feedback';
 
 const cities = ['बीकानेर', 'जोधपुर', 'नागौर', 'फलौदी', 'नई दिल्ली'];
 const reminderRows = [
@@ -28,14 +29,22 @@ export default function SettingsScreen() {
   const reminders = useAppStore((state) => state.reminders);
   const setReminder = useAppStore((state) => state.setReminder);
   const [info, setInfo] = useState(false);
+  const toggleReminderPreference = (id: string, title: string, enabled: boolean) => {
+    setReminder(id, !enabled);
+    showActionToast(enabled ? 'याद दिलाने की पसंद हटाई' : 'याद दिलाने की पसंद सहेजी', title);
+  };
   return (
     <Screen footer={<BottomNav />} contentStyle={{ gap: 16 }}>
-      <AppHeader title="सूचनाएँ और शहर" right={<Pressable onPress={() => setInfo((value) => !value)} style={styles.help}><AppText size={13} bold color={colors.primary}>जानकारी</AppText></Pressable>} />
+      <AppHeader title="सूचनाएँ और शहर" right={<Pressable onPress={() => setInfo((value) => {
+        const next = !value;
+        showActionToast(next ? 'जानकारी दिखाई गई' : 'जानकारी छिपाई गई', undefined, 'info');
+        return next;
+      })} style={styles.help}><AppText size={13} bold color={colors.primary}>जानकारी</AppText></Pressable>} />
       <AppText size={17} bold>तय करें कि ऐप कब याद दिलाए</AppText>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         {reminderRows.map((item) => {
           const enabled = reminders[item.id] ?? false;
-          return <Pressable key={item.id} onPress={() => setReminder(item.id, !enabled)} accessibilityRole="switch" accessibilityState={{ checked: enabled }} style={[styles.reminderRow, { borderBottomColor: colors.divider }]}>
+          return <Pressable key={item.id} onPress={() => toggleReminderPreference(item.id, item.title, enabled)} accessibilityRole="switch" accessibilityState={{ checked: enabled }} style={[styles.reminderRow, { borderBottomColor: colors.divider }]}>
             <View style={{ flex: 1 }}><AppText size={15} bold>{item.title}</AppText><AppText size={12} color={colors.muted}>{item.when}</AppText></View>
             {enabled ? <Check size={21} color={colors.primary} /> : <Circle size={21} color={colors.muted} />}
           </Pressable>;

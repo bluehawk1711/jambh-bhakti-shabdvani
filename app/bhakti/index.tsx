@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Bookmark, ChevronRight } from 'lucide-react-native';
-import { AppHeader, AppText, BottomNav, Card, Chip, IconButton, ItemRow, Screen } from '../../src/components/ui';
+import { AnimatedSegmentedControl, AppHeader, AppText, BottomNav, Card, Chip, IconButton, ItemRow, Screen } from '../../src/components/ui';
 import { bhaktiCategories, bhaktiItems } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
@@ -23,9 +23,12 @@ export default function BhaktiScreen() {
   return (
     <Screen footer={<BottomNav />} contentStyle={{ gap: 14 }}>
       <AppHeader title="भक्ति संग्रह" back right={<IconButton icon={Bookmark} label="सहेजे हुए पाठ" onPress={() => router.push('/saved')} />} />
-      <View style={[styles.tabs, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-        {bhaktiCategories.map((item) => <Pressable key={item.id} onPress={() => setCategory(item.id)} style={[styles.tab, category === item.id && { borderBottomColor: colors.primary, borderBottomWidth: 2 }]}><AppText size={14} bold={category === item.id} color={category === item.id ? colors.primary : colors.muted}>{item.title}</AppText><AppText size={11} color={colors.muted}>{item.count}</AppText></Pressable>)}
-      </View>
+      <AnimatedSegmentedControl
+        label="भक्ति संग्रह का प्रकार"
+        value={category}
+        onChange={setCategory}
+        options={bhaktiCategories.map((item) => ({ value: item.id, label: `${item.title} (${item.count})` }))}
+      />
       <View style={styles.savedToggle}><Chip label="सभी" selected={!savedOnly} onPress={() => setSavedOnly(false)} /><Chip label={`सहेजे हुए (${bookmarks.filter((id) => id.startsWith(`${category}-`)).length})`} selected={savedOnly} onPress={() => setSavedOnly(true)} /></View>
       <Card tone="tint"><View style={styles.intro}><AppText size={14} color={colors.muted}>{selectedCategory.subtitle} · नमूना सूची</AppText><Pressable onPress={() => router.push('/bhajan')}><AppText size={13} bold color={colors.primary}>सभी भजन →</AppText></Pressable></View></Card>
       <Card style={{ padding: 0, overflow: 'hidden' }}>
@@ -39,8 +42,6 @@ export default function BhaktiScreen() {
 }
 
 const styles = StyleSheet.create({
-  tabs: { minHeight: 58, borderWidth: 1, borderRadius: 14, flexDirection: 'row', overflow: 'hidden' },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 1 },
   savedToggle: { flexDirection: 'row', gap: 8 },
   intro: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   empty: { minHeight: 144, alignItems: 'center', justifyContent: 'center', gap: 4 },

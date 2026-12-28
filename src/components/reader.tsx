@@ -5,6 +5,7 @@ import { ModeToggle } from '@/components/ui/mode-toggle';
 import { AppHeader, AppText, BookmarkAction, Card, IconButton } from './ui';
 import { useAppStore, type FontSize } from '../store';
 import { useThemeColors } from '../theme';
+import { showActionToast } from '../feedback';
 
 type GlossaryItem = { term: string; meaning: string };
 
@@ -48,9 +49,17 @@ export function ReaderLayout({
   const setReadingPosition = useAppStore((state) => state.setReadingPosition);
   const cycleFontSize = () => {
     const nextSize: Record<FontSize, FontSize> = { small: 'medium', medium: 'large', large: 'small' };
-    setFontSize(nextSize[fontSize]);
+    const next = nextSize[fontSize];
+    setFontSize(next);
+    showActionToast('पाठ आकार बदला', next === 'small' ? 'छोटा' : next === 'large' ? 'बड़ा' : 'मध्यम', 'info');
   };
-  const shareTitle = () => void Share.share({ message: `${contentTitle}\nजम्भ भक्ति — शब्दवाणी` });
+  const shareTitle = () => {
+    void Share.share({ message: `${contentTitle}\nजम्भ भक्ति — शब्दवाणी` })
+      .then((result) => {
+        if (result.action === Share.sharedAction) showActionToast('साझा किया गया', contentTitle);
+      })
+      .catch(() => showActionToast('साझा नहीं हो सका', 'फिर से कोशिश करें।', 'warning'));
+  };
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.root, { backgroundColor: colors.background }]}>

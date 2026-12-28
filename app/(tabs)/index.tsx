@@ -8,7 +8,8 @@ import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams, events, panchangSnapshot, rules, sabads } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
-import { useToast } from 'panelui-native/components/toast';
+import { MoonPhaseBadge } from '../../src/components/moon-phase-badge';
+import { showActionToast } from '../../src/feedback';
 
 const shortcuts = [
   { title: 'आरती', path: '/bhakti?category=aarti', icon: Flame },
@@ -38,7 +39,6 @@ function daysFromSampleDate(date: string) {
 export default function HomeScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { toast } = useToast();
   const city = useAppStore((state) => state.city);
   const japCount = useAppStore((state) => state.japCount);
   const malaCount = useAppStore((state) => state.malaCount);
@@ -52,7 +52,7 @@ export default function HomeScreen() {
   const toggleReminder = () => {
     const next = !reminder;
     setReminder('paush-amavasya', next);
-    toast.show({ variant: 'success', label: next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', description: 'डेमो में सूचना शेड्यूल नहीं होती।' });
+    showActionToast(next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', 'डेमो में वास्तविक सूचना शेड्यूल नहीं होती।');
   };
 
   return (
@@ -88,9 +88,14 @@ export default function HomeScreen() {
             <AppText size={14} bold color="#F5C767">आज की तिथि</AppText>
             <View style={styles.sampleTag}><AppText size={12} bold color="#F5C767">नमूना · 27 दिसंबर 2026</AppText></View>
           </View>
-          <AppText size={15} color="#F2EDE2">{panchangSnapshot.paksha}</AppText>
-          <AppText size={42} serif bold color="#FFFFFF" style={{ lineHeight: 58 }}>चतुर्थी</AppText>
-          <AppText size={14} bold color="#F5C767">शाम 5:15 तक, फिर पंचमी</AppText>
+          <View style={styles.heroMain}>
+            <View style={styles.tithiCopy}>
+              <AppText size={15} color="#F2EDE2">{panchangSnapshot.paksha}</AppText>
+              <AppText size={42} serif bold color="#FFFFFF" style={{ lineHeight: 58 }}>{panchangSnapshot.tithi}</AppText>
+              <AppText size={14} bold color="#F5C767">{panchangSnapshot.tithiUntil} तक, फिर {panchangSnapshot.nextTithi}</AppText>
+            </View>
+            <MoonPhaseBadge paksha={panchangSnapshot.paksha} tithi={panchangSnapshot.tithi} />
+          </View>
           <View style={styles.heroFooter}>
             <AppText size={13} color="#FFFFFF">रविवार, 27 दिसंबर 2026</AppText>
             <AppText size={12} color="#D8E0D7">विक्रम संवत 2083 · {city}</AppText>
@@ -132,7 +137,11 @@ export default function HomeScreen() {
           <Pressable accessibilityRole="button" onPress={() => router.push(`/shabdvani/${todaySabad}`)} style={[styles.sabadPrimary, { backgroundColor: colors.primary }]}>
             <AppText size={14} bold color={colors.onPrimary}>पूरा सबद पढ़ें</AppText>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => setTodaySabad((n) => (n === 120 ? 1 : n + 1))} style={[styles.sabadSecondary, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
+          <Pressable accessibilityRole="button" onPress={() => {
+            const next = todaySabad === 120 ? 1 : todaySabad + 1;
+            setTodaySabad(next);
+            showActionToast('आज का सबद बदला', `सबद ${next}`, 'info');
+          }} style={[styles.sabadSecondary, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
             <AppText size={14} bold color={colors.primary}>अगला</AppText>
           </Pressable>
         </View>
@@ -169,9 +178,17 @@ export default function HomeScreen() {
         <View style={styles.splitLine}><AppText size={13} color={colors.muted}>आज का नियम</AppText><AppText size={12} color={colors.muted}>29 में से {todayRule}</AppText></View>
         <Pressable onPress={() => router.push(`/niyam/${todayRule}`)} accessibilityRole="button"><AppText size={19} serif bold>{todayRule}. {rule?.title}</AppText></Pressable>
         <View style={[styles.splitLine, { borderTopColor: colors.divider, borderTopWidth: 1, paddingTop: 8 }]}>
-          <Pressable onPress={() => setTodayRule((n) => (n === 1 ? 29 : n - 1))} accessibilityRole="button"><AppText size={13} color={colors.primary}>‹ पिछला</AppText></Pressable>
+          <Pressable onPress={() => {
+            const next = todayRule === 1 ? 29 : todayRule - 1;
+            setTodayRule(next);
+            showActionToast('आज का नियम बदला', `नियम ${next}`, 'info');
+          }} accessibilityRole="button"><AppText size={13} color={colors.primary}>‹ पिछला</AppText></Pressable>
           <Pressable onPress={() => router.push('/(tabs)/niyam')} accessibilityRole="button"><AppText size={13} bold color={colors.primary}>सभी नियम</AppText></Pressable>
-          <Pressable onPress={() => setTodayRule((n) => (n === 29 ? 1 : n + 1))} accessibilityRole="button"><AppText size={13} color={colors.primary}>अगला ›</AppText></Pressable>
+          <Pressable onPress={() => {
+            const next = todayRule === 29 ? 1 : todayRule + 1;
+            setTodayRule(next);
+            showActionToast('आज का नियम बदला', `नियम ${next}`, 'info');
+          }} accessibilityRole="button"><AppText size={13} color={colors.primary}>अगला ›</AppText></Pressable>
         </View>
       </Card>
 
@@ -222,6 +239,8 @@ const styles = StyleSheet.create({
   tithiHero: { overflow: 'hidden', minHeight: 218, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 6, justifyContent: 'flex-start', backgroundColor: '#0B2E26' },
   tithiHeroImage: { opacity: 0.55 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 3 },
+  heroMain: { minHeight: 100, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  tithiCopy: { flex: 1, minWidth: 0, gap: 1 },
   sampleTag: { borderWidth: 1, borderColor: '#997B43', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#163D31CC' },
   heroFooter: { borderTopWidth: 1, borderTopColor: '#FFFFFF2B', marginTop: 3, paddingTop: 6, gap: 1 },
   panchangFacts: { flexDirection: 'row', justifyContent: 'space-around', gap: 8, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderTopWidth: 0 },

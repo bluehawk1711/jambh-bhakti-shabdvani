@@ -1,13 +1,44 @@
 import { useRouter } from 'expo-router';
-import { AppHeader, AppText, ActionButton, Screen } from '../src/components/ui';
+import { CircleHelp, House, Search } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
+import { ActionButton, AppText, Card, Screen } from '../src/components/ui';
+import { useThemeColors } from '../src/theme';
 
 export default function NotFoundScreen() {
   const router = useRouter();
+  const colors = useThemeColors();
+
   return (
-    <Screen>
-      <AppHeader title="पृष्ठ नहीं मिला" />
-      <AppText size={16}>यह सामग्री उपलब्ध नहीं है।</AppText>
-      <ActionButton title="होम पर जाएँ" onPress={() => router.replace('/(tabs)')} />
+    <Screen scroll={false} contentStyle={styles.content}>
+      <Card tone="tint" style={styles.card}>
+        <ViewIcon color={colors.primary} />
+        <AppText size={12} bold color={colors.primary}>पृष्ठ 404</AppText>
+        <AppText size={27} serif bold style={styles.title}>यह पृष्ठ नहीं मिला</AppText>
+        <AppText size={15} color={colors.muted} style={styles.description}>
+          यह लिंक बदल गया हो सकता है या इस सामग्री का पता उपलब्ध नहीं है। आप घर लौटें या खोज से सही पृष्ठ खोलें।
+        </AppText>
+        <View style={styles.actions}>
+          <ActionButton title="होम पर जाएँ" icon={House} onPress={() => router.replace('/')} />
+          <ActionButton title="खोजें" icon={Search} secondary onPress={() => router.replace('/search')} />
+        </View>
+      </Card>
     </Screen>
   );
 }
+
+function ViewIcon({ color }: { color: string }) {
+  return (
+    <View style={styles.icon}>
+      <CircleHelp size={34} color={color} strokeWidth={1.8} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
+  card: { alignItems: 'center', paddingVertical: 28, paddingHorizontal: 20, gap: 8 },
+  icon: { width: 68, height: 68, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  title: { textAlign: 'center' },
+  description: { textAlign: 'center', maxWidth: 320, marginBottom: 9 },
+  actions: { width: '100%', gap: 9 },
+});

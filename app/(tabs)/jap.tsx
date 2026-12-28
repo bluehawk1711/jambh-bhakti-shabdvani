@@ -8,6 +8,7 @@ import { Button } from 'panelui-native/components/button';
 import { AnimatedSegmentedControl, AppText, Card, Screen } from '../../src/components/ui';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
+import { showActionToast } from '../../src/feedback';
 
 const ringSize = 236;
 const ringRadius = 103;
@@ -57,7 +58,22 @@ export default function JapScreen() {
     if (completed) {
       setFeedback(malas + 1 >= goal ? 'आज का लक्ष्य पूरा हुआ। शांति से आगे बढ़ें।' : 'एक माला पूरी हुई। शांति से आगे बढ़ें।');
       setTimeout(() => setFeedback(''), 1800);
+      showActionToast('एक माला पूरी हुई', `${malas + 1} / ${goal} माला`, 'success');
+    } else {
+      showActionToast('जप गिना गया', `${count + 1} / 108`, 'info');
     }
+  };
+
+  const decrement = () => {
+    subtractJap();
+    if (count === 0) showActionToast('गिनती शून्य है', 'इससे कम नहीं किया जा सकता।', 'info');
+    else showActionToast('एक जप हटाया', `${count - 1} / 108`, 'info');
+  };
+
+  const resetCount = () => {
+    resetJap();
+    setResetDialogOpen(false);
+    showActionToast('आज की माला की गिनती रीसेट हुई', 'पूरी हुई मालाएँ बरकरार हैं।');
   };
 
   return (
@@ -94,7 +110,7 @@ export default function JapScreen() {
           </Pressable>
           <AppText size={13} color={colors.muted}>{feedback || 'गोले को कहीं भी छुएँ'}</AppText>
           <View style={styles.controls}>
-            <Pressable accessibilityRole="button" onPress={subtractJap} style={[styles.outlineButton, { backgroundColor: colors.tint, borderColor: colors.divider }]}><AppText size={13} color={colors.primary}>एक घटाएँ</AppText></Pressable>
+            <Pressable accessibilityRole="button" onPress={decrement} style={[styles.outlineButton, { backgroundColor: colors.tint, borderColor: colors.divider }]}><AppText size={13} color={colors.primary}>एक घटाएँ</AppText></Pressable>
             <Pressable accessibilityRole="button" onPress={() => setResetDialogOpen(true)} style={[styles.outlineButton, { backgroundColor: colors.tint, borderColor: colors.divider }]}><AppText size={13} color={colors.primary}>फिर से शुरू</AppText></Pressable>
           </View>
         </View>
@@ -123,7 +139,7 @@ export default function JapScreen() {
           <Dialog.Description>आज की माला की गिनती शून्य हो जाएगी।</Dialog.Description>
           <Dialog.Footer className="gap-2">
             <Dialog.Close><Button variant="outline">रहने दें</Button></Dialog.Close>
-            <Dialog.Close><Button variant="destructive" onPress={resetJap}>रीसेट करें</Button></Dialog.Close>
+            <Dialog.Close><Button variant="destructive" onPress={resetCount}>रीसेट करें</Button></Dialog.Close>
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog>

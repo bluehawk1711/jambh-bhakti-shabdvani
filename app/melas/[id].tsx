@@ -7,12 +7,11 @@ import { DhamIllustration } from '../../src/components/dham-illustration';
 import { events } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
-import { useToast } from 'panelui-native/components/toast';
+import { showActionToast } from '../../src/feedback';
 
 export default function MelaDetailScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { toast } = useToast();
   const { id } = useLocalSearchParams<{ id: string }>();
   const event = events.find((item) => item.id === id);
   const reminder = useAppStore((state) => state.reminders[`event-${id}`] ?? false);
@@ -21,7 +20,7 @@ export default function MelaDetailScreen() {
   const toggleReminder = () => {
     const next = !reminder;
     setReminder(`event-${id}`, next);
-    toast.show({ variant: 'success', label: next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', description: 'डेमो में वास्तविक सूचना शेड्यूल नहीं होती।' });
+    showActionToast(next ? 'याद रखने की पसंद सहेजी गई' : 'याद रखने की पसंद हटाई गई', 'डेमो में वास्तविक सूचना शेड्यूल नहीं होती।');
   };
   return (
     <Screen contentStyle={{ gap: 14 }}>

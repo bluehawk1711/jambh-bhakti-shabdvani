@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { AppHeader, AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
 import { events, panchangSnapshot } from '../../src/content/data';
 import { useThemeColors } from '../../src/theme';
+import { showActionToast } from '../../src/feedback';
 
 const weekDays = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
 const monthNames = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
@@ -23,13 +24,15 @@ export default function MelasScreen() {
   }), [daysInMonth, month.month, month.year, offset]);
   const selectedEvent = events.find((event) => event.date === selected);
   const selectedDate = new Date(`${selected}T12:00:00`);
-  const moveMonth = (step: number) => setMonth((current) => {
-    const next = new Date(current.year, current.month + step, 1);
-    return { year: next.getFullYear(), month: next.getMonth() };
-  });
+  const moveMonth = (step: number) => {
+    const next = new Date(month.year, month.month + step, 1);
+    setMonth({ year: next.getFullYear(), month: next.getMonth() });
+    showActionToast('कैलेंडर महीना बदला', `${monthNames[next.getMonth()]} ${next.getFullYear()}`, 'info');
+  };
   const selectTodaySample = () => {
     setMonth({ year: 2026, month: 11 });
     setSelected('2026-12-27');
+    showActionToast('नमूना दिन चुना', '27 दिसंबर 2026 · बीकानेर', 'info');
   };
 
   return (
@@ -50,7 +53,10 @@ export default function MelasScreen() {
             const isSampleTithi = iso === panchangSnapshot.date;
             const isSelected = selected === iso;
             return (
-              <Pressable key={iso} accessibilityRole="button" accessibilityLabel={`${day} ${monthNames[month.month]} ${event ? `, ${event.title}` : ''}`} accessibilityState={{ selected: isSelected }} onPress={() => setSelected(iso)} style={[styles.calendarCell, isSampleTithi && !isSelected && { borderWidth: 1, borderColor: colors.accent, borderRadius: 11 }, isSelected && { backgroundColor: colors.primary, borderRadius: 11 }]}>
+              <Pressable key={iso} accessibilityRole="button" accessibilityLabel={`${day} ${monthNames[month.month]} ${event ? `, ${event.title}` : ''}`} accessibilityState={{ selected: isSelected }} onPress={() => {
+                setSelected(iso);
+                showActionToast('तारीख चुनी गई', event?.title ?? (isSampleTithi ? 'नमूना पंचांग उपलब्ध है।' : 'इस तारीख का अतिरिक्त डेटा उपलब्ध नहीं है।'), 'info');
+              }} style={[styles.calendarCell, isSampleTithi && !isSelected && { borderWidth: 1, borderColor: colors.accent, borderRadius: 11 }, isSelected && { backgroundColor: colors.primary, borderRadius: 11 }]}>
                 <AppText size={13} bold={isSelected} color={isSelected ? colors.onPrimary : colors.ink}>{day}</AppText>
                 <AppText size={9} color={isSelected ? '#DDE4DF' : event ? colors.amberText : colors.muted} numberOfLines={1}>{isSampleTithi ? 'चतुर्थी' : event ? 'मेला' : ''}</AppText>
                 {event ? <View style={[styles.dot, { backgroundColor: isSelected ? '#F5C767' : colors.accent }]} /> : null}

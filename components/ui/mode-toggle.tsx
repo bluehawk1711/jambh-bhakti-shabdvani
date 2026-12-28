@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useModeToggle } from '@/hooks/useModeToggle';
 import { useThemeColors } from '@/src/theme';
+import { showActionToast } from '@/src/feedback';
 
 type Props = { haptic?: boolean };
 
@@ -45,6 +46,7 @@ export const ModeToggle = ({ haptic = true }: Props) => {
       onPress={() => {
         if (haptic && Platform.OS !== 'web') void Haptics.selectionAsync();
         toggleMode();
+        showActionToast(isDark ? 'दिन मोड चालू हुआ' : 'रात मोड चालू हुआ');
       }}
       style={({ pressed }) => [styles.button, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.82 : 1 }]}
     >
