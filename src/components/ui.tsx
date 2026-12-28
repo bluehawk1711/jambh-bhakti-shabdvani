@@ -72,9 +72,8 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
     .onEnd((event) => {
       const horizontal = Math.abs(event.translationX);
       if (horizontal < 76 || horizontal < Math.abs(event.translationY) * 1.25) return;
-      // Swiping left from a tab moves back through the tab order, so a left
-      // swipe from Shabd returns to Home as expected by the reference flow.
-      runOnJS(changeTab)(event.translationX < 0 ? -1 : 1);
+      // A left swipe advances to the next tab; a right swipe returns to the previous tab.
+      runOnJS(changeTab)(event.translationX < 0 ? 1 : -1);
     });
 
   return (
@@ -412,7 +411,7 @@ export function BottomNav({ active }: { active?: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
-  content: { width: '100%', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 30, gap: 16 },
+  content: { width: '100%', maxWidth: '100%', boxSizing: 'border-box', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 30, gap: 16 },
   header: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth },
   headerTitle: { flex: 1, minWidth: 0, paddingHorizontal: 6, justifyContent: 'center' },
   iconButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
