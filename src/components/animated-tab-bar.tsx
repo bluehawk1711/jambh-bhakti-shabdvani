@@ -1,6 +1,6 @@
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Tabs } from 'expo-router';
+import type { JSTabsProps } from 'expo-router/js-tabs';
 import { BookOpen, CalendarDays, CircleDot, House, ListChecks } from 'lucide-react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { AppText } from './ui';
@@ -15,7 +15,7 @@ const icons = {
 } as const;
 
 const spring = { damping: 24, stiffness: 260, mass: 0.72, reduceMotion: ReduceMotion.System };
-type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+type TabBarProps = Parameters<NonNullable<JSTabsProps['tabBar']>>[0];
 
 export function AnimatedTabBar({ state, descriptors, emitter, navigateToTab, insets }: TabBarProps) {
   const colors = useThemeColors();
