@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, BookOpen, CalendarDays, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -70,7 +70,13 @@ export default function HomeScreen() {
       </View>
 
       <Pressable onPress={() => router.push('/panchang')} accessibilityRole="button" accessibilityLabel="पूरा नमूना पंचांग खोलें">
-        <ImageBackground source={require('../../assets/images/tithi-hero-reference.png')} resizeMode="cover" imageStyle={styles.tithiHeroImage} style={styles.tithiHero}>
+        <View style={styles.tithiHero}>
+          <Image
+            pointerEvents="none"
+            source={require('../../assets/images/tithi-hero-reference.png')}
+            resizeMode="cover"
+            style={[StyleSheet.absoluteFill, styles.tithiHeroImage]}
+          />
           <LinearGradient
             pointerEvents="none"
             colors={['#0B2E26', 'rgba(11, 46, 38, 0.85)', 'rgba(11, 46, 38, 0)']}
@@ -89,7 +95,7 @@ export default function HomeScreen() {
             <AppText size={13} color="#FFFFFF">रविवार, 27 दिसंबर 2026</AppText>
             <AppText size={12} color="#D8E0D7">विक्रम संवत 2083 · {city}</AppText>
           </View>
-        </ImageBackground>
+        </View>
         <View style={[styles.panchangFacts, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
           <View style={styles.fact}><AppText size={12} color={colors.amberText}>सूर्योदय</AppText><AppText size={15} bold>{panchangSnapshot.sunrise}</AppText></View>
           <View style={styles.fact}><AppText size={12} color={colors.amberText}>सूर्यास्त</AppText><AppText size={15} bold>{panchangSnapshot.sunset}</AppText></View>
@@ -214,7 +220,7 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityPill: { height: 40, borderRadius: 22, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 5 },
   tithiHero: { overflow: 'hidden', minHeight: 218, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 6, justifyContent: 'flex-start', backgroundColor: '#0B2E26' },
-  tithiHeroImage: { borderTopLeftRadius: 20, borderTopRightRadius: 20, opacity: 0.55 },
+  tithiHeroImage: { opacity: 0.55 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 3 },
   sampleTag: { borderWidth: 1, borderColor: '#997B43', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#163D31CC' },
   heroFooter: { borderTopWidth: 1, borderTopColor: '#FFFFFF2B', marginTop: 3, paddingTop: 6, gap: 1 },

@@ -11,16 +11,17 @@ import {
   NotoSerifDevanagari_700Bold,
 } from '@expo-google-fonts/noto-serif-devanagari';
 import { useFonts } from 'expo-font';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, useRouter, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BackHandler, Platform, Pressable, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import * as SystemUI from 'expo-system-ui';
 import { PanelUIProvider } from 'panelui-native/provider';
 import { useTheme } from 'panelui-native/theme';
+import { useToast } from 'panelui-native/components/toast';
 import { useAppStore } from '../src/store';
 import { useThemeColors } from '../src/theme';
 
@@ -82,6 +83,40 @@ function ThemeBridge({ children }: { children: ReactNode }) {
   return children;
 }
 
+function AndroidBackBehavior() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
+  const lastHomeBack = useRef(0);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (router.canGoBack()) return false;
+
+      if (pathname !== '/' && pathname !== '/index') {
+        router.replace('/');
+        return true;
+      }
+
+      const now = Date.now();
+      if (now - lastHomeBack.current < 2000) {
+        BackHandler.exitApp();
+        return true;
+      }
+
+      lastHomeBack.current = now;
+      toast.show({ variant: 'default', label: 'बाहर जाने के लिए एक बार और पीछे दबाएँ' });
+      return true;
+    });
+
+    return () => subscription.remove();
+  }, [pathname, router, toast]);
+
+  return null;
+}
+
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     void SplashScreen.hideAsync().catch(() => undefined);
@@ -137,6 +172,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={() => setRootHasLaidOut(true)}>
       <SafeAreaProvider>
         <PanelUIProvider>
+          <AndroidBackBehavior />
           <QueryClientProvider client={queryClient}>
             <ThemeBridge>
               <Navigation />

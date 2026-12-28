@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -66,7 +66,13 @@ export default function PanchangScreen() {
         </Pressable>
       </View>
 
-      <ImageBackground source={require('../assets/images/tithi-hero-reference.png')} imageStyle={styles.heroImage} style={styles.hero}>
+      <View style={styles.hero}>
+        <Image
+          pointerEvents="none"
+          source={require('../assets/images/tithi-hero-reference.png')}
+          resizeMode="cover"
+          style={[StyleSheet.absoluteFill, styles.heroImage]}
+        />
         <LinearGradient colors={['rgba(11,46,38,0.91)', 'rgba(11,46,38,0.82)', 'rgba(11,46,38,0.68)']} style={StyleSheet.absoluteFill} />
         <View style={styles.heroTop}>
           <AppText size={12} bold color="#F5C767">{sample ? panchangSnapshot.dateLabel : date}</AppText>
@@ -74,7 +80,7 @@ export default function PanchangScreen() {
         </View>
         <AppText size={13} color="#E4E9E2">{sample ? panchangSnapshot.paksha : 'इस तारीख का नमूना उपलब्ध नहीं'}</AppText>
         <AppText size={31} serif bold color="#FFFFFF">{sample ? panchangSnapshot.tithi : 'जानकारी उपलब्ध नहीं'}</AppText>
-      </ImageBackground>
+      </View>
 
       <View style={[styles.table, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
         {fields.map(([label, value], index) => (
@@ -125,7 +131,7 @@ const styles = StyleSheet.create({
   dateButton: { minHeight: 40, paddingHorizontal: 3, flexDirection: 'row', alignItems: 'center', gap: 1 },
   todayButton: { minWidth: 39, height: 34, borderRadius: 11, paddingHorizontal: 11, justifyContent: 'center', alignItems: 'center' },
   hero: { minHeight: 103, padding: 13, borderRadius: 15, overflow: 'hidden', justifyContent: 'center', gap: 1 },
-  heroImage: { resizeMode: 'cover', opacity: 0.55 },
+  heroImage: { opacity: 0.55 },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sampleTag: { borderRadius: 10, borderWidth: 1, borderColor: 'rgba(245,199,103,0.55)', paddingHorizontal: 7, paddingVertical: 1 },
   table: { overflow: 'hidden', borderWidth: 1, borderRadius: 13 },

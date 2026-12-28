@@ -254,7 +254,7 @@ export function BottomNav({ active }: { active?: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 30, gap: 16 },
+  content: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 30, gap: 16 },
   header: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth },
   headerTitle: { flex: 1, paddingHorizontal: 6, justifyContent: 'center' },
   iconButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

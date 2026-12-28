@@ -45,6 +45,8 @@ Read [AGENTS.md](AGENTS.md) before changing UI or Expo configuration. It records
 
 The number picker is a PanelUI bottom sheet; reset confirmation uses a PanelUI dialog; transient reminder feedback uses PanelUI toast. The app root owns the single `PanelUIProvider` and Uniwind setup. Keep those pieces together when changing overlays or theme behavior.
 
+Android back returns through the route stack; an opened screen with no history falls back to Home. On Home, one back press shows an exit hint and a second press within two seconds exits. Feature artwork uses an absolute-fill `Image` inside a clipped `View`, never deprecated `ImageBackground`. `Screen` owns the top safe area and its compact header spacing; do not add another status-bar inset.
+
 ## Expo startup and screen checks
 
 The root provider order is `GestureHandlerRootView` → `SafeAreaProvider` → `PanelUIProvider` → app data provider → theme bridge → Expo Router `Stack`. Keep it mounted once. Do not gate the navigator on AsyncStorage or an unbounded font request. A root error boundary hides splash and exposes retry. For native startup verification, run the GitHub Actions debug APK workflow, install its artifact, start Metro with `pnpm start`, and confirm the home route appears. Do not substitute a local Gradle build; a successful web export alone does not prove native launch works. Follow [the full implementation contract](AGENTS.md) and [the per-screen coverage map](docs/SCREEN-COVERAGE.md).

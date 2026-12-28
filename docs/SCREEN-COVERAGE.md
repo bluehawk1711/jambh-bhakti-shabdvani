@@ -46,6 +46,8 @@ See [Expo startup and device steps](../README.md#expo-startup-and-screen-checks)
 - Light/dark changes propagate to screen surfaces, text, headers, tabs, PanelUI overlays and system bars, and survive restart. Read colors from `useThemeColors()` instead of introducing screen-local hardcoded palettes.
 - Confirmations use PanelUI Dialog, task pickers use PanelUI BottomSheet, and transient feedback uses PanelUI Toast. No `Alert.alert` or inline number grid in place of the sheet.
 - HTML references are not embedded. `+html.tsx` is not a mobile fix; use it only for an explicit web document customization requirement.
+- Android back pops nested routes; a route opened without history falls back to Home. Home requires a second back within two seconds to exit.
+- Do not use deprecated `ImageBackground`; layer an absolute-fill `Image` and gradient inside the clipped hero View. Keep the shared 6 dp top content spacing after the one safe-area inset; do not stack another header/status-bar top margin.
 - Never restore a splash gate that waits for AsyncStorage. Do not interpret a CI debug APK as a standalone app; a dev client must connect to Metro, while a preview/release build embeds the app bundle.
 
 Before marking a screen complete, check its primary navigation, no-result/missing-data state, safe-area and sticky-footer spacing, light/dark appearance, long Hindi copy, and sheet/dialog close behavior. Keep the content boundaries in [CONTENT-GAPS.md](CONTENT-GAPS.md).
