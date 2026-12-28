@@ -58,7 +58,7 @@ export default function MelasScreen() {
                 showActionToast('तारीख चुनी गई', event?.title ?? (isSampleTithi ? 'नमूना पंचांग उपलब्ध है।' : 'इस तारीख का अतिरिक्त डेटा उपलब्ध नहीं है।'), 'info');
               }} style={[styles.calendarCell, isSampleTithi && !isSelected && { borderWidth: 1, borderColor: colors.accent, borderRadius: 11 }, isSelected && { backgroundColor: colors.primary, borderRadius: 11 }]}>
                 <AppText size={13} bold={isSelected} color={isSelected ? colors.onPrimary : colors.ink}>{day}</AppText>
-                <AppText size={9} color={isSelected ? '#DDE4DF' : event ? colors.amberText : colors.muted} numberOfLines={1}>{isSampleTithi ? 'चतुर्थी' : event ? 'मेला' : ''}</AppText>
+                <AppText size={9} color={isSelected ? colors.onPrimary : event ? colors.amberText : colors.muted} numberOfLines={1}>{isSampleTithi ? 'चतुर्थी' : event ? 'मेला' : ''}</AppText>
                 {event ? <View style={[styles.dot, { backgroundColor: isSelected ? '#F5C767' : colors.accent }]} /> : null}
               </Pressable>
             );
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   today: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 18 },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   calendarGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  calendarCell: { width: '14.2857%', height: 44, alignItems: 'center', justifyContent: 'center', gap: 0 },
+  calendarCell: { width: '14.2857%', minHeight: 48, paddingVertical: 2, alignItems: 'center', justifyContent: 'center', gap: 0 },
   dot: { width: 4, height: 4, borderRadius: 3 },
   legend: { borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap', paddingTop: 8 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },

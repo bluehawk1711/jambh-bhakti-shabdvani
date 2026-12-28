@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useSegments, type Href } from 'expo-router';
 import { ArrowLeft, BookOpen, Bookmark, CalendarDays, CircleDot, House, ListChecks, Search, type LucideIcon } from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -28,6 +28,7 @@ type AppTextProps = {
 export function AppText({ children, size = 16, color, serif = false, bold = false, style, ...rest }: AppTextProps) {
   const colors = useThemeColors();
   const fontSize = useAppStore((state) => state.fontSize);
+  const { fontScale } = useWindowDimensions();
   return (
     <Text
       {...rest}
@@ -36,7 +37,7 @@ export function AppText({ children, size = 16, color, serif = false, bold = fals
           color: color ?? colors.ink,
           fontFamily: serif ? (bold ? 'NotoSerifBold' : 'NotoSerif') : (bold ? 'NotoSansBold' : 'NotoSans'),
           fontSize: scaledFont(size, fontSize),
-          lineHeight: scaledFont(Math.round(size * 1.55), fontSize),
+          lineHeight: scaledFont(Math.round(size * 1.7), fontSize) * fontScale,
         },
         style,
       ]}
@@ -56,6 +57,7 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
   const colors = useThemeColors();
   const router = useRouter();
   const segments = useSegments() as string[];
+  const insets = useSafeAreaInsets();
   const currentTab = segments[1] ?? 'index';
   const tabIndex = segments[0] === '(tabs)' && segments.length <= 2 ? rootTabNames.indexOf(currentTab as (typeof rootTabNames)[number]) : -1;
   const canSwipeTabs = tabIndex >= 0;
@@ -79,11 +81,11 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
     <GestureDetector gesture={swipeTabs}>
       <SafeAreaView edges={bottomInset || footer ? ['top', 'bottom'] : ['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
         {scroll ? (
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, contentStyle]}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, contentStyle, canSwipeTabs && { paddingBottom: 84 + insets.bottom }]}>
             {children}
           </ScrollView>
         ) : (
-          <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
+          <View style={[styles.content, styles.fill, contentStyle, canSwipeTabs && { paddingBottom: 84 + insets.bottom }]}>{children}</View>
         )}
         {footer}
       </SafeAreaView>
@@ -108,8 +110,8 @@ export function AppHeader({ title, subtitle, right, back = true, onBack }: {
         </Pressable>
       ) : null}
       <View style={styles.headerTitle}>
-        <AppText size={20} bold numberOfLines={1}>{title}</AppText>
-        {subtitle ? <AppText size={13} color={colors.muted} numberOfLines={1}>{subtitle}</AppText> : null}
+        <AppText size={20} bold>{title}</AppText>
+        {subtitle ? <AppText size={13} color={colors.muted}>{subtitle}</AppText> : null}
       </View>
       {right}
     </View>
@@ -146,7 +148,7 @@ export function SectionHeading({ title, action, onAction }: { title: string; act
   const colors = useThemeColors();
   return (
     <View style={styles.sectionHeading}>
-      <AppText size={20} bold>{title}</AppText>
+      <AppText size={20} bold style={{ flex: 1, minWidth: 0 }}>{title}</AppText>
       {action && onAction ? <Pressable onPress={onAction} accessibilityRole="button" style={styles.inlineAction}><AppText size={14} bold color={colors.primary}>{action}</AppText></Pressable> : null}
     </View>
   );
@@ -410,9 +412,9 @@ export function BottomNav({ active }: { active?: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 30, gap: 16 },
+  content: { width: '100%', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 30, gap: 16 },
   header: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth },
-  headerTitle: { flex: 1, paddingHorizontal: 6, justifyContent: 'center' },
+  headerTitle: { flex: 1, minWidth: 0, paddingHorizontal: 6, justifyContent: 'center' },
   iconButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 10 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
@@ -426,7 +428,7 @@ const styles = StyleSheet.create({
   search: { minHeight: 50, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 9 },
   row: { minHeight: 56, paddingVertical: 9, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11, borderBottomWidth: StyleSheet.hairlineWidth },
   rowLeading: { minWidth: 30, alignItems: 'center' },
-  rowText: { flex: 1, gap: 2 },
+  rowText: { flex: 1, minWidth: 0, gap: 2 },
   bottomNav: { height: 61, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: StyleSheet.hairlineWidth },
   bottomNavItem: { minWidth: 54, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 0 },
 });

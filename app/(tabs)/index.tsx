@@ -63,10 +63,10 @@ export default function HomeScreen() {
           <AppText size={13} color={colors.muted}>निवण प्रणाम</AppText>
         </View>
         <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`शहर ${city} बदलें`} style={[styles.cityPill, { backgroundColor: colors.tint }]}>
-          <MapPin size={15} color={colors.primary} /><AppText size={13} bold color={colors.primary}>{city}</AppText>
+          <MapPin size={15} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
         </Pressable>
         <IconButton icon={Search} label="खोजें" onPress={() => router.push('/search')} />
-        <IconButton icon={Bell} label="सूचनाएँ और सेटिंग्स" onPress={() => router.push('/settings')} />
+        <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} />
       </View>
 
       <Pressable onPress={() => router.push('/panchang')} accessibilityRole="button" accessibilityLabel="पूरा नमूना पंचांग खोलें">
@@ -91,7 +91,7 @@ export default function HomeScreen() {
           <View style={styles.heroMain}>
             <View style={styles.tithiCopy}>
               <AppText size={15} color="#F2EDE2">{panchangSnapshot.paksha}</AppText>
-              <AppText size={42} serif bold color="#FFFFFF" style={{ lineHeight: 58 }}>{panchangSnapshot.tithi}</AppText>
+              <AppText size={42} serif bold color="#FFFFFF">{panchangSnapshot.tithi}</AppText>
               <AppText size={14} bold color="#F5C767">{panchangSnapshot.tithiUntil} तक, फिर {panchangSnapshot.nextTithi}</AppText>
             </View>
             <MoonPhaseBadge paksha={panchangSnapshot.paksha} tithi={panchangSnapshot.tithi} />
@@ -107,8 +107,8 @@ export default function HomeScreen() {
           <View style={styles.fact}><AppText size={12} color={colors.amberText}>नक्षत्र</AppText><AppText size={15} bold>{panchangSnapshot.nakshatra}</AppText></View>
         </View>
         <View style={[styles.panchangLink, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-          <AppText size={13} color={colors.muted}>राहुकाल {panchangSnapshot.rahukaal}</AppText>
-          <AppText size={14} bold color={colors.primary}>पूरा पंचांग  ›</AppText>
+          <AppText size={13} color={colors.muted} style={styles.panchangLinkText}>राहुकाल {panchangSnapshot.rahukaal}</AppText>
+          <AppText size={14} bold color={colors.primary} style={[styles.panchangLinkText, styles.panchangLinkAction]}>पूरा पंचांग  ›</AppText>
         </View>
       </Pressable>
 
@@ -169,7 +169,7 @@ export default function HomeScreen() {
       <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button">
         <Card tone="forest" style={styles.japCard}>
           <View style={[styles.japRing, { borderColor: '#52765E' }]}><AppText size={20} serif bold color="#FFFFFF">{japCount}</AppText></View>
-          <View style={{ flex: 1 }}><AppText size={17} bold color={colors.gold}>विष्णु जप</AppText><AppText size={13} color="#FFFFFF">{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
+          <View style={{ flex: 1, minWidth: 0 }}><AppText size={17} bold color={colors.gold}>विष्णु जप</AppText><AppText size={13} color="#FFFFFF">{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
           <View style={[styles.japButton, { backgroundColor: colors.gold }]}><AppText size={14} bold color={colors.forest}>जप करें</AppText></View>
         </Card>
       </Pressable>
@@ -199,8 +199,8 @@ export default function HomeScreen() {
         <Pressable key={event.id} onPress={() => router.push(`/melas/${event.id}`)} accessibilityRole="button">
           <Card style={styles.eventCard}>
             <View style={[styles.dateBadge, { backgroundColor: colors.tint }]}><AppText size={17} serif bold color={colors.primary}>{day}</AppText><AppText size={11} color={colors.muted}>{month}</AppText></View>
-            <View style={{ flex: 1 }}><AppText size={15} bold>{event.title}</AppText><AppText size={12} color={colors.muted}>{event.place}</AppText></View>
-            <AppText size={11} bold color={colors.amberText}>{daysFromSampleDate(event.date)} दिन बाद</AppText>
+            <View style={styles.eventCopy}><AppText size={15} bold>{event.title}</AppText><AppText size={12} color={colors.muted}>{event.place}</AppText></View>
+            <AppText size={11} bold color={colors.amberText} style={styles.eventCountdown}>{daysFromSampleDate(event.date)} दिन बाद</AppText>
           </Card>
         </Pressable>
         );
@@ -234,20 +234,23 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  cityPill: { height: 40, borderRadius: 22, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  topBar: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  cityPill: { minHeight: 40, maxWidth: 108, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  cityLabel: { flexShrink: 1, minWidth: 0, textAlign: 'center' },
   tithiHero: { overflow: 'hidden', minHeight: 218, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 6, justifyContent: 'flex-start', backgroundColor: '#0B2E26' },
   tithiHeroImage: { opacity: 0.55 },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 3 },
-  heroMain: { minHeight: 100, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  heroTop: { minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 3 },
+  heroMain: { minHeight: 132, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 7 },
   tithiCopy: { flex: 1, minWidth: 0, gap: 1 },
-  sampleTag: { borderWidth: 1, borderColor: '#997B43', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#163D31CC' },
+  sampleTag: { maxWidth: '100%', flexShrink: 1, borderWidth: 1, borderColor: '#997B43', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: '#163D31CC' },
   heroFooter: { borderTopWidth: 1, borderTopColor: '#FFFFFF2B', marginTop: 3, paddingTop: 6, gap: 1 },
   panchangFacts: { flexDirection: 'row', justifyContent: 'space-around', gap: 8, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderTopWidth: 0 },
-  fact: { flex: 1, gap: 2 },
-  panchangLink: { minHeight: 42, borderWidth: 1, borderTopWidth: 0, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingHorizontal: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  splitLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  daysBadge: { width: 64, height: 66, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  fact: { flex: 1, minWidth: 0, gap: 2 },
+  panchangLink: { minHeight: 42, borderWidth: 1, borderTopWidth: 0, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingHorizontal: 14, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 4 },
+  panchangLinkText: { flexShrink: 1, minWidth: 0 },
+  panchangLinkAction: { textAlign: 'right' },
+  splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
+  daysBadge: { width: 68, minHeight: 66, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 6 },
   reminderButton: { minHeight: 44, borderWidth: 1, borderRadius: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   sabadActions: { flexDirection: 'row', gap: 8 },
   sabadPrimary: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
@@ -257,11 +260,13 @@ const styles = StyleSheet.create({
   featureTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   featureTileCopy: { gap: 2 },
   shortcutGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  shortcut: { width: '22.5%', minHeight: 68, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 3 },
+  shortcut: { width: '22%', minHeight: 68, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 3 },
   japCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   japRing: { width: 54, height: 54, borderWidth: 3, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   japButton: { borderRadius: 12, paddingVertical: 9, paddingHorizontal: 11 },
   eventCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11 },
+  eventCopy: { flex: 1, minWidth: 0, gap: 2 },
+  eventCountdown: { maxWidth: 65, flexShrink: 1, textAlign: 'right' },
   dateBadge: { minWidth: 56, minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   dhamGrid: { flexDirection: 'row', gap: 12 },
   dhamTile: { flex: 1, borderWidth: 1, borderRadius: 16, overflow: 'hidden' },

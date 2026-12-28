@@ -53,9 +53,9 @@ export function MoonPhaseBadge({ paksha, tithi }: { paksha: string; tithi: strin
         : waxing
           ? tithiNumber / 15
           : (15 - tithiNumber) / 15;
-  const radius = 19;
+  const radius = 36;
   const offset = discOffset(illumination, radius);
-  const shadowX = 23 + (waxing ? -offset : offset);
+  const shadowX = 44 + (waxing ? -offset : offset);
   const phaseLabel = illumination >= 0.95
     ? 'पूर्ण चंद्र'
     : illumination >= 0.65
@@ -74,26 +74,35 @@ export function MoonPhaseBadge({ paksha, tithi }: { paksha: string; tithi: strin
       accessibilityLabel={`${paksha}, ${tithi}, ${phaseLabel}`}
       style={styles.badge}
     >
-      <Svg width={48} height={48} viewBox="0 0 46 46" accessibilityLabel={`${phaseLabel} का चंद्रमा`}>
-        <Circle cx={23} cy={23} r={radius} fill="#F5C767" />
-        <Circle cx={shadowX} cy={23} r={radius} fill="#12392F" />
-        <Circle cx={23} cy={23} r={radius} fill="none" stroke="#F9D98E" strokeWidth={1} opacity={0.8} />
+      <Svg width={88} height={88} viewBox="0 0 88 88" accessibilityLabel={`${phaseLabel} का चंद्रमा`}>
+        <Circle cx={44} cy={44} r={42} fill="#F5C767" opacity={0.1} />
+        <Circle cx={44} cy={44} r={39} fill="#F5C767" opacity={0.13} />
+        <Circle cx={44} cy={44} r={radius} fill="#F5C767" />
+        <Circle cx={30} cy={32} r={3.2} fill="#E9AD43" opacity={illumination > 0.24 ? 0.55 : 0} />
+        <Circle cx={54} cy={52} r={2.2} fill="#E9AD43" opacity={illumination > 0.24 ? 0.5 : 0} />
+        <Circle cx={shadowX} cy={44} r={radius} fill="#12392F" />
+        <Circle cx={44} cy={44} r={radius} fill="none" stroke="#FFE5A4" strokeWidth={1.7} opacity={0.9} />
+        <Circle cx={20} cy={16} r={1.3} fill="#FFE5A4" opacity={0.85} />
+        <Circle cx={69} cy={13} r={1.1} fill="#FFE5A4" opacity={0.7} />
+        <Circle cx={75} cy={69} r={1.4} fill="#FFE5A4" opacity={0.8} />
+        <Circle cx={12} cy={63} r={0.9} fill="#FFE5A4" opacity={0.6} />
       </Svg>
-      <AppText size={10} bold color="#F2EDE2" numberOfLines={1}>{phaseLabel}</AppText>
-      <AppText size={9} color="#D8E0D7" numberOfLines={1}>चंद्र कला</AppText>
+      <AppText size={12} bold color="#F2EDE2" numberOfLines={1}>{phaseLabel}</AppText>
+      <AppText size={10} color="#D8E0D7" numberOfLines={1}>चंद्र कला</AppText>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   badge: {
-    width: 74,
-    minHeight: 91,
+    width: 110,
+    minHeight: 145,
+    paddingVertical: 7,
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 0,
-    borderRadius: 17,
+    gap: 1,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',
     backgroundColor: 'rgba(255,255,255,0.08)',

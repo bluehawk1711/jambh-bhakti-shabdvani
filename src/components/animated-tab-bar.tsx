@@ -152,5 +152,5 @@ const styles = StyleSheet.create({
   },
   item: { flex: 1, minWidth: 0, minHeight: 58, alignItems: 'center', justifyContent: 'center' },
   itemContent: { width: '100%', minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  label: { width: '100%', minWidth: 0, paddingHorizontal: 2, lineHeight: 14, textAlign: 'center' },
+  label: { width: '100%', minWidth: 0, paddingHorizontal: 2, lineHeight: 18, textAlign: 'center' },
 });

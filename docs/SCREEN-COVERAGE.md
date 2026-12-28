@@ -19,6 +19,7 @@ Implementation map for the supplied 22-screen UI reference. Screens use Expo Rou
 | 14 | Biography timeline | `/biography` |
 | 15 | Hindi search, suggestions and empty result | `/search` |
 | 16 | City, appearance, text size and reminder preferences | `/settings` |
+| 16b | Notification history and no-scheduled-alert state | `/notifications` |
 | 16a | First-run language and appearance confirmation | `/onboarding` |
 | 17–18 | General Bhajan library and reader states | `/bhajan`, `/bhakti/bhajan/[id]` |
 | 19 | Katha reader | `/katha/[id]` |
@@ -44,6 +45,7 @@ See [Expo startup and device steps](../README.md#expo-startup-and-screen-checks)
 - Page backgrounds remain warm ivory in light mode and neutral charcoal in dark mode. Green is restricted to contained hero/action accents; do not restore a full green page.
 - Each route matches its own `ui/<screen>/` reference, not just the home screen. Panchang keeps compact detail rows, seven upcoming-day rows and the four sample Amavasya cards. Shabdvani keeps search, resume, filter and result rows; “नंबर से खोलें” opens the PanelUI bottom sheet with 1–40, 41–80 and 81–120 ranges. The reader has the reference's मूल पाठ, सरल भावार्थ, प्रसंग, glossary and sticky navigation when supplied.
 - Every tab has a visible selected treatment. Readers hide the five-tab bar. All controls remain legible at 320 dp and with the large reader text setting.
+- Home content stays within the phone viewport. Location names, tithi copy, card titles, event details and action labels wrap instead of being clipped; line height follows device font scaling. Root tab scrolls reserve clearance for the overlaid tab bar and bottom safe-area inset. The Home notification bell opens `/notifications`, whose empty state explains that demo reminder preferences do not schedule or add real notifications and links to reminder settings.
 - The Home Panchang hero pairs its labeled sample paksha/tithi with a matching moon-phase glyph and short phase label. Derive it from that fixture and do not present it as live astronomy.
 - The five-tab bar has one Reanimated active capsule that springs between tab positions. Do not render an independent selected background per item or rely on a background-color swap. Press feedback is a restrained scale response. Swipe left/right changes one adjacent tab only after clear horizontal intent; vertical scrolling must remain natural and edge tabs do not wrap.
 - Shabdvani saved/all and number-range selectors use the shared sliding segmented control. Category chips use the shared short selected-state and press animation. Panchang and the focused Sabad reader keep the root stack transition. Vishnu Jap animates bead-ring progress and briefly pulses its count when it changes.

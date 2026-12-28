@@ -77,7 +77,7 @@ export default function JapScreen() {
   };
 
   return (
-    <Screen scroll={false} contentStyle={styles.content}>
+    <Screen contentStyle={styles.content}>
       <View style={[styles.practiceSurface, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
         <View style={styles.header}>
           <AppText size={20} bold>विष्णु जप</AppText>
@@ -148,8 +148,8 @@ export default function JapScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 10, paddingTop: 4, paddingBottom: 10, gap: 0, flex: 1 },
-  practiceSurface: { flex: 1, borderWidth: 1, borderRadius: 22, padding: 14, justifyContent: 'space-between', gap: 8 },
+  content: { paddingHorizontal: 10, paddingTop: 4, gap: 0 },
+  practiceSurface: { flex: 1, minHeight: 560, borderWidth: 1, borderRadius: 22, padding: 14, justifyContent: 'space-between', gap: 8 },
   header: { minHeight: 39, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   quietTag: { borderWidth: 1, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 9 },
   practice: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },

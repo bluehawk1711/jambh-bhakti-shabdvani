@@ -11,7 +11,7 @@ import {
   NotoSerifDevanagari_700Bold,
 } from '@expo-google-fonts/noto-serif-devanagari';
 import { useFonts } from 'expo-font';
-import { Stack, usePathname, useRouter, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, useRouter, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Platform, Pressable, Text, View } from 'react-native';
@@ -65,6 +65,7 @@ function Navigation() {
         <Stack.Screen name="dham/[slug]" />
         <Stack.Screen name="biography" />
         <Stack.Screen name="search" />
+        <Stack.Screen name="notifications" />
         <Stack.Screen name="saved" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="shabdvani/[number]" />
@@ -111,34 +112,47 @@ function ThemeBridge({ children }: { children: ReactNode }) {
 
 function AndroidBackBehavior() {
   const pathname = usePathname();
+  const segments = useSegments();
   const router = useRouter();
   const { toast } = useToast();
   const lastHomeBack = useRef(0);
 
   useEffect(() => {
+    lastHomeBack.current = 0;
+  }, [pathname]);
+
+  useEffect(() => {
     if (Platform.OS !== 'android') return;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      const isTabRoot = segments[0] === '(tabs)' && segments.length <= 2;
+      const isHome = pathname === '/' || pathname === '/index' || (
+        isTabRoot && (segments[1] ?? 'index') === 'index'
+      );
+
+      if (isHome) {
+        const now = Date.now();
+        if (now - lastHomeBack.current < 2000) {
+          BackHandler.exitApp();
+          return true;
+        }
+        lastHomeBack.current = now;
+        toast.show({ variant: 'default', label: 'बाहर जाने के लिए एक बार और पीछे दबाएँ' });
+        return true;
+      }
+
+      if (isTabRoot) {
+        router.replace('/(tabs)');
+        return true;
+      }
+
       if (router.canGoBack()) return false;
-
-      if (pathname !== '/' && pathname !== '/index') {
-        router.replace('/');
-        return true;
-      }
-
-      const now = Date.now();
-      if (now - lastHomeBack.current < 2000) {
-        BackHandler.exitApp();
-        return true;
-      }
-
-      lastHomeBack.current = now;
-      toast.show({ variant: 'default', label: 'बाहर जाने के लिए एक बार और पीछे दबाएँ' });
+      router.replace('/(tabs)');
       return true;
     });
 
     return () => subscription.remove();
-  }, [pathname, router, toast]);
+  }, [pathname, router, segments, toast]);
 
   return null;
 }
