@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter, useSegments, type Href } from 'expo-router';
 import { ArrowLeft, BookOpen, Bookmark, CalendarDays, CircleDot, House, ListChecks, Search, type LucideIcon } from 'lucide-react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { ReduceMotion, interpolateColor, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useAppStore } from '../store';
 import { scaledFont, useThemeColors } from '../theme';
 import { HI } from '../i18n/hi';
@@ -47,17 +49,40 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
   footer?: ReactNode;
 }) {
   const colors = useThemeColors();
+  const router = useRouter();
+  const segments = useSegments() as string[];
+  const tabRoutes = ['/(tabs)/index', '/(tabs)/shabdvani', '/(tabs)/jap', '/(tabs)/melas', '/(tabs)/niyam'] as const;
+  const tabIndex = segments[0] === '(tabs)' && segments.length === 2
+    ? tabRoutes.findIndex((route) => route.endsWith(`/${segments[1]}`))
+    : -1;
+  const canSwipeTabs = tabIndex >= 0;
+  const changeTab = (direction: number) => {
+    const next = tabRoutes[tabIndex + direction];
+    if (next) router.navigate(next as Href);
+  };
+  const swipeTabs = Gesture.Pan()
+    .enabled(canSwipeTabs)
+    .activeOffsetX([-36, 36])
+    .failOffsetY([-20, 20])
+    .onEnd((event) => {
+      const horizontal = Math.abs(event.translationX);
+      if (horizontal < 76 || horizontal < Math.abs(event.translationY) * 1.25) return;
+      runOnJS(changeTab)(event.translationX < 0 ? 1 : -1);
+    });
+
   return (
-    <SafeAreaView edges={bottomInset || footer ? ['top', 'bottom'] : ['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
-      {scroll ? (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, contentStyle]}>
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
-      )}
-      {footer}
-    </SafeAreaView>
+    <GestureDetector gesture={swipeTabs}>
+      <SafeAreaView edges={bottomInset || footer ? ['top', 'bottom'] : ['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
+        {scroll ? (
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, contentStyle]}>
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
+        )}
+        {footer}
+      </SafeAreaView>
+    </GestureDetector>
   );
 }
 
@@ -149,14 +174,124 @@ export function ActionButton({ title, onPress, icon: Icon, secondary = false, di
 
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
   const colors = useThemeColors();
+  const selection = useSharedValue(selected ? 1 : 0);
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    selection.value = withTiming(selected ? 1 : 0, { duration: 180, reduceMotion: ReduceMotion.System });
+  }, [selected, selection]);
+  const chipStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(selection.value, [0, 1], [colors.surface, colors.primary]),
+    borderColor: interpolateColor(selection.value, [0, 1], [colors.divider, colors.primary]),
+    transform: [{ scale: scale.value }],
+  }));
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: Boolean(selected) }}
       onPress={onPress}
-      style={[styles.chip, { backgroundColor: selected ? colors.primary : colors.surface, borderColor: selected ? colors.primary : colors.divider }]}
+      onPressIn={() => { scale.value = withSpring(0.96, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
+      onPressOut={() => { scale.value = withSpring(1, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
     >
-      <AppText size={13} bold={selected} color={selected ? colors.onPrimary : colors.ink}>{label}</AppText>
+      <Animated.View style={[styles.chip, chipStyle]}>
+        <AppText size={13} bold={selected} color={selected ? colors.onPrimary : colors.ink}>{label}</AppText>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+export type SegmentOption = { value: string; label: string; icon?: LucideIcon };
+
+export function AnimatedSegmentedControl({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: SegmentOption[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+}) {
+  const colors = useThemeColors();
+  const [width, setWidth] = useState(0);
+  const indicatorX = useSharedValue(4);
+  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const segmentWidth = Math.max(0, width - 10) / Math.max(options.length, 1);
+
+  useEffect(() => {
+    indicatorX.value = withSpring(selectedIndex * segmentWidth + 5, {
+      damping: 24,
+      stiffness: 270,
+      mass: 0.7,
+      reduceMotion: ReduceMotion.System,
+    });
+  }, [indicatorX, segmentWidth, selectedIndex]);
+
+  const indicatorStyle = useAnimatedStyle(() => ({ transform: [{ translateX: indicatorX.value }] }));
+
+  return (
+    <View
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      style={[styles.segmentedControl, { backgroundColor: colors.tint, borderColor: colors.divider }]}
+    >
+      {width > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.segmentIndicator,
+            { width: Math.max(segmentWidth - 6, 0), backgroundColor: colors.surface },
+            indicatorStyle,
+          ]}
+        />
+      ) : null}
+      {options.map((option) => {
+        const selected = option.value === value;
+        const Icon = option.icon;
+        return (
+          <SegmentItem
+            key={option.value}
+            option={option}
+            selected={selected}
+            Icon={Icon}
+            onPress={() => onChange(option.value)}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+function SegmentItem({
+  option,
+  selected,
+  Icon,
+  onPress,
+}: {
+  option: SegmentOption;
+  selected: boolean;
+  Icon?: LucideIcon;
+  onPress: () => void;
+}) {
+  const colors = useThemeColors();
+  const scale = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      onPressIn={() => { scale.value = withSpring(0.97, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
+      onPressOut={() => { scale.value = withSpring(1, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
+      style={styles.segmentItem}
+    >
+      <Animated.View style={[styles.segmentItemContent, animatedStyle]}>
+        {Icon ? <Icon size={14} color={selected ? colors.primary : colors.muted} /> : null}
+        <AppText size={13} bold={selected} color={selected ? colors.primary : colors.muted} numberOfLines={1}>
+          {option.label}
+        </AppText>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -263,6 +398,10 @@ const styles = StyleSheet.create({
   inlineAction: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 4 },
   action: { minHeight: 48, borderWidth: 1, borderRadius: 13, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   chip: { minHeight: 40, paddingHorizontal: 14, borderWidth: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  segmentedControl: { minHeight: 54, borderWidth: 1, borderRadius: 16, padding: 4, flexDirection: 'row', position: 'relative' },
+  segmentIndicator: { position: 'absolute', top: 4, height: 44, borderRadius: 12 },
+  segmentItem: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  segmentItemContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 2 },
   search: { minHeight: 50, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 9 },
   row: { minHeight: 56, paddingVertical: 9, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11, borderBottomWidth: StyleSheet.hairlineWidth },
   rowLeading: { minWidth: 30, alignItems: 'center' },

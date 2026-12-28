@@ -16,6 +16,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Platform, Pressable, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import * as SystemUI from 'expo-system-ui';
@@ -33,6 +34,7 @@ const queryClient = new QueryClient({
 
 function Navigation() {
   const colors = useThemeColors();
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background).catch((error) => {
@@ -47,7 +49,7 @@ function Navigation() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
-          animation: 'slide_from_right',
+          animation: reducedMotion ? 'none' : 'slide_from_right',
         }}
       >
         <Stack.Screen name="(tabs)" />

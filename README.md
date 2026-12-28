@@ -45,6 +45,8 @@ Read [AGENTS.md](AGENTS.md) before changing UI or Expo configuration. It records
 
 The number picker is a PanelUI bottom sheet; reset confirmation uses a PanelUI dialog; transient reminder feedback uses PanelUI toast. The app root owns the single `PanelUIProvider` and Uniwind setup. Keep those pieces together when changing overlays or theme behavior.
 
+Motion follows the same shared contract: a single Reanimated capsule travels between the five tab items, shared segmented controls use that moving selection treatment, and filter chips have brief selected and press feedback. Horizontal screen swipes change one adjacent tab only after clear horizontal intent; vertical scrolling takes priority and edge tabs do not wrap. Panchang and focused Sabad screens use the root stack transition, while Jap eases its bead ring and pulses the count on change. All motion follows the system reduced-motion preference; do not add looping decoration or rely on platform ripple alone.
+
 Android back returns through the route stack; an opened screen with no history falls back to Home. On Home, one back press shows an exit hint and a second press within two seconds exits. Feature artwork uses an absolute-fill `Image` inside a clipped `View`, never deprecated `ImageBackground`. `Screen` owns the top safe area and its compact header spacing; do not add another status-bar inset.
 
 ## Expo startup and screen checks
