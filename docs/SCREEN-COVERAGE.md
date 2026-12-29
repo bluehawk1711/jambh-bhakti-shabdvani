@@ -29,6 +29,8 @@ Implementation map for the supplied 22-screen UI reference. Screens use Expo Rou
 
 The root tab bar contains exactly **होम · सबद · जप · मेले · नियम**. Focused readers use a separate header and previous/next footer.
 
+The additional `/moon-gallery` route opens from the Home banner's moon. It offers eight educational lunar phases with animated geometry, horizontal swipe, previous/next buttons, direct phase selection and return to the Panchang-associated phase. Its diagram is not a dated astronomical measurement. Explanatory content follows [NASA's moon-phase guide](https://science.nasa.gov/moon/moon-phases/).
+
 ## Expo dev-client and startup coverage
 
 - `pnpm start` targets the custom Expo development client; `pnpm start:go` explicitly targets Expo Go.
@@ -42,10 +44,11 @@ See [Expo startup and device steps](../README.md#expo-startup-and-screen-checks)
 
 ## UI non-regression checklist
 
-- Page backgrounds remain warm ivory in light mode and neutral charcoal in dark mode. Green is restricted to contained hero/action accents; do not restore a full green page.
-- Each route matches its own `ui/<screen>/` reference, not just the home screen. Panchang keeps compact detail rows, seven upcoming-day rows and the four upcoming Amavasya cards. Shabdvani keeps search, resume, filter and result rows; “नंबर से खोलें” opens the PanelUI bottom sheet with 1–40, 41–80 and 81–120 ranges. The reader has the reference's मूल पाठ, सरल भावार्थ, प्रसंग, glossary and sticky navigation when supplied.
+- Page backgrounds remain white in light mode and black in dark mode. Saffron is the shared action and selection accent; keep page grounds neutral.
+- Each route matches its own `ui/<screen>/` reference, not just the home screen. Panchang uses the shared animated month calendar and month/year bottom sheet, then shows the one supplied dated snapshot or a clear unavailable state. Shabdvani keeps search, resume, filter and result rows; “नंबर से खोलें” opens the PanelUI bottom sheet with 1–40, 41–80 and 81–120 ranges. The reader has the reference's मूल पाठ, सरल भावार्थ, प्रसंग, glossary and sticky navigation when supplied.
 - Every tab has a visible selected treatment. Readers hide the five-tab bar. All controls remain legible at 320 dp and with the large reader text setting.
 - Home content stays within the phone viewport. Location names, tithi copy, card titles, event details and action labels wrap instead of being clipped; line height follows device font scaling. Root tab scrolls reserve clearance for the overlaid tab bar and bottom safe-area inset. The Home notification bell opens `/notifications`, whose empty state explains that saved reminder preferences do not schedule real notifications and links to reminder settings.
+- Home uses one dark Panchang panel with an inset facts surface and separate moon/Panchang touch targets. Shared headers use a serif title, outlined 44 dp controls, and a full-width metadata row; reader controls occupy a second toolbar. Check Home → moon gallery → Back at 320 dp, and gallery phase controls in both themes with large text and reduced motion.
 - The Home Panchang hero pairs its displayed date and paksha/tithi with a matching moon-phase glyph and short phase label. Show no sample/demo badge and do not present the stored date as live astronomy or as today's Panchang.
 - Home and the Bhajan library both include “भजन सुनें”, which opens the Jambhakti Bhajan Play Store listing.
 - The five-tab bar has one Reanimated active capsule that springs between tab positions. Do not render an independent selected background per item or rely on a background-color swap. Press feedback is a restrained scale response. Swipe left advances one tab and swipe right returns one tab only after clear horizontal intent; vertical scrolling must remain natural and edge tabs do not wrap.
@@ -55,7 +58,7 @@ See [Expo startup and device steps](../README.md#expo-startup-and-screen-checks)
 - Swiping right from Shabdvani returns to Home; swiping left advances to Jap. The Home tab route is the group index (`/(tabs)`); do not navigate to `/(tabs)/index` from the swipe handler. Swiping at either end stays on that edge tab.
 - The 404 route provides clear unavailable-link guidance and working Home and Search recovery buttons. Keep it on the theme palette and phone-sized layout.
 - First launch routes to `/onboarding` after settings hydration without holding the splash. The screen confirms a supported language and appearance choice, persists completion, and remains available from Settings. Never advertise an untranslated interface as a working language option.
-- Light/dark changes propagate to screen surfaces, text, headers, tabs, PanelUI overlays and system bars, and survive restart. The primary accent stays golden across themes (`#7C6500` light, `#E9B65D` dark); use the light amber capsule behind selected tab labels and preserve full labels at 320 dp with larger system text. Reminder settings use the PanelUI switch. Action toasts are compact and content-sized. Read colors from `useThemeColors()` instead of introducing screen-local hardcoded palettes.
+- Light/dark changes propagate to screen surfaces, text, headers, tabs, PanelUI overlays and system bars, and survive restart. Saffron stays consistent across themes (`#8C5E00` light, `#FFAD66` dark); preserve full labels at 320 dp with larger system text. Reminder settings use the PanelUI switch. Action toasts are compact and content-sized. Read colors from `useThemeColors()` instead of introducing screen-local hardcoded palettes.
 - Confirmations use PanelUI Dialog, task pickers use PanelUI BottomSheet, and transient feedback uses PanelUI Toast. No `Alert.alert` or inline number grid in place of the sheet.
 - HTML references are not embedded. `+html.tsx` is not a mobile fix; use it only for an explicit web document customization requirement.
 - Android back pops nested routes; a route opened without history falls back to Home. Home requires a second back within two seconds to exit.

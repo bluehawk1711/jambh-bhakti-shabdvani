@@ -5,7 +5,7 @@ import Svg, { Circle } from 'react-native-svg';
 import Animated, { ReduceMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { Dialog } from 'panelui-native/components/dialog';
 import { Button } from 'panelui-native/components/button';
-import { AnimatedSegmentedControl, AppText, Card, Screen } from '../../src/components/ui';
+import { AnimatedSegmentedControl, AppHeader, AppText, Card, Screen } from '../../src/components/ui';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
 import { showActionToast } from '../../src/feedback';
@@ -78,11 +78,8 @@ export default function JapScreen() {
 
   return (
     <Screen contentStyle={styles.content}>
+      <AppHeader title="विष्णु जप" subtitle="हल्का स्पर्श · शांत मन" back={false} />
       <View style={[styles.practiceSurface, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-        <View style={styles.header}>
-          <AppText size={20} bold>विष्णु जप</AppText>
-          <View style={[styles.quietTag, { backgroundColor: colors.tint, borderColor: colors.divider }]}><AppText size={11} bold color={colors.primary}>हल्का स्पर्श · शांत मोड</AppText></View>
-        </View>
         <View style={styles.practice}>
           <AppText size={26} serif bold color={colors.primary}>विष्णु विष्णु</AppText>
           <Pressable accessibilityRole="button" accessibilityLabel={`जप गिनती बढ़ाएँ, अभी ${count} में से 108`} onPress={increment} style={styles.ringPress}>
@@ -148,10 +145,8 @@ export default function JapScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 10, paddingTop: 4, gap: 0 },
+  content: { paddingHorizontal: 16, paddingTop: 4, gap: 16 },
   practiceSurface: { flex: 1, minHeight: 560, borderWidth: 1, borderRadius: 22, padding: 14, justifyContent: 'space-between', gap: 8 },
-  header: { minHeight: 39, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  quietTag: { borderWidth: 1, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 9 },
   practice: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   ringPress: { width: ringSize, height: ringSize, alignItems: 'center', justifyContent: 'center' },
   countText: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },

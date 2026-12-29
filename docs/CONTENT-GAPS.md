@@ -1,5 +1,7 @@
 # Content and data boundaries
 
+The moon gallery contains educational vector diagrams of eight lunar phases, not photographs or live sky observations. The Home glyph uses the displayed paksha/tithi as a schematic cue. No illumination percentage is asserted for the stored Panchang date; that requires a verified astronomical source. Phase explanations reference [NASA's Moon Phases guide](https://science.nasa.gov/moon/moon-phases/).
+
 The app currently uses bundled offline reference content with a repository boundary ready for an eventual content API. User activity is stored separately from the read-only content.
 
 ## Available fixture data
@@ -23,7 +25,7 @@ Missing text is marked as unavailable in the reader. The app does not scrape or 
 
 - Show the supplied sample meaning, context and glossary only for Sabad 1. A title alone is not permission to invent a verse or explanation for another reader.
 - Do not show sample/demo/static-data badges for bundled reference content. Show the stored 27 December 2026 date as ordinary content, never label it “आज”, and show `जानकारी उपलब्ध नहीं` for unsupported dates. Never extrapolate lunar dates.
-- Do not use a green page background to suggest missing or unverified content. Use the same warm neutral page/surface hierarchy as the references and put any forest color inside a contained feature surface.
+- Use the same theme-aware neutral surfaces when content is missing: white in light mode and black in dark mode, with saffron accents only for controls and small highlights. Do not use a color-heavy page background to suggest missing content.
 - Do not fill missing image/text regions with HTML screenshots, stock photos of a specific Dham, or generated devotional copy. Use the supplied local illustration or a plain unavailable state.
 
 The shared implementation rules and mobile UI checklist are in [AGENTS.md](../AGENTS.md).

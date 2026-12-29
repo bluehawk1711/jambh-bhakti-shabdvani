@@ -92,27 +92,30 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
   );
 }
 
-export function AppHeader({ title, subtitle, right, back = true, onBack }: {
+export function AppHeader({ title, subtitle, right, back = true, onBack, meta, actionsBelow = false, inset = false }: {
   title: string;
   subtitle?: string;
   right?: ReactNode;
   back?: boolean;
   onBack?: () => void;
+  meta?: ReactNode;
+  actionsBelow?: boolean;
+  inset?: boolean;
 }) {
   const router = useRouter();
   const colors = useThemeColors();
   return (
-    <View style={[styles.header, { borderBottomColor: colors.divider }]}>
-      {back ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="पीछे जाएँ" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))} style={styles.iconButton}>
-          <ArrowLeft size={23} color={colors.ink} />
-        </Pressable>
-      ) : null}
-      <View style={styles.headerTitle}>
-        <AppText size={20} bold>{title}</AppText>
-        {subtitle ? <AppText size={13} color={colors.muted}>{subtitle}</AppText> : null}
+    <View style={[styles.header, inset && { paddingHorizontal: 16 }, { borderBottomColor: colors.divider }]}>
+      <View style={styles.headerRow}>
+        {back ? <IconButton icon={ArrowLeft} label="पीछे जाएँ" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))} /> : null}
+        <View style={styles.headerTitle}><AppText size={22} serif bold color={colors.primary}>{title}</AppText></View>
+        {right && !actionsBelow ? <View style={styles.headerActions}>{right}</View> : null}
       </View>
-      {right}
+      {subtitle || meta ? <View style={styles.headerMeta}>
+        {subtitle ? <AppText size={12} color={colors.muted} style={styles.headerSubtitle}>{subtitle}</AppText> : null}
+        {meta}
+      </View> : null}
+      {right && actionsBelow ? <View style={[styles.headerToolbar, { borderTopColor: colors.divider }]}>{right}</View> : null}
     </View>
   );
 }
@@ -130,7 +133,7 @@ export function IconButton({ icon: Icon, label, onPress, selected = false }: {
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.iconButton, selected && { backgroundColor: colors.tint }]}
+      style={({ pressed }) => [styles.iconButton, { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider, backgroundColor: selected || pressed ? colors.tint : colors.surface, opacity: pressed ? 0.75 : 1 }]}
     >
       <Icon size={21} color={selected ? colors.primary : colors.ink} />
     </Pressable>
@@ -412,8 +415,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
   content: { width: '100%', maxWidth: '100%', boxSizing: 'border-box', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 30, gap: 16 },
-  header: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6, borderBottomWidth: StyleSheet.hairlineWidth },
-  headerTitle: { flex: 1, minWidth: 0, paddingHorizontal: 6, justifyContent: 'center' },
+  header: { width: '100%', paddingTop: 2, paddingBottom: 12, gap: 5, borderBottomWidth: StyleSheet.hairlineWidth },
+  headerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerTitle: { flex: 1, minWidth: 0, justifyContent: 'center' },
+  headerActions: { flexShrink: 0, maxWidth: '52%', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  headerSubtitle: { minWidth: 0, flex: 1 },
+  headerToolbar: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: 8, marginTop: 3, borderTopWidth: StyleSheet.hairlineWidth },
   iconButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 10 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },

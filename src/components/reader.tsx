@@ -65,6 +65,8 @@ export function ReaderLayout({
     <SafeAreaView edges={['top', 'bottom']} style={[styles.root, { backgroundColor: colors.background }]}>
       <AppHeader
         title={headerTitle}
+        actionsBelow
+        inset
         right={(
           <View style={styles.readerActions}>
             <IconButton icon={Type} label={`पाठ आकार बदलें, अभी ${fontSize === 'small' ? 'छोटा' : fontSize === 'large' ? 'बड़ा' : 'मध्यम'}`} onPress={cycleFontSize} />

@@ -45,7 +45,7 @@ function Navigation() {
   return (
     <>
       <InitialOnboardingRedirect />
-      <StatusBar style={colors.ink === '#F2EDE2' ? 'light' : 'dark'} />
+      <StatusBar style={colors.background === '#000000' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -56,6 +56,7 @@ function Navigation() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
         <Stack.Screen name="panchang" />
+        <Stack.Screen name="moon-gallery" />
         <Stack.Screen name="bhakti/index" />
         <Stack.Screen name="bhakti/[type]/[id]" />
         <Stack.Screen name="bhajan" />
@@ -158,22 +159,23 @@ function AndroidBackBehavior() {
 }
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const colors = useThemeColors();
   useEffect(() => {
     void SplashScreen.hideAsync().catch(() => undefined);
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#F7F4EB' }}>
-      <Text style={{ color: '#163C31', fontSize: 24, fontWeight: '700' }}>ऐप शुरू नहीं हो पाया</Text>
-      <Text selectable style={{ color: '#53645B', fontSize: 14, lineHeight: 22, marginTop: 12 }}>
+    <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.background }}>
+      <Text style={{ color: colors.primary, fontSize: 24, fontWeight: '700' }}>ऐप शुरू नहीं हो पाया</Text>
+      <Text selectable style={{ color: colors.muted, fontSize: 14, lineHeight: 22, marginTop: 12 }}>
         {error.message}
       </Text>
       <Pressable
         accessibilityRole="button"
         onPress={retry}
-        style={{ alignSelf: 'flex-start', marginTop: 22, borderRadius: 12, backgroundColor: '#163C31', paddingHorizontal: 18, paddingVertical: 12 }}
+        style={{ alignSelf: 'flex-start', marginTop: 22, borderRadius: 12, backgroundColor: colors.primary, paddingHorizontal: 18, paddingVertical: 12 }}
       >
-        <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>फिर कोशिश करें</Text>
+        <Text style={{ color: colors.onPrimary, fontWeight: '700' }}>फिर कोशिश करें</Text>
       </Pressable>
     </SafeAreaView>
   );

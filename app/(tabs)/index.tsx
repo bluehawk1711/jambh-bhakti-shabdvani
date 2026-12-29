@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Bell, BookOpen, CalendarDays, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
+import { AppHeader, AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
 import { BhajanAppLink } from '../../src/components/bhajan-app-link';
 import { DhamIllustration } from '../../src/components/dham-illustration';
-import { dhams, events, panchangSnapshot, rules, sabads } from '../../src/content/data';
+import { dhams, events, rules, sabads } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
-import { MoonPhaseBadge } from '../../src/components/moon-phase-badge';
+import { PanchangBanner } from '../../src/components/panchang-banner';
 import { showActionToast } from '../../src/feedback';
 
 const shortcuts = [
@@ -50,60 +49,16 @@ export default function HomeScreen() {
 
   return (
     <Screen contentStyle={{ paddingTop: 4, gap: 18 }}>
-      <View style={styles.topBar}>
-        <View style={{ flex: 1 }}>
-          <AppText size={22} bold>जम्भ भक्ति</AppText>
-          <AppText size={13} color={colors.muted}>निवण प्रणाम</AppText>
-        </View>
-        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`शहर ${city} बदलें`} style={[styles.cityPill, { backgroundColor: colors.tint }]}>
-          <MapPin size={15} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
-        </Pressable>
-        <IconButton icon={Search} label="खोजें" onPress={() => router.push('/search')} />
-        <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} />
-      </View>
-
-      <Pressable onPress={() => router.push('/panchang')} accessibilityRole="button" accessibilityLabel="पूरा पंचांग खोलें">
-        <View style={styles.tithiHero}>
-          <Image
-            pointerEvents="none"
-            source={require('../../assets/images/tithi-hero-reference.png')}
-            resizeMode="cover"
-            style={[StyleSheet.absoluteFill, styles.tithiHeroImage]}
-          />
-          <LinearGradient
-            pointerEvents="none"
-            colors={['#0B2E26', 'rgba(11, 46, 38, 0.85)', 'rgba(11, 46, 38, 0)']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.heroTop}>
-            <AppText size={14} bold color="#F5C767">पंचांग</AppText>
-            <AppText size={12} bold color="#F5C767">27 दिसंबर 2026</AppText>
-          </View>
-          <View style={styles.heroMain}>
-            <View style={styles.tithiCopy}>
-              <AppText size={15} color="#F2EDE2">{panchangSnapshot.paksha}</AppText>
-              <AppText size={42} serif bold color="#FFFFFF">{panchangSnapshot.tithi}</AppText>
-              <AppText size={14} bold color="#F5C767">{panchangSnapshot.tithiUntil} तक, फिर {panchangSnapshot.nextTithi}</AppText>
-            </View>
-            <MoonPhaseBadge paksha={panchangSnapshot.paksha} tithi={panchangSnapshot.tithi} />
-          </View>
-          <View style={styles.heroFooter}>
-            <AppText size={13} color="#FFFFFF">रविवार, 27 दिसंबर 2026</AppText>
-            <AppText size={12} color="#D8E0D7">विक्रम संवत 2083 · {city}</AppText>
-          </View>
-        </View>
-        <View style={[styles.panchangFacts, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-          <View style={styles.fact}><AppText size={12} color={colors.amberText}>सूर्योदय</AppText><AppText size={15} bold>{panchangSnapshot.sunrise}</AppText></View>
-          <View style={styles.fact}><AppText size={12} color={colors.amberText}>सूर्यास्त</AppText><AppText size={15} bold>{panchangSnapshot.sunset}</AppText></View>
-          <View style={styles.fact}><AppText size={12} color={colors.amberText}>नक्षत्र</AppText><AppText size={15} bold>{panchangSnapshot.nakshatra}</AppText></View>
-        </View>
-        <View style={[styles.panchangLink, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-          <AppText size={13} color={colors.muted} style={styles.panchangLinkText}>राहुकाल {panchangSnapshot.rahukaal}</AppText>
-          <AppText size={14} bold color={colors.primary} style={[styles.panchangLinkText, styles.panchangLinkAction]}>पूरा पंचांग  ›</AppText>
-        </View>
-      </Pressable>
+      <AppHeader title="जम्भ भक्ति" subtitle="निवण प्रणाम" back={false}
+        right={<View style={{ flexDirection: 'row', gap: 8 }}>
+          <IconButton icon={Search} label="खोजें" onPress={() => router.push('/search')} />
+          <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} />
+        </View>}
+        meta={<Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`शहर ${city} बदलें`} style={[styles.cityPill, { backgroundColor: colors.tint }]}>
+          <MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
+        </Pressable>}
+      />
+      <PanchangBanner />
 
       <Card>
         <View style={styles.splitLine}>
@@ -143,7 +98,7 @@ export default function HomeScreen() {
       <View style={styles.featureTiles}>
         <Pressable onPress={() => router.push('/(tabs)/shabdvani')} style={[styles.featureTile, { backgroundColor: colors.forest }] }>
           <View style={styles.featureTileTop}><BookOpen size={23} color={colors.gold} /><AppText size={12} bold color={colors.gold}>120</AppText></View>
-          <View style={styles.featureTileCopy}><AppText size={19} bold color="#FFFFFF">शब्दवाणी</AppText><AppText size={12} color="#DDE4DF">मूल पाठ एवं भावार्थ</AppText></View>
+          <View style={styles.featureTileCopy}><AppText size={19} bold color={colors.heroText}>शब्दवाणी</AppText><AppText size={12} color={colors.heroMuted}>मूल पाठ एवं भावार्थ</AppText></View>
         </Pressable>
         <Pressable onPress={() => router.push('/(tabs)/niyam')} style={[styles.featureTile, { backgroundColor: colors.surface, borderColor: colors.divider, borderWidth: 1 }]}>
           <View style={styles.featureTileTop}><ListChecks size={23} color={colors.primary} /><AppText size={12} bold color={colors.primary}>29</AppText></View>
@@ -161,8 +116,8 @@ export default function HomeScreen() {
 
       <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button">
         <Card tone="forest" style={styles.japCard}>
-          <View style={[styles.japRing, { borderColor: '#52765E' }]}><AppText size={20} serif bold color="#FFFFFF">{japCount}</AppText></View>
-          <View style={{ flex: 1, minWidth: 0 }}><AppText size={17} bold color={colors.gold}>विष्णु जप</AppText><AppText size={13} color="#FFFFFF">{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
+          <View style={[styles.japRing, { borderColor: colors.heroLine }]}><AppText size={20} serif bold color={colors.heroText}>{japCount}</AppText></View>
+          <View style={{ flex: 1, minWidth: 0 }}><AppText size={17} bold color={colors.gold}>विष्णु जप</AppText><AppText size={13} color={colors.heroMuted}>{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
           <View style={[styles.japButton, { backgroundColor: colors.gold }]}><AppText size={14} bold color={colors.forest}>जप करें</AppText></View>
         </Card>
       </Pressable>
@@ -226,20 +181,8 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  topBar: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  cityPill: { minHeight: 40, maxWidth: 108, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  cityPill: { minHeight: 44, maxWidth: 180, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityLabel: { flexShrink: 1, minWidth: 0, textAlign: 'center' },
-  tithiHero: { overflow: 'hidden', minHeight: 218, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 18, gap: 6, justifyContent: 'flex-start', backgroundColor: '#0B2E26' },
-  tithiHeroImage: { opacity: 0.55 },
-  heroTop: { minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 3 },
-  heroMain: { minHeight: 132, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 7 },
-  tithiCopy: { flex: 1, minWidth: 0, gap: 1 },
-  heroFooter: { borderTopWidth: 1, borderTopColor: '#FFFFFF2B', marginTop: 3, paddingTop: 6, gap: 1 },
-  panchangFacts: { flexDirection: 'row', justifyContent: 'space-around', gap: 8, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1, borderTopWidth: 0 },
-  fact: { flex: 1, minWidth: 0, gap: 2 },
-  panchangLink: { minHeight: 42, borderWidth: 1, borderTopWidth: 0, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingHorizontal: 14, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 4 },
-  panchangLinkText: { flexShrink: 1, minWidth: 0 },
-  panchangLinkAction: { textAlign: 'right' },
   splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
   reminderButton: { minHeight: 44, borderWidth: 1, borderRadius: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   sabadActions: { flexDirection: 'row', gap: 8 },
