@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Platform } from 'react-native';
 import { Moon, Sun } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Animated, {
-  runOnJS,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -18,25 +18,16 @@ type Props = { haptic?: boolean };
 export const ModeToggle = ({ haptic = true }: Props) => {
   const { toggleMode, isDark } = useModeToggle();
   const colors = useThemeColors();
-  const rotation = useSharedValue(0);
-  const scale = useSharedValue(1);
-  const [showIcon, setShowIcon] = useState<'sun' | 'moon'>(isDark ? 'moon' : 'sun');
+  const rotation = useSharedValue(isDark ? 180 : 0);
 
   useEffect(() => {
-    scale.value = withTiming(0, { duration: 150 }, () => {
-      runOnJS(setShowIcon)(isDark ? 'moon' : 'sun');
-      scale.value = withTiming(1, { duration: 150 });
-    });
-    if (!isDark) rotation.value = withTiming(rotation.value + 180, { duration: 300 });
-  }, [isDark, rotation, scale]);
+    rotation.value = withTiming(isDark ? 180 : 0, { duration: 240, reduceMotion: ReduceMotion.System });
+  }, [isDark, rotation]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { rotate: showIcon === 'sun' ? `${rotation.value}deg` : '0deg' },
-      { scale: scale.value },
-    ],
+    transform: [{ rotate: `${rotation.value}deg` }],
   }));
-  const Icon = showIcon === 'moon' ? Moon : Sun;
+  const Icon = isDark ? Moon : Sun;
 
   return (
     <Pressable

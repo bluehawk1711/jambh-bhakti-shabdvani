@@ -1,11 +1,11 @@
 # Project implementation rules
 
-Read this file before changing screens, navigation, shared components, theme, app configuration, or dependencies. The screen references and design system in `ui/` describe this product. This file is the implementation contract and takes precedence over older wording elsewhere in the repository when the two disagree.
+Read this file before changing screens, navigation, shared components, theme, app configuration, or dependencies. The content and navigation references in `ui/` describe the original product scope. The current app's visual direction is a restrained, original mobile design; old `ui/` screenshots and HTML are no longer pixel targets. This file is the implementation contract and takes precedence over older wording elsewhere in the repository when the two disagree.
 
 ## Mobile UI contract
 
-- Build real Expo React Native screens with Expo Router. The app is phone-first at 320–430 dp; HTML in `ui/` is a visual and content reference, not a web page to embed or copy into a route.
-- Match the supplied screen folder for the route being changed. In particular: `01b_home_full_scroll_overview`, `02_full_panchang`, `03_shabdvani_catalogue`, `04_sabad_reader_day`, and `04b_sabad_reader_night_large_text`. Read the screenshot and `code.html` together before changing that screen.
+- Build real Expo React Native screens with Expo Router. The app is phone-first at 320–430 dp; HTML in `ui/` is a content and flow reference, not a web page to embed or copy into a route.
+- Use the established app components and content boundaries while designing screens with clear hierarchy, generous text space, neutral surfaces and restrained accent. Do not reproduce the old `ui/` layouts merely for visual similarity. Preserve the route's actions and supplied content when changing its presentation.
 - Use white as the light page ground and black as the dark page ground, with neutral raised surfaces and restrained saffron accents. The saffron accent is `#8C5E00` in light mode and `#FFAD66` in dark mode. Keep page and large panel backgrounds neutral; **do not make a whole screen or most of a page green or saffron.** Jap uses the normal theme page ground and a contained card surface.
 - In dark mode use the implemented neutral palette (`#000000` page, `#111111` surfaces, `#1E1E1E` tint, `#F4ECE5` text, `#FFAD66` primary accent). Do not introduce a green-heavy or brown page palette.
 - The Home tithi banner shows a moon-phase glyph and label derived from the same displayed paksha/tithi. Do not show sample/demo/static-data badges. Show the stored date as ordinary content, never call the old snapshot “today”, and do not imply live astronomical calculation.
@@ -28,6 +28,8 @@ Read this file before changing screens, navigation, shared components, theme, ap
 - Shared `AppText` must shrink and wrap within horizontal rows, including after returning to Home or changing the saved text size. Do not give a Hindi text row a fixed height or rely on an initial font measurement. Check Home again after navigating into a reader and back at 320 dp with the large text choice.
 - Dham detail follows `13_dham_detail`: supplied symbolic illustration, location/title/availability card, compact “क्या देखें” and “कैसे पहुँचें” cards, a relevant event link, and a responsive next-Dham row. Keep its arrow inside the card at 320 dp and retain the explicit unavailable-information note until verified source content exists.
 - Root tab screens must reserve scroll space for the overlaid tab bar plus the device bottom inset. Check the final card and footer at the end of the scroll so no text or action is trapped behind tab chrome.
+- Every standalone scroll screen must include the device bottom safe area and enough scroll padding for its final text/action. Check the last line on a small phone with large font size.
+- The Home banner's date must show the full stored day/month/year and stay legible at 320 dp; do not compress it into a number-only badge. Treat the banner date and Panchang snapshot as dated content.
 - Every visible control has a working action and accessible Hindi label/state. Search filters real local data; rows open the matching record; bookmark, font size, theme, reminder preference, Jap count and number selection persist or update as advertised. Empty states explain what happened and how to recover.
 
 ## Theme contract

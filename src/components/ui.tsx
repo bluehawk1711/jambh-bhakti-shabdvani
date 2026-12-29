@@ -51,7 +51,7 @@ export function AppText({ children, size = 16, color, serif = false, bold = fals
   );
 }
 
-export function Screen({ children, scroll = true, bottomInset = false, contentStyle, footer }: {
+export function Screen({ children, scroll = true, contentStyle, footer }: {
   children: ReactNode;
   scroll?: boolean;
   bottomInset?: boolean;
@@ -82,7 +82,7 @@ export function Screen({ children, scroll = true, bottomInset = false, contentSt
 
   return (
     <GestureDetector gesture={swipeTabs}>
-      <SafeAreaView edges={bottomInset || footer ? ['top', 'bottom'] : ['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
+      <SafeAreaView edges={canSwipeTabs ? ['top'] : ['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
         {scroll ? (
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, contentStyle, canSwipeTabs && { paddingBottom: 84 + insets.bottom }]}>
             {children}
@@ -418,7 +418,7 @@ export function BottomNav({ active }: { active?: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
-  content: { width: '100%', maxWidth: '100%', boxSizing: 'border-box', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 30, gap: 16 },
+  content: { width: '100%', maxWidth: '100%', boxSizing: 'border-box', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 44, gap: 16 },
   header: { width: '100%', paddingTop: 2, paddingBottom: 12, gap: 5, borderBottomWidth: StyleSheet.hairlineWidth },
   headerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerTitle: { flex: 1, minWidth: 0, justifyContent: 'center' },
@@ -429,9 +429,9 @@ const styles = StyleSheet.create({
   iconButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 10 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
-  inlineAction: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 4 },
+  inlineAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   action: { minHeight: 48, borderWidth: 1, borderRadius: 13, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  chip: { minHeight: 40, paddingHorizontal: 14, borderWidth: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  chip: { minHeight: 44, paddingHorizontal: 14, borderWidth: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   segmentedControl: { minHeight: 54, borderWidth: 1, borderRadius: 16, padding: 4, flexDirection: 'row', position: 'relative' },
   segmentIndicator: { position: 'absolute', top: 4, height: 44, borderRadius: 12 },
   segmentItem: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },

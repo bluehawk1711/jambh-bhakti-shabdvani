@@ -1,6 +1,6 @@
 # Screen coverage
 
-Implementation map for the supplied 22-screen UI reference. Screens use Expo Router and shared React Native components, with PanelUI overlays and the persisted app theme. The exact HTML and screenshots in `ui/` are the screen-by-screen visual source of truth. Read [AGENTS.md](../AGENTS.md) before making UI changes.
+Implementation map for the original 22-screen reference set. Screens use Expo Router and shared React Native components, with PanelUI overlays and the persisted app theme. The `ui/` files record content and intended flows; their old visuals are no longer pixel targets. Read [AGENTS.md](../AGENTS.md) before making UI changes.
 
 | Ref | Screen | App route / state |
 |---|---|---|
@@ -45,9 +45,10 @@ See [Expo startup and device steps](../README.md#expo-startup-and-screen-checks)
 ## UI non-regression checklist
 
 - Page backgrounds remain white in light mode and black in dark mode. Saffron is the shared action and selection accent; keep page grounds neutral.
-- Each route matches its own `ui/<screen>/` reference, not just the home screen. Panchang uses the shared animated month calendar and month/year bottom sheet, then shows the one supplied dated snapshot or a clear unavailable state. Shabdvani keeps search, resume, filter and result rows; “नंबर से खोलें” opens the PanelUI bottom sheet with 1–40, 41–80 and 81–120 ranges. The reader has the reference's मूल पाठ, सरल भावार्थ, प्रसंग, glossary and sticky navigation when supplied.
+- Each route preserves its content and actions while following the current shared visual language. Panchang uses the shared animated month calendar and month/year bottom sheet, then shows the one supplied dated snapshot or a clear unavailable state. Shabdvani keeps search, resume, filter and result rows; “नंबर से खोलें” opens the PanelUI bottom sheet with 1–40, 41–80 and 81–120 ranges. The reader has the supplied मूल पाठ, सरल भावार्थ, प्रसंग, glossary and sticky navigation when available.
 - Every tab has a visible selected treatment. Readers hide the five-tab bar. All controls remain legible at 320 dp and with the large reader text setting.
 - Home content stays within the phone viewport. Location names, tithi copy, card titles, event details and action labels wrap instead of being clipped; line height follows device font scaling. Root tab scrolls reserve clearance for the overlaid tab bar and bottom safe-area inset. The Home notification bell opens `/notifications`, whose empty state explains that saved reminder preferences do not schedule real notifications and links to reminder settings.
+- Standalone screens also respect the bottom safe area; scroll the final note and action fully above the gesture area at 320 dp with large text. The Home banner uses the complete dated Panchang label, never a lone day-number badge.
 - Inspect the full Home scroll at both 320 and 390 dp, in both themes: Vrat date/reminder, Sabad opening and next selection, feature tiles, eight shortcuts, Bhajan link, Jap card, rule navigation, event rows, both Dham images and biography timeline. The Dham image crops stay 4:3 inside equal-width tiles and their names wrap. Cards and actions show press feedback.
 - The focused reader's second toolbar has separate smaller/larger font buttons with disabled end states, theme, bookmark and share. Its supplied excerpt and explanation can be selected; the certified-text gap stays explicit. Check source notice wrapping, glossary columns, sticky previous/current/next controls and the valid-position progress line at 320 dp and large text.
 - Shabdvani catalogue rows are separate rounded, tappable cards with book icon, number and supplied title. The “शुरू करें” banner opens Sabad 1; do not claim a saved resume location unless reading progress is actually used to choose that record. Keep search, saved filter and number-sheet actions visible at 320 dp.

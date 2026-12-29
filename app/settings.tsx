@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Languages, Moon, Smartphone, Sun } from 'lucide-react-native';
+import { ArrowUpRight, Bookmark, Languages, Moon, Smartphone, Sun } from 'lucide-react-native';
 import { Switch } from 'panelui-native/components/switch';
-import { ActionButton, AnimatedSegmentedControl, AppHeader, AppText, BottomNav, Card, Chip, Screen } from '../src/components/ui';
+import { AnimatedSegmentedControl, AppHeader, AppText, BottomNav, Card, Chip, Divider, Screen, SectionHeading } from '../src/components/ui';
 import { useAppStore, type Appearance, type FontSize } from '../src/store';
 import { useThemeColors } from '../src/theme';
 import { ModeToggle } from '../components/ui/mode-toggle';
@@ -29,81 +28,73 @@ export default function SettingsScreen() {
   const setFontSize = useAppStore((state) => state.setFontSize);
   const reminders = useAppStore((state) => state.reminders);
   const setReminder = useAppStore((state) => state.setReminder);
-  const [info, setInfo] = useState(false);
   const toggleReminderPreference = (id: string, title: string, enabled: boolean) => {
     setReminder(id, !enabled);
-    showActionToast(enabled ? 'याद दिलाने की पसंद हटाई' : 'याद दिलाने की पसंद सहेजी', title);
+    showActionToast(enabled ? 'याद रखने की पसंद हटाई' : 'याद रखने की पसंद सहेजी', title);
   };
-  return (
-    <Screen footer={<BottomNav />} contentStyle={{ gap: 16 }}>
-      <AppHeader title="सूचनाएँ और शहर" right={<Pressable onPress={() => setInfo((value) => {
-        const next = !value;
-        showActionToast(next ? 'जानकारी दिखाई गई' : 'जानकारी छिपाई गई', undefined, 'info');
-        return next;
-      })} style={styles.help}><AppText size={13} bold color={colors.primary}>जानकारी</AppText></Pressable>} />
-      <AppText size={17} bold>तय करें कि ऐप कब याद दिलाए</AppText>
-      <Card style={{ padding: 0, overflow: 'hidden' }}>
-        {reminderRows.map((item) => {
+
+  return <Screen footer={<BottomNav />} contentStyle={styles.content}>
+    <AppHeader title="सेटिंग्स" subtitle="अपनी पढ़ने और देखने की पसंद तय करें" />
+
+    <SectionHeading title="रूप और पाठ" />
+    <Card style={styles.group}>
+      <View style={styles.modeRow}>
+        <View style={styles.flexCopy}><AppText size={16} bold>स्क्रीन का रूप</AppText><AppText size={12} color={colors.muted}>ऐप का रूप फ़ोन के साथ भी बदल सकता है।</AppText></View>
+        <ModeToggle />
+      </View>
+      <AnimatedSegmentedControl label="स्क्रीन का रूप चुनें" value={appearance} onChange={(value) => setAppearance(value as Appearance)} options={[
+        { value: 'system', label: 'सिस्टम', icon: Smartphone }, { value: 'light', label: 'दिन', icon: Sun }, { value: 'dark', label: 'रात', icon: Moon },
+      ]} />
+      <Divider />
+      <View style={styles.textSize}>
+        <View><AppText size={16} bold>पाठ का आकार</AppText><AppText size={12} color={colors.muted}>पढ़ने में सहज आकार चुनें।</AppText></View>
+        <View style={styles.chips}>{(['small', 'medium', 'large'] as FontSize[]).map((item) => <Chip key={item} label={item === 'small' ? 'छोटा' : item === 'medium' ? 'मध्यम' : 'बड़ा'} selected={fontSize === item} onPress={() => setFontSize(item)} />)}</View>
+      </View>
+    </Card>
+
+    <SectionHeading title="स्थान" />
+    <Card style={styles.group}>
+      <AppText size={15} bold>आपका शहर</AppText>
+      <AppText size={12} color={colors.muted}>यह पसंद इस डिवाइस पर सहेजी जाती है। उपलब्ध पंचांग में बीकानेर के दर्ज समय ही हैं।</AppText>
+      <View style={styles.chips}>{cities.map((item) => <Chip key={item} label={item} selected={city === item} onPress={() => setCity(item)} />)}</View>
+    </Card>
+
+    <SectionHeading title="याद रखने की पसंद" />
+    <Card style={styles.group}>
+      <AppText size={12} color={colors.muted}>ये विकल्प केवल इस डिवाइस पर सहेजे जाते हैं। अभी फ़ोन पर वास्तविक सूचनाएँ नहीं भेजी जातीं।</AppText>
+      <View style={[styles.reminderList, { borderColor: colors.divider }]}>
+        {reminderRows.map((item, index) => {
           const enabled = reminders[item.id] ?? false;
-          return <Pressable key={item.id} onPress={() => toggleReminderPreference(item.id, item.title, enabled)} accessibilityRole="switch" accessibilityLabel={item.title} accessibilityState={{ checked: enabled }} style={[styles.reminderRow, { borderBottomColor: colors.divider }]}>
-            <View style={{ flex: 1 }}><AppText size={15} bold>{item.title}</AppText><AppText size={12} color={colors.muted}>{item.when}</AppText></View>
+          return <Pressable key={item.id} onPress={() => toggleReminderPreference(item.id, item.title, enabled)} accessibilityRole="switch" accessibilityLabel={item.title} accessibilityState={{ checked: enabled }} style={[styles.reminderRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}>
+            <View style={styles.flexCopy}><AppText size={14} bold>{item.title}</AppText><AppText size={11} color={colors.muted}>{item.when}</AppText></View>
             <Switch value={enabled} size="sm" interactive={false} accessibilityLabel={item.title} />
           </Pressable>;
         })}
-      </Card>
-      {info ? <>
-        <Card tone="tint">
-          <AppText size={15} bold color={colors.primary}>सूचना अनुमति: बंद</AppText>
-          <AppText size={13} color={colors.muted}>सूचना अनुमति नहीं माँगी जाती और अलर्ट शेड्यूल नहीं होते। याद रखने की पसंद केवल इस डिवाइस पर रहती है।</AppText>
-        </Card>
-      </> : null}
-      <AppText size={17} bold>आपका शहर</AppText>
-      <AppText size={12} color={colors.muted}>भविष्य की वास्तविक सूर्योदय, सूर्यास्त और राहुकाल गणना शहर-आधारित होगी।</AppText>
-      <View style={styles.cityRow}>{cities.map((item) => <Chip key={item} label={item} selected={city === item} onPress={() => setCity(item)} />)}</View>
-      <Card>
-        <View style={styles.modeRow}>
-          <View style={{ flex: 1 }}><AppText size={17} bold>स्क्रीन का रूप</AppText><AppText size={12} color={colors.muted}>नीचे विकल्प चुनें; ऊपर बटन दिन/रात बदलता है</AppText></View>
-          <ModeToggle />
-        </View>
-        <AnimatedSegmentedControl
-          label="स्क्रीन का रूप चुनें"
-          value={appearance}
-          onChange={(value) => setAppearance(value as Appearance)}
-          options={[
-            { value: 'system', label: 'सिस्टम', icon: Smartphone },
-            { value: 'light', label: 'दिन', icon: Sun },
-            { value: 'dark', label: 'रात', icon: Moon },
-          ]}
-        />
-        <View style={[styles.themePreview, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
-          <View style={[styles.previewPage, { backgroundColor: colors.background, borderColor: colors.divider }]}>
-            <View style={[styles.previewCard, { backgroundColor: colors.surface, borderColor: colors.divider }]} />
-            <View style={[styles.previewAccent, { backgroundColor: colors.primary }]} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <AppText size={13} bold>{appearance === 'system' ? 'फ़ोन के साथ बदलेगा' : appearance === 'light' ? 'दिन का रूप चुना' : 'रात का रूप चुना'}</AppText>
-            <AppText size={11} color={colors.muted}>पसंद इसी डिवाइस पर सहेजी जाती है।</AppText>
-          </View>
-        </View>
-        <View style={[styles.rule, { backgroundColor: colors.divider }]} />
-        <View style={styles.optionRow}><AppText size={13} color={colors.muted}>पाठ आकार</AppText>{(['small', 'medium', 'large'] as FontSize[]).map((item) => <Chip key={item} label={item === 'small' ? 'छोटा' : item === 'medium' ? 'मध्यम' : 'बड़ा'} selected={fontSize === item} onPress={() => setFontSize(item)} />)}</View>
-      </Card>
-      <Card tone="tint"><AppText size={16} bold color={colors.primary}>ऑफ़लाइन पठन उपलब्ध</AppText><AppText size={13} color={colors.muted}>शब्दवाणी, 29 नियम, भक्ति सूची और पंचांग बिना इंटरनेट के खुलते हैं।</AppText></Card>
-      <ActionButton title="भाषा और शुरुआती पसंद बदलें" icon={Languages} secondary onPress={() => router.push('/onboarding')} />
-      <Pressable onPress={() => router.push('/saved')}><Card><AppText size={15} bold>सहेजे हुए पाठ देखें</AppText><AppText size={13} color={colors.muted}>बुकमार्क और पठन पसंद इस डिवाइस पर रखे जाते हैं।</AppText></Card></Pressable>
-    </Screen>
-  );
+      </View>
+    </Card>
+
+    <SectionHeading title="आपकी लाइब्रेरी" />
+    <Card style={styles.links}>
+      <Pressable accessibilityRole="button" accessibilityLabel="भाषा और शुरुआती पसंद खोलें" onPress={() => router.push('/onboarding')} style={styles.linkRow}>
+        <Languages size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>भाषा और शुरुआती पसंद</AppText><AppText size={11} color={colors.muted}>हिंदी · रूप की पसंद</AppText></View><ArrowUpRight size={18} color={colors.muted} />
+      </Pressable>
+      <Divider />
+      <Pressable accessibilityRole="button" accessibilityLabel="सहेजे हुए पाठ देखें" onPress={() => router.push('/saved')} style={styles.linkRow}>
+        <Bookmark size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>सहेजे हुए पाठ</AppText><AppText size={11} color={colors.muted}>आपके बुकमार्क</AppText></View><ArrowUpRight size={18} color={colors.muted} />
+      </Pressable>
+    </Card>
+  </Screen>;
 }
 
 const styles = StyleSheet.create({
-  help: { minHeight: 40, paddingHorizontal: 8, justifyContent: 'center' },
-  reminderRow: { minHeight: 58, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
-  cityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  optionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5, flexWrap: 'wrap' },
-  modeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  themePreview: { minHeight: 58, borderWidth: 1, borderRadius: 13, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  previewPage: { width: 46, height: 36, borderWidth: 1, borderRadius: 8, padding: 5, gap: 4 },
-  previewCard: { flex: 1, borderWidth: 1, borderRadius: 4 },
-  previewAccent: { width: 18, height: 4, borderRadius: 3 },
-  rule: { height: 1 },
+  content: { gap: 14 },
+  group: { gap: 14, borderRadius: 20 },
+  flexCopy: { flex: 1, minWidth: 0 },
+  modeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  textSize: { gap: 12 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  reminderList: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 15, overflow: 'hidden' },
+  reminderRow: { minHeight: 62, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  links: { paddingVertical: 4, gap: 0, borderRadius: 20 },
+  linkRow: { minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 8 },
 });

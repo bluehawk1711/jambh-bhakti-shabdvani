@@ -43,7 +43,7 @@ See [screen coverage](docs/SCREEN-COVERAGE.md) and [content boundaries](docs/CON
 
 ## UI implementation rules
 
-Read [AGENTS.md](AGENTS.md) before changing UI or Expo configuration. It records the non-regression rules for mobile layout, the restrained use of green, tab selection, persisted theme, PanelUI sheets/dialogs/toasts, BNA's mode toggle, and the supplied screen references. The [`ui/`](ui/) HTML files are design references; they are not app routes. Do not add `+html.tsx` to repair a native screen.
+Read [AGENTS.md](AGENTS.md) before changing UI or Expo configuration. It records the non-regression rules for mobile layout, tab selection, persisted theme, PanelUI sheets/dialogs/toasts, and BNA's mode toggle. The [`ui/`](ui/) HTML files document original content and flows; their old visuals are not current design targets or app routes. Do not add `+html.tsx` to repair a native screen.
 
 The number picker is a PanelUI bottom sheet; reset confirmation uses a PanelUI dialog; transient reminder feedback uses PanelUI toast. The app root owns the single `PanelUIProvider` and Uniwind setup. Keep those pieces together when changing overlays or theme behavior.
 

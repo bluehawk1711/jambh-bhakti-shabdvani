@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { BottomSheet } from 'panelui-native/components/bottom-sheet';
 import Animated, { interpolateColor, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { AppText, Card, IconButton } from './ui';
@@ -32,10 +32,16 @@ export function MonthCalendar({ value, onChange }: { value: string; onChange: (v
   return (
     <Card style={styles.calendar}>
       <View style={styles.heading}>
-        <View style={styles.headingCopy}><AppText size={22} serif bold color={colors.primary}>{calendarMonths[month]} {year}</AppText><AppText size={11} color={colors.muted}>चुनी तारीख · {dateTitle(value)}</AppText></View>
-        <IconButton icon={CalendarDays} label="महीना और वर्ष चुनें" onPress={() => { setPickerYear(year); setPickerOpen(true); }} />
+        <Pressable accessibilityRole="button" accessibilityLabel="महीना और वर्ष चुनें" onPress={() => { setPickerYear(year); setPickerOpen(true); }} style={styles.headingCopy}>
+          <AppText size={11} bold color={colors.primary}>महीना और वर्ष  ↗</AppText>
+          <AppText size={23} serif bold>{calendarMonths[month]} {year}</AppText>
+        </Pressable>
+        <View style={styles.headingNavigation}>
+          <IconButton icon={ChevronLeft} label="पिछला महीना" onPress={() => move(-1)} />
+          <IconButton icon={ChevronRight} label="अगला महीना" onPress={() => move(1)} />
+        </View>
       </View>
-      <View style={[styles.week, { backgroundColor: colors.background }]}>{weekDays.map((day, i) => <View key={day} style={styles.weekDay}><AppText size={11} bold color={i === 0 ? colors.primary : colors.muted}>{day}</AppText></View>)}</View>
+      <View style={[styles.week, { borderBottomColor: colors.divider }]}>{weekDays.map((day, i) => <View key={day} style={styles.weekDay}><AppText size={11} bold color={i === 0 ? colors.primary : colors.muted}>{day}</AppText></View>)}</View>
       <View style={styles.grid}>{cells.map((day, index) => {
         if (day < 1 || day > count) return <View key={`empty-${index}`} style={styles.slot} />;
         const iso = dateKey(new Date(year, month, day));
@@ -46,9 +52,8 @@ export function MonthCalendar({ value, onChange }: { value: string; onChange: (v
         }} />;
       })}</View>
       <View style={[styles.navigation, { borderColor: colors.divider }]}>
-        <IconButton icon={ChevronLeft} label="पिछला महीना" onPress={() => move(-1)} />
-        <View style={styles.legend}><View style={[styles.dot, { backgroundColor: colors.primary }]} /><AppText size={10} color={colors.muted}>पंचांग / आयोजन</AppText></View>
-        <IconButton icon={ChevronRight} label="अगला महीना" onPress={() => move(1)} />
+        <AppText size={11} color={colors.muted}>चुनी तारीख</AppText>
+        <AppText size={12} bold color={colors.primary}>{dateTitle(value)}</AppText>
       </View>
       <BottomSheet open={pickerOpen} onOpenChange={setPickerOpen}>
         <BottomSheet.Content size="full" className="bg-background">
@@ -76,18 +81,17 @@ function DayCell({ day, label, selected, sunday, marked, onPress }: { day: numbe
 }
 
 const styles = StyleSheet.create({
-  calendar: { padding: 12, borderRadius: 24, gap: 12 },
+  calendar: { padding: 14, borderRadius: 20, gap: 12 },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  headingCopy: { flex: 1, minWidth: 0 },
-  week: { flexDirection: 'row', borderRadius: 14, paddingVertical: 7 },
+  headingCopy: { flex: 1, minWidth: 0, minHeight: 52, justifyContent: 'center' },
+  headingNavigation: { flexDirection: 'row', gap: 5 },
+  week: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8 },
   weekDay: { width: '14.2857%', alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },
   slot: { width: '14.2857%', paddingHorizontal: 2, minHeight: 46 },
   day: { minHeight: 44, paddingVertical: 4, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   dayMark: { height: 3, borderRadius: 2 },
-  navigation: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  legend: { flexDirection: 'row', gap: 5, alignItems: 'center' },
-  dot: { width: 4, height: 4, borderRadius: 2 },
+  navigation: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 },
   sheet: { padding: 20, gap: 18 },
   months: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   month: { width: '30%', minHeight: 54, borderRadius: 14, padding: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

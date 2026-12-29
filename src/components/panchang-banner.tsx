@@ -14,6 +14,7 @@ export function PanchangBanner() {
   const fontSize = useAppStore((state) => state.fontSize);
   const { width, fontScale } = useWindowDimensions();
   const stacked = width / (fontScale * (fontSize === 'large' ? 1.16 : 1)) < 310;
+  const shortDate = panchang.dateLabel.replace(/^[^,]+,\s*/, '');
   const openPanchang = () => router.push('/panchang');
 
   return (
@@ -21,9 +22,9 @@ export function PanchangBanner() {
       <View pointerEvents="none" accessible={false} style={[styles.orbit, { borderColor: colors.heroLine }]} />
       <View pointerEvents="none" accessible={false} style={[styles.orbit, styles.outerOrbit, { borderColor: colors.heroLine }]} />
       <View style={styles.top}>
-        <View style={styles.eyebrow}><Sparkles size={17} color={colors.heroAccent} /><AppText size={13} bold color={colors.heroAccent} style={styles.flexText}>पंचांग · {panchang.paksha}</AppText></View>
-        <Pressable onPress={openPanchang} accessibilityRole="button" accessibilityLabel={`${panchang.dateLabel} का पंचांग खोलें`} style={({ pressed }) => [styles.date, { backgroundColor: colors.heroSurface, opacity: pressed ? 0.7 : 1 }]}>
-          <AppText size={12} bold color={colors.heroText}>27 दिसंबर</AppText>
+        <View style={styles.eyebrow}><Sparkles size={17} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent} style={styles.flexText}>{panchang.paksha}</AppText></View>
+        <Pressable onPress={openPanchang} accessibilityRole="button" accessibilityLabel={`${panchang.dateLabel} का पंचांग खोलें`} style={({ pressed }) => [styles.date, { opacity: pressed ? 0.7 : 1 }]}>
+          <AppText size={12} bold color={colors.heroMuted} style={styles.dateText}>{shortDate}</AppText>
         </Pressable>
       </View>
       <View style={[styles.main, stacked && styles.stacked]}>
@@ -56,10 +57,11 @@ const styles = StyleSheet.create({
   hero: { borderRadius: 24, padding: 18, overflow: 'hidden', gap: 19 },
   orbit: { position: 'absolute', width: 260, height: 260, borderRadius: 130, right: -60, top: -55, borderWidth: 1, opacity: 0.55 },
   outerOrbit: { width: 330, height: 330, borderRadius: 165, right: -95, top: -90, borderStyle: 'dashed', opacity: 0.35 },
-  top: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  eyebrow: { flexDirection: 'row', flex: 1, minWidth: 130, alignItems: 'center', gap: 6 },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  eyebrow: { flexDirection: 'row', flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
   flexText: { minWidth: 0, flexShrink: 1 },
-  date: { minHeight: 44, borderRadius: 22, justifyContent: 'center', paddingHorizontal: 10 },
+  date: { minHeight: 44, maxWidth: '45%', justifyContent: 'flex-start', paddingHorizontal: 2, paddingVertical: 3 },
+  dateText: { textAlign: 'right' },
   main: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   stacked: { flexDirection: 'column', alignItems: 'stretch' },
   stackedMoon: { alignSelf: 'center' },
