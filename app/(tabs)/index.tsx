@@ -110,7 +110,7 @@ export default function HomeScreen() {
       <View style={styles.shortcutGrid}>
         {shortcuts.map(({ title, path, icon: Icon }) => (
             <Pressable key={title} accessibilityRole="button" accessibilityLabel={`${title} खोलें`} onPress={() => router.push(path as never)} style={({ pressed }) => [styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
-              <View style={[styles.shortcutIcon, { backgroundColor: colors.tint }]}><Icon size={18} color={colors.primary} /></View><AppText size={12} bold>{title}</AppText>
+              <View style={[styles.shortcutIcon, { backgroundColor: colors.tint }]}><Icon size={20} color={colors.primary} /></View><AppText size={14} bold style={styles.shortcutLabel}>{title}</AppText>
           </Pressable>
         ))}
       </View>
@@ -203,9 +203,10 @@ const styles = StyleSheet.create({
   featureTile: { flex: 1, minWidth: 0, minHeight: 126, borderRadius: 18, padding: 16, justifyContent: 'space-between' },
   featureTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   featureTileCopy: { gap: 2 },
-  shortcutGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  shortcut: { width: '22%', minHeight: 76, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 3, paddingVertical: 5 },
-  shortcutIcon: { width: 32, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  shortcutGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  shortcut: { width: '48%', minHeight: 96, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 10 },
+  shortcutIcon: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  shortcutLabel: { alignSelf: 'stretch', textAlign: 'center' },
   japCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14 },
   japRing: { width: 54, height: 54, borderWidth: 3, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   japButton: { minHeight: 44, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, justifyContent: 'center' },

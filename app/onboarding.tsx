@@ -1,7 +1,7 @@
 import { useCanGoBack, useRouter } from 'expo-router';
 import { ArrowRight, Check, Languages, Moon, Smartphone, Sun } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { ActionButton, AnimatedSegmentedControl, AppHeader, AppText, Card, Screen } from '../src/components/ui';
+import { ActionButton, AppHeader, AppText, Card, Screen } from '../src/components/ui';
 import { showActionToast } from '../src/feedback';
 import { useAppStore, type Appearance } from '../src/store';
 import { useThemeColors } from '../src/theme';
@@ -57,7 +57,7 @@ export default function OnboardingScreen() {
           }}
           style={[styles.languageOption, { backgroundColor: colors.tint, borderColor: language === 'hi' ? colors.primary : colors.divider }]}
         >
-          <View style={{ flex: 1 }}>
+          <View style={styles.optionCopy}>
             <AppText size={15} bold>हिन्दी</AppText>
             <AppText size={12} color={colors.muted}>अभी उपलब्ध ऐप भाषा</AppText>
           </View>
@@ -73,15 +73,41 @@ export default function OnboardingScreen() {
           {appearance === 'dark' ? <Moon size={19} color={colors.primary} /> : <Sun size={19} color={colors.primary} />}
           <AppText size={17} bold>थीम</AppText>
         </View>
-        <AnimatedSegmentedControl
-          label="ऐप थीम चुनें"
-          value={appearance}
-          onChange={(value) => setAppearance(value as Appearance)}
-          options={appearanceChoices.map((choice) => ({ value: choice.value, label: choice.label, icon: choice.icon }))}
-        />
+        <View style={styles.appearanceOptions} accessibilityRole="radiogroup" accessibilityLabel="ऐप थीम चुनें">
+          {appearanceChoices.map(({ value, label, detail, icon: Icon }) => {
+            const selected = appearance === value;
+            return <Pressable
+              key={value}
+              accessibilityRole="radio"
+              accessibilityLabel={`${label}, ${detail}`}
+              accessibilityState={{ selected }}
+              onPress={() => {
+                if (selected) return;
+                setAppearance(value);
+                showActionToast('थीम बदली गई', detail, 'info');
+              }}
+              style={({ pressed }) => [styles.appearanceOption, {
+                backgroundColor: selected ? colors.tint : colors.surface,
+                borderColor: selected ? colors.primary : colors.divider,
+                opacity: pressed ? 0.78 : 1,
+              }]}
+            >
+              <View style={[styles.appearanceIcon, { backgroundColor: selected ? colors.accentTint : colors.tint }]}>
+                <Icon size={21} color={colors.primary} />
+              </View>
+              <View style={styles.optionCopy}>
+                <AppText size={16} bold>{label}</AppText>
+                <AppText size={12} color={colors.muted}>{detail}</AppText>
+              </View>
+              <View style={[styles.radioOuter, { borderColor: selected ? colors.primary : colors.muted }]}>
+                {selected ? <View style={[styles.radioInner, { backgroundColor: colors.primary }]} /> : null}
+              </View>
+            </Pressable>;
+          })}
+        </View>
         <View style={[styles.preview, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
           <View style={[styles.previewDot, { backgroundColor: colors.primary }]} />
-          <View style={{ flex: 1 }}>
+          <View style={styles.optionCopy}>
             <AppText size={14} bold>{appearanceChoices.find((choice) => choice.value === appearance)?.detail}</AppText>
             <AppText size={12} color={colors.muted}>पसंद इसी डिवाइस पर सहेजी जाएगी।</AppText>
           </View>
@@ -99,13 +125,19 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 28, gap: 16 },
-  intro: { alignItems: 'center', gap: 8, paddingTop: 6, paddingBottom: 2 },
+  content: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 48, gap: 16 },
+  intro: { alignItems: 'center', gap: 8, paddingTop: 2, paddingBottom: 2 },
   welcomeIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
   center: { textAlign: 'center' },
   preferenceCard: { padding: 15, gap: 11 },
   sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  languageOption: { minHeight: 58, borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 8, flexDirection: 'row', alignItems: 'center' },
+  languageOption: { minHeight: 68, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  optionCopy: { flex: 1, minWidth: 0 },
+  appearanceOptions: { gap: 9 },
+  appearanceOption: { minHeight: 68, borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  appearanceIcon: { width: 42, height: 42, flexShrink: 0, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  radioOuter: { width: 22, height: 22, flexShrink: 0, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  radioInner: { width: 12, height: 12, borderRadius: 6 },
   preview: { minHeight: 58, borderWidth: 1, borderRadius: 13, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
   previewDot: { width: 9, height: 9, borderRadius: 5 },
   previewSwatch: { width: 22, height: 22, borderRadius: 7, borderWidth: 1 },
