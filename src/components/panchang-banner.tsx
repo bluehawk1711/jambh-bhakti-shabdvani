@@ -35,7 +35,7 @@ export function PanchangBanner() {
             <AppText size={12} color={colors.heroMuted}>विक्रम संवत {panchang.samvat} · {city}</AppText>
           </View>
         </Pressable>
-        <MoonPhaseBadge paksha={panchang.paksha} tithi={panchang.tithi} onPress={() => router.push('/moon-gallery')} />
+        <View style={stacked && styles.stackedMoon}><MoonPhaseBadge paksha={panchang.paksha} tithi={panchang.tithi} onPress={() => router.push('/moon-gallery')} /></View>
       </View>
       <View style={[styles.factsPanel, { backgroundColor: colors.heroSurface }]}>
         <View style={styles.facts}>
@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
   date: { minHeight: 44, borderRadius: 22, justifyContent: 'center', paddingHorizontal: 10 },
   main: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   stacked: { flexDirection: 'column', alignItems: 'stretch' },
+  stackedMoon: { alignSelf: 'center' },
   copy: { flex: 1, minWidth: 0, gap: 2 },
   dateCopy: { marginTop: 10, gap: 1 },
   factsPanel: { borderRadius: 18, paddingHorizontal: 14, paddingTop: 15, paddingBottom: 2 },

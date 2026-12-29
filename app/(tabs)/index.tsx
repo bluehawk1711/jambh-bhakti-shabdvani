@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bell, BookOpen, CalendarDays, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
+import { ArrowRight, Bell, BookOpen, CalendarDays, ChevronRight, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
 import { AppHeader, AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
 import { BhajanAppLink } from '../../src/components/bhajan-app-link';
 import { DhamIllustration } from '../../src/components/dham-illustration';
@@ -31,6 +31,7 @@ const journey = [
 export default function HomeScreen() {
   const router = useRouter();
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
   const city = useAppStore((state) => state.city);
   const japCount = useAppStore((state) => state.japCount);
   const malaCount = useAppStore((state) => state.malaCount);
@@ -60,105 +61,107 @@ export default function HomeScreen() {
       />
       <PanchangBanner />
 
-      <Card>
-        <View style={styles.splitLine}>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <AppText size={19} bold>पौष अमावस्या व्रत</AppText>
-            <AppText size={13} color={colors.muted}>शुरू: 6 जनवरी, रात 11:14</AppText>
-            <AppText size={13} color={colors.muted}>समाप्ति: 8 जनवरी, रात 1:55</AppText>
+      <Card style={styles.vratCard}>
+        <View style={styles.vratTop}>
+          <View style={styles.vratCopy}>
+            <AppText size={12} bold color={colors.primary}>आने वाला व्रत</AppText>
+            <AppText size={20} serif bold>पौष अमावस्या व्रत</AppText>
+            <AppText size={12} color={colors.muted}>शुरू: 6 जनवरी, रात 11:14</AppText>
+            <AppText size={12} color={colors.muted}>समाप्ति: 8 जनवरी, रात 1:55</AppText>
           </View>
+          <View style={[styles.vratDate, { backgroundColor: colors.tint }]}><CalendarDays size={16} color={colors.primary} /><AppText size={18} serif bold color={colors.primary}>6–8</AppText><AppText size={10} color={colors.muted}>जनवरी</AppText></View>
         </View>
-        <Pressable accessibilityRole="button" onPress={toggleReminder} style={[styles.reminderButton, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
-          <Bell size={17} color={colors.primary} /><AppText size={14} bold color={colors.primary}>{reminder ? 'याद दिलाएँ ✓' : 'मुझे याद दिलाएँ'}</AppText>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: reminder }} accessibilityLabel={reminder ? 'याद रखने की पसंद हटाएँ' : 'याद रखने की पसंद सहेजें'} onPress={toggleReminder} style={({ pressed }) => [styles.reminderButton, { backgroundColor: reminder ? colors.accentTint : colors.tint, borderColor: reminder ? colors.primary : colors.divider, opacity: pressed ? 0.72 : 1 }]}>
+          <Bell size={17} color={colors.primary} /><AppText size={13} bold color={colors.primary}>{reminder ? 'याद रखने की पसंद सहेजी गई' : 'मुझे याद दिलाएँ'}</AppText>
         </Pressable>
       </Card>
 
-      <Card tone="tint" style={{ padding: 18 }}>
+      <Card tone="tint" style={styles.sabadCard}>
         <View style={styles.splitLine}>
-          <AppText size={13} bold color={colors.primary}>आज का सबद</AppText>
+          <View style={styles.sabadEyebrow}><BookOpen size={16} color={colors.primary} /><AppText size={13} bold color={colors.primary}>आज का सबद</AppText></View>
           <AppText size={12} color={colors.muted}>सबद {todaySabad} / 120</AppText>
         </View>
-        <AppText size={22} serif bold>{sabad.title}</AppText>
-        <AppText size={14} color={colors.muted}>गुरु जम्भेश्वर भगवान की वाणी</AppText>
+        <View style={styles.sabadCopy}><AppText size={22} serif bold>{sabad.title}</AppText><AppText size={13} color={colors.muted}>गुरु जम्भेश्वर भगवान की वाणी</AppText></View>
         <View style={styles.sabadActions}>
-          <Pressable accessibilityRole="button" onPress={() => router.push(`/shabdvani/${todaySabad}`)} style={[styles.sabadPrimary, { backgroundColor: colors.primary }]}>
-            <AppText size={14} bold color={colors.onPrimary}>पूरा सबद पढ़ें</AppText>
+          <Pressable accessibilityRole="button" accessibilityLabel={`सबद ${todaySabad} खोलें`} onPress={() => router.push(`/shabdvani/${todaySabad}`)} style={({ pressed }) => [styles.sabadPrimary, { backgroundColor: colors.primary, opacity: pressed ? 0.76 : 1 }]}>
+            <AppText size={14} bold color={colors.onPrimary}>सबद खोलें</AppText><ArrowRight size={17} color={colors.onPrimary} />
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => {
             const next = todaySabad === 120 ? 1 : todaySabad + 1;
             setTodaySabad(next);
             showActionToast('आज का सबद बदला', `सबद ${next}`, 'info');
-          }} style={[styles.sabadSecondary, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-            <AppText size={14} bold color={colors.primary}>अगला</AppText>
+          }} style={({ pressed }) => [styles.sabadSecondary, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
+            <AppText size={14} bold color={colors.primary}>अगला</AppText><ChevronRight size={16} color={colors.primary} />
           </Pressable>
         </View>
       </Card>
 
       <SectionHeading title="जाम्भोजी का सब कुछ" />
       <View style={styles.featureTiles}>
-        <Pressable onPress={() => router.push('/(tabs)/shabdvani')} style={[styles.featureTile, { backgroundColor: colors.forest }] }>
-          <View style={styles.featureTileTop}><BookOpen size={23} color={colors.gold} /><AppText size={12} bold color={colors.gold}>120</AppText></View>
+        <Pressable accessibilityRole="button" accessibilityLabel="शब्दवाणी खोलें" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.forest, opacity: pressed ? 0.78 : 1 }] }>
+          <View style={styles.featureTileTop}><BookOpen size={23} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>120</AppText></View>
           <View style={styles.featureTileCopy}><AppText size={19} bold color={colors.heroText}>शब्दवाणी</AppText><AppText size={12} color={colors.heroMuted}>मूल पाठ एवं भावार्थ</AppText></View>
         </Pressable>
-        <Pressable onPress={() => router.push('/(tabs)/niyam')} style={[styles.featureTile, { backgroundColor: colors.surface, borderColor: colors.divider, borderWidth: 1 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="उनतीस नियम खोलें" onPress={() => router.push('/(tabs)/niyam')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.surface, borderColor: colors.divider, borderWidth: 1, opacity: pressed ? 0.72 : 1 }]}>
           <View style={styles.featureTileTop}><ListChecks size={23} color={colors.primary} /><AppText size={12} bold color={colors.primary}>29</AppText></View>
           <View style={styles.featureTileCopy}><AppText size={19} bold>उनतीस नियम</AppText><AppText size={12} color={colors.muted}>अर्थ के साथ</AppText></View>
         </Pressable>
       </View>
       <View style={styles.shortcutGrid}>
         {shortcuts.map(({ title, path, icon: Icon }) => (
-          <Pressable key={title} accessibilityRole="button" onPress={() => router.push(path as never)} style={[styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-            <Icon size={20} color={colors.primary} /><AppText size={13} bold>{title}</AppText>
+            <Pressable key={title} accessibilityRole="button" accessibilityLabel={`${title} खोलें`} onPress={() => router.push(path as never)} style={({ pressed }) => [styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
+              <View style={[styles.shortcutIcon, { backgroundColor: colors.tint }]}><Icon size={18} color={colors.primary} /></View><AppText size={12} bold>{title}</AppText>
           </Pressable>
         ))}
       </View>
       <BhajanAppLink />
 
-      <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button">
+      <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button" accessibilityLabel="विष्णु जप खोलें" style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
         <Card tone="forest" style={styles.japCard}>
           <View style={[styles.japRing, { borderColor: colors.heroLine }]}><AppText size={20} serif bold color={colors.heroText}>{japCount}</AppText></View>
-          <View style={{ flex: 1, minWidth: 0 }}><AppText size={17} bold color={colors.gold}>विष्णु जप</AppText><AppText size={13} color={colors.heroMuted}>{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
-          <View style={[styles.japButton, { backgroundColor: colors.gold }]}><AppText size={14} bold color={colors.forest}>जप करें</AppText></View>
+          <View style={{ flex: 1, minWidth: 0 }}><AppText size={17} bold color={colors.heroAccent}>विष्णु जप</AppText><AppText size={12} color={colors.heroMuted}>{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
+          <View style={[styles.japButton, { backgroundColor: colors.heroAccent }]}><AppText size={13} bold color={colors.heroOnAccent}>जप करें</AppText></View>
         </Card>
       </Pressable>
 
       <Card>
-        <View style={styles.splitLine}><AppText size={13} color={colors.muted}>आज का नियम</AppText><AppText size={12} color={colors.muted}>29 में से {todayRule}</AppText></View>
-        <Pressable onPress={() => router.push(`/niyam/${todayRule}`)} accessibilityRole="button"><AppText size={19} serif bold>{todayRule}. {rule?.title}</AppText></Pressable>
-        <View style={[styles.splitLine, { borderTopColor: colors.divider, borderTopWidth: 1, paddingTop: 8 }]}>
+        <View style={styles.splitLine}><View style={styles.sabadEyebrow}><ListChecks size={16} color={colors.primary} /><AppText size={13} bold color={colors.primary}>आज का नियम</AppText></View><AppText size={12} color={colors.muted}>29 में से {todayRule}</AppText></View>
+        <Pressable onPress={() => router.push(`/niyam/${todayRule}`)} accessibilityRole="button" accessibilityLabel={`नियम ${todayRule} खोलें`} style={({ pressed }) => [styles.ruleTitle, { opacity: pressed ? 0.7 : 1 }]}><AppText size={19} serif bold style={styles.ruleTitleCopy}>{todayRule}. {rule?.title}</AppText><ChevronRight size={18} color={colors.primary} /></Pressable>
+        <View style={[styles.ruleNav, { borderTopColor: colors.divider }]}>
           <Pressable onPress={() => {
             const next = todayRule === 1 ? 29 : todayRule - 1;
             setTodayRule(next);
             showActionToast('आज का नियम बदला', `नियम ${next}`, 'info');
-          }} accessibilityRole="button"><AppText size={13} color={colors.primary}>‹ पिछला</AppText></Pressable>
-          <Pressable onPress={() => router.push('/(tabs)/niyam')} accessibilityRole="button"><AppText size={13} bold color={colors.primary}>सभी नियम</AppText></Pressable>
+          }} accessibilityRole="button" accessibilityLabel="पिछला नियम" style={({ pressed }) => [styles.ruleNavButton, { borderColor: colors.divider, opacity: pressed ? 0.65 : 1 }]}><AppText size={13} color={colors.primary}>‹ पिछला</AppText></Pressable>
+          <Pressable onPress={() => router.push('/(tabs)/niyam')} accessibilityRole="button" accessibilityLabel="सभी नियम देखें" style={({ pressed }) => [styles.ruleNavMiddle, { opacity: pressed ? 0.65 : 1 }]}><AppText size={13} bold color={colors.primary}>सभी नियम</AppText></Pressable>
           <Pressable onPress={() => {
             const next = todayRule === 29 ? 1 : todayRule + 1;
             setTodayRule(next);
             showActionToast('आज का नियम बदला', `नियम ${next}`, 'info');
-          }} accessibilityRole="button"><AppText size={13} color={colors.primary}>अगला ›</AppText></Pressable>
+          }} accessibilityRole="button" accessibilityLabel="अगला नियम" style={({ pressed }) => [styles.ruleNavButton, { borderColor: colors.divider, opacity: pressed ? 0.65 : 1 }]}><AppText size={13} color={colors.primary}>अगला ›</AppText></Pressable>
         </View>
       </Card>
 
       <SectionHeading title="आने वाले मेले और दिवस" action="सभी देखें" onAction={() => router.push('/(tabs)/melas')} />
-      {events.slice(1, 5).map((event) => {
-        const [day, month] = event.dateLabel.split(' ');
-        return (
-        <Pressable key={event.id} onPress={() => router.push(`/melas/${event.id}`)} accessibilityRole="button">
-          <Card style={styles.eventCard}>
-            <View style={[styles.dateBadge, { backgroundColor: colors.tint }]}><AppText size={17} serif bold color={colors.primary}>{day}</AppText><AppText size={11} color={colors.muted}>{month}</AppText></View>
-            <View style={styles.eventCopy}><AppText size={15} bold>{event.title}</AppText><AppText size={12} color={colors.muted}>{event.place}</AppText></View>
-          </Card>
-        </Pressable>
-        );
-      })}
+      <Card style={styles.eventList}>
+        {events.slice(1, 5).map((event, index, list) => {
+          const [day, month] = event.dateLabel.split(' ');
+          return (
+            <Pressable key={event.id} onPress={() => router.push(`/melas/${event.id}`)} accessibilityRole="button" accessibilityLabel={`${event.title} का विवरण खोलें`} style={({ pressed }) => [styles.eventRow, index < list.length - 1 && { borderBottomColor: colors.divider, borderBottomWidth: StyleSheet.hairlineWidth }, pressed && { backgroundColor: colors.tint }]}>
+              <View style={[styles.dateBadge, { backgroundColor: colors.accentTint }]}><AppText size={16} serif bold color={colors.primary}>{day}</AppText><AppText size={10} color={colors.muted}>{month}</AppText></View>
+              <View style={styles.eventCopy}><AppText size={15} bold>{event.title}</AppText>{event.place ? <AppText size={12} color={colors.muted}>{event.place}</AppText> : null}</View>
+              <ChevronRight size={17} color={colors.muted} />
+            </Pressable>
+          );
+        })}
+      </Card>
 
       <SectionHeading title="धाम दर्शन" action="सभी देखें" onAction={() => router.push('/dham')} />
       <View style={styles.dhamGrid}>
         {dhams.slice(0, 2).map((dham) => (
-          <Pressable key={dham.id} onPress={() => router.push(`/dham/${dham.id}`)} accessibilityRole="button" style={[styles.dhamTile, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-            <DhamIllustration id={dham.id} height={126} />
-            <View style={{ padding: 11, gap: 2 }}><AppText size={14} bold>{dham.name}</AppText><AppText size={12} color={colors.muted}>{dham.subtitle}</AppText></View>
+          <Pressable key={dham.id} onPress={() => router.push(`/dham/${dham.id}`)} accessibilityRole="button" accessibilityLabel={`${dham.name} खोलें`} style={({ pressed }) => [styles.dhamTile, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.76 : 1 }]}>
+            <DhamIllustration id={dham.id} height={Math.round((Math.min(width, 430) - 44) * 0.375)} />
+            <View style={styles.dhamCopy}><View style={styles.dhamTitle}><AppText size={14} bold style={styles.dhamName}>{dham.name}</AppText><ChevronRight size={16} color={colors.primary} /></View><AppText size={12} color={colors.muted}>{dham.subtitle}{dham.place ? ` · ${dham.place}` : ''}</AppText></View>
           </Pressable>
         ))}
       </View>
@@ -168,6 +171,7 @@ export default function HomeScreen() {
         <View style={[styles.timeline, { borderLeftColor: colors.divider }]}>
           {journey.map((item) => (
             <View key={item.year} style={styles.timelineEntry}>
+              <View style={[styles.timelineDot, { backgroundColor: colors.primary, borderColor: colors.surface }]} />
               <AppText size={12} color={colors.amberText}>{item.year} (विक्रम संवत)</AppText>
               <AppText size={15} bold>{item.title}</AppText>
               <AppText size={13} color={colors.muted}>{item.detail}</AppText>
@@ -184,24 +188,42 @@ const styles = StyleSheet.create({
   cityPill: { minHeight: 44, maxWidth: 180, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityLabel: { flexShrink: 1, minWidth: 0, textAlign: 'center' },
   splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
-  reminderButton: { minHeight: 44, borderWidth: 1, borderRadius: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  vratCard: { padding: 16, gap: 14 },
+  vratTop: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  vratCopy: { flex: 1, minWidth: 0, gap: 2 },
+  vratDate: { width: 76, minHeight: 76, borderRadius: 16, alignItems: 'center', justifyContent: 'center', padding: 5 },
+  reminderButton: { minHeight: 44, borderWidth: 1, borderRadius: 13, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6 },
+  sabadCard: { padding: 18, gap: 15 },
+  sabadEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0, flexShrink: 1 },
+  sabadCopy: { gap: 2 },
   sabadActions: { flexDirection: 'row', gap: 8 },
-  sabadPrimary: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  sabadSecondary: { minWidth: 70, minHeight: 44, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  sabadPrimary: { flex: 1, minHeight: 44, borderRadius: 12, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  sabadSecondary: { minWidth: 72, minHeight: 44, borderWidth: 1, borderRadius: 12, flexDirection: 'row', gap: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   featureTiles: { flexDirection: 'row', gap: 12 },
-  featureTile: { flex: 1, minHeight: 120, borderRadius: 16, padding: 16, justifyContent: 'space-between' },
+  featureTile: { flex: 1, minWidth: 0, minHeight: 126, borderRadius: 18, padding: 16, justifyContent: 'space-between' },
   featureTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   featureTileCopy: { gap: 2 },
   shortcutGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  shortcut: { width: '22%', minHeight: 68, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 3 },
-  japCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  shortcut: { width: '22%', minHeight: 76, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 3, paddingVertical: 5 },
+  shortcutIcon: { width: 32, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  japCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14 },
   japRing: { width: 54, height: 54, borderWidth: 3, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  japButton: { borderRadius: 12, paddingVertical: 9, paddingHorizontal: 11 },
-  eventCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11 },
-  eventCopy: { flex: 1, minWidth: 0, gap: 2 },
+  japButton: { minHeight: 44, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, justifyContent: 'center' },
+  ruleTitle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ruleTitleCopy: { flex: 1, minWidth: 0 },
+  ruleNav: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  ruleNavButton: { flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  ruleNavMiddle: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  eventList: { padding: 0, gap: 0, overflow: 'hidden', borderRadius: 18 },
+  eventRow: { minHeight: 68, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  eventCopy: { flex: 1, minWidth: 0, gap: 1 },
   dateBadge: { minWidth: 56, minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   dhamGrid: { flexDirection: 'row', gap: 12 },
-  dhamTile: { flex: 1, borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  dhamTile: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
+  dhamCopy: { padding: 11, gap: 2 },
+  dhamTitle: { flexDirection: 'row', alignItems: 'flex-start', gap: 3 },
+  dhamName: { flex: 1, minWidth: 0 },
   timeline: { borderLeftWidth: 2, paddingLeft: 16, marginLeft: 3, gap: 10 },
-  timelineEntry: { gap: 1 },
+  timelineEntry: { position: 'relative', gap: 1, paddingBottom: 2 },
+  timelineDot: { position: 'absolute', left: -23, top: 8, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
 });

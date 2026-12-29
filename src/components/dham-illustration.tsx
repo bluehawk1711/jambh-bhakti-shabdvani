@@ -10,10 +10,14 @@ const illustrations: Record<string, ImageSourcePropType> = {
   janglu: require('../../assets/images/janglu-dham.jpg'),
 };
 
-export function DhamIllustration({ id, height }: { id: string; height: number }) {
+const detailIllustrations: Record<string, ImageSourcePropType> = {
+  mukam: require('../../assets/images/mukam-detail.png'),
+};
+
+export function DhamIllustration({ id, height, detail = false }: { id: string; height: number; detail?: boolean }) {
   return (
     <Image
-      source={illustrations[id] ?? illustrations.marwar}
+      source={(detail && detailIllustrations[id]) || illustrations[id] || illustrations.marwar}
       resizeMode="cover"
       accessibilityLabel="प्रतीकात्मक स्थल चित्र"
       style={{ width: '100%', height }}

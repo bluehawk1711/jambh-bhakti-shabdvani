@@ -23,6 +23,7 @@ type AppTextProps = {
   numberOfLines?: number;
   maxFontSizeMultiplier?: number;
   accessibilityLabel?: string;
+  selectable?: boolean;
 };
 
 export function AppText({ children, size = 16, color, serif = false, bold = false, style, ...rest }: AppTextProps) {
@@ -38,6 +39,9 @@ export function AppText({ children, size = 16, color, serif = false, bold = fals
           fontFamily: serif ? (bold ? 'NotoSerifBold' : 'NotoSerif') : (bold ? 'NotoSansBold' : 'NotoSans'),
           fontSize: scaledFont(size, fontSize),
           lineHeight: scaledFont(Math.round(size * 1.7), fontSize) * fontScale,
+          flexShrink: 1,
+          minWidth: 0,
+          includeFontPadding: true,
         },
         style,
       ]}

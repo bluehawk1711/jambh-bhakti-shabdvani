@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ArrowRight, Bookmark, ChevronRight, Search } from 'lucide-react-native';
+import { ArrowRight, BookOpen, Bookmark, ChevronRight, Search } from 'lucide-react-native';
 import { BottomSheet } from 'panelui-native/components/bottom-sheet';
 import { AnimatedSegmentedControl, AppHeader, AppText, Card, Screen, SearchField } from '../../src/components/ui';
 import { sabads } from '../../src/content/data';
@@ -46,13 +46,14 @@ export default function ShabdvaniScreen() {
       )} />
       <SearchField value={query} onChangeText={setQuery} placeholder="सबद नंबर (1–120) या शब्द खोजें…" accessibilityLabel="सबद संख्या या नाम खोजें" />
 
-      <Pressable onPress={() => openSabad(1)} accessibilityRole="button" accessibilityLabel="सबद 1 पर जारी रखें">
+      <Pressable onPress={() => openSabad(1)} accessibilityRole="button" accessibilityLabel="सबद 1 पर जारी रखें" style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
         <Card tone="forest" style={styles.resume}>
+          <View style={[styles.resumeIcon, { backgroundColor: colors.heroSurface }]}><BookOpen size={21} color={colors.heroAccent} /></View>
           <View style={styles.resumeCopy}>
-            <AppText size={12} color="#F5C767">जहाँ छोड़ा था</AppText>
-            <AppText size={16} bold color="#FFFFFF">सबद 1 · गुरु चीन्हों गुरु चीन्ह् पुरोहित</AppText>
+            <AppText size={12} bold color={colors.heroAccent}>शुरू करें</AppText>
+            <AppText size={16} bold color={colors.heroText}>सबद 1 · गुरु चीन्हों गुरु चीन्ह् पुरोहित</AppText>
           </View>
-          <ArrowRight size={20} color="#F5C767" />
+          <ArrowRight size={20} color={colors.heroAccent} />
         </Card>
       </Pressable>
 
@@ -99,20 +100,20 @@ export default function ShabdvaniScreen() {
         </BottomSheet.Content>
       </BottomSheet>
 
-      <Card style={styles.list}>
+      <View style={styles.list}>
         {visible.length ? visible.map((item) => (
-          <Pressable key={item.id} onPress={() => openSabad(item.number)} accessibilityRole="button" accessibilityLabel={`सबद ${item.number}, ${item.title}`} style={[styles.sabadRow, { borderBottomColor: colors.divider }]}>
-            <View style={[styles.numberBadge, { backgroundColor: colors.tint }]}><AppText size={13} bold color={colors.primary}>{item.number}</AppText></View>
-            <AppText size={14} style={styles.sabadTitle}>{item.title}</AppText>
+          <Pressable key={item.id} onPress={() => openSabad(item.number)} accessibilityRole="button" accessibilityLabel={`सबद ${item.number}, ${item.title}`} style={({ pressed }) => [styles.sabadRow, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
+            <BookOpen size={20} color={colors.primary} />
+            <View style={styles.rowCopy}><AppText size={15} bold>सबद - {item.number}</AppText><AppText size={12} color={colors.muted}>{item.title}</AppText></View>
             <ChevronRight size={17} color={colors.muted} />
           </Pressable>
         )) : (
-          <View style={styles.empty}>
+          <Card style={styles.empty}>
             <AppText size={16} bold>{savedOnly ? 'अभी कोई सबद सहेजा नहीं गया' : 'कोई परिणाम नहीं मिला'}</AppText>
             <AppText size={13} color={colors.muted}>दूसरा शब्द या सबद नंबर खोजें।</AppText>
-          </View>
+          </Card>
         )}
-      </Card>
+      </View>
     </Screen>
   );
 }
@@ -120,17 +121,17 @@ export default function ShabdvaniScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 12, paddingTop: 3, paddingBottom: 20, gap: 12 },
   savedButton: { minHeight: 38, borderRadius: 20, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  resume: { minHeight: 78, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, borderRadius: 17 },
-  resumeCopy: { flex: 1, gap: 3 },
+  resume: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14, borderRadius: 18 },
+  resumeIcon: { width: 42, height: 42, flexShrink: 0, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  resumeCopy: { flex: 1, minWidth: 0, gap: 3 },
   numberTrigger: { minHeight: 58, borderRadius: 15, borderWidth: 1, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   triggerIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   triggerCopy: { flex: 1, gap: 1 },
   sheetBody: { paddingHorizontal: 16, paddingBottom: 32, gap: 16 },
   numberGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   numberCell: { width: '18%', minHeight: 44, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  list: { padding: 0, overflow: 'hidden', gap: 0, borderRadius: 15 },
-  sabadRow: { minHeight: 46, paddingHorizontal: 10, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  numberBadge: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  sabadTitle: { flex: 1 },
+  list: { gap: 8 },
+  sabadRow: { minHeight: 58, paddingHorizontal: 13, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 15 },
+  rowCopy: { flex: 1, minWidth: 0, gap: 1 },
   empty: { padding: 22, alignItems: 'center', gap: 5 },
 });
