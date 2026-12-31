@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useSegments, type Href } from 'expo-router';
 import { ArrowLeft, BookOpen, Bookmark, CalendarDays, CircleDot, House, ListChecks, Search, type LucideIcon } from 'lucide-react-native';
@@ -109,14 +109,19 @@ export function AppHeader({ title, subtitle, right, back = true, onBack, meta, a
   const router = useRouter();
   const colors = useThemeColors();
   return (
-    <View style={[styles.header, inset && { paddingHorizontal: 16 }, { borderBottomColor: colors.divider }]}>
+    <View style={[styles.header, inset && { marginHorizontal: 0, paddingHorizontal: 16 }, { backgroundColor: colors.heroBackground }]}>
       <View style={styles.headerRow}>
-        {back ? <IconButton icon={ArrowLeft} label="पीछे जाएँ" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))} /> : null}
-        <View style={styles.headerTitle}><AppText size={22} serif bold color={colors.primary}>{title}</AppText></View>
+        {back ? <IconButton icon={ArrowLeft} label="पीछे जाएँ" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))} /> : (
+          <View style={styles.brandLockup}>
+            <View style={styles.brandMark}><Image source={require('../../assets/images/brand-diya.png')} style={styles.brandImage} accessibilityLabel="जम्भ भक्ति दीपक चिह्न" /></View>
+            <View style={styles.brandCopy}><AppText size={14} bold color={colors.heroText}>जम्भ भक्ति</AppText><AppText size={11} color={colors.heroMuted}>निवण प्रणाम</AppText></View>
+          </View>
+        )}
         {right && !actionsBelow ? <View style={styles.headerActions}>{right}</View> : null}
       </View>
+      <View style={styles.headerTitle}><AppText size={26} serif bold color={colors.heroText}>{title}</AppText></View>
       {subtitle || meta ? <View style={styles.headerMeta}>
-        {subtitle ? <AppText size={12} color={colors.muted} style={styles.headerSubtitle}>{subtitle}</AppText> : null}
+        {subtitle ? <AppText size={13} color={colors.heroMuted} style={styles.headerSubtitle}>{subtitle}</AppText> : null}
         {meta}
       </View> : null}
       {right && actionsBelow ? <View style={[styles.headerToolbar, { borderTopColor: colors.divider }]}>{right}</View> : null}
@@ -419,9 +424,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
   content: { width: '100%', maxWidth: '100%', boxSizing: 'border-box', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 44, gap: 16 },
-  header: { width: '100%', paddingTop: 2, paddingBottom: 12, gap: 5, borderBottomWidth: StyleSheet.hairlineWidth },
-  headerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  headerTitle: { flex: 1, minWidth: 0, justifyContent: 'center' },
+  header: { marginHorizontal: -16, paddingHorizontal: 16, paddingTop: 7, paddingBottom: 18, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, gap: 7 },
+  headerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  brandLockup: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  brandMark: { width: 42, height: 42, overflow: 'hidden', borderRadius: 21, backgroundColor: '#FFF8F0', alignItems: 'center', justifyContent: 'center' },
+  brandImage: { width: 40, height: 40, borderRadius: 20 },
+  brandCopy: { flex: 1, minWidth: 0 },
+  headerTitle: { width: '100%', minWidth: 0, justifyContent: 'center' },
   headerActions: { flexShrink: 0, maxWidth: '52%', flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   headerSubtitle: { minWidth: 0, flex: 1 },

@@ -25,7 +25,8 @@ Missing text is marked as unavailable in the reader. The app does not scrape or 
 
 - Show the supplied sample meaning, context and glossary only for Sabad 1. A title alone is not permission to invent a verse or explanation for another reader.
 - Do not show sample/demo/static-data badges for bundled reference content. Show the stored 27 December 2026 date as ordinary content, never label it “आज”, and show `जानकारी उपलब्ध नहीं` for unsupported dates. Never extrapolate lunar dates.
-- Use the same theme-aware neutral surfaces when content is missing: white in light mode and black in dark mode, with saffron accents only for controls and small highlights. Do not use a color-heavy page background to suggest missing content.
+- Use the same theme-aware surfaces when content is missing: warm blush and cream surfaces with restrained burnt-saffron and forest accents in light mode, and neutral charcoal surfaces with readable saffron accents in dark mode. Keep large page backgrounds quiet.
+- Hindi is the only available interface language. Marwadi and English appear in onboarding as disabled “जल्द आ रहा है” choices until their interface copy is translated. Sabad source text remains unchanged by interface language.
 - Do not fill missing image/text regions with HTML screenshots, stock photos of a specific Dham, or generated devotional copy. Use the supplied local illustration or a plain unavailable state.
 
 The shared implementation rules and mobile UI checklist are in [AGENTS.md](../AGENTS.md).

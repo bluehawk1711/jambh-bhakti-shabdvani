@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowRight, Bell, BookOpen, CalendarDays, ChevronRight, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
 import { AppHeader, AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
@@ -50,7 +50,7 @@ export default function HomeScreen() {
 
   return (
     <Screen contentStyle={{ paddingTop: 4, gap: 18 }}>
-      <AppHeader title="जम्भ भक्ति" subtitle="निवण प्रणाम" back={false}
+      <AppHeader title="जय गुरु जम्भेश्वर भगवान" subtitle="जाम्भाणी वाणी एवं विशिष्ट संस्कृति" back={false}
         right={<View style={{ flexDirection: 'row', gap: 8 }}>
           <IconButton icon={Search} label="खोजें" onPress={() => router.push('/search')} />
           <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} />
@@ -59,7 +59,35 @@ export default function HomeScreen() {
           <MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
         </Pressable>}
       />
+      <Pressable accessibilityRole="button" accessibilityLabel="शब्दवाणी पढ़ें" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.welcomeCard, { backgroundColor: colors.tint, borderColor: colors.divider, opacity: pressed ? 0.82 : 1 }]}>
+        <View style={styles.welcomeCopy}>
+          <AppText size={13} color={colors.muted}>बिश्नोई परंपरा · जाम्भाणी संस्कृति</AppText>
+          <AppText size={15} bold color={colors.primary}>शब्दवाणी पढ़ें</AppText>
+          <View style={[styles.welcomeAction, { backgroundColor: colors.primary }]}><BookOpen size={15} color={colors.onPrimary} /><AppText size={12} bold color={colors.onPrimary}>सबद खोलें</AppText></View>
+        </View>
+        <Image source={require('../../assets/images/home-landscape.png')} style={styles.welcomeImage} accessibilityLabel="समराथल धोरे का सांकेतिक दृश्य" />
+      </Pressable>
       <PanchangBanner />
+
+      <SectionHeading title="मुख्य अनुभाग" action="सभी" onAction={() => router.push('/menu' as never)} />
+      <View style={styles.featureTiles}>
+        <Pressable accessibilityRole="button" accessibilityLabel="शब्दवाणी खोलें" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.heroBackground, opacity: pressed ? 0.82 : 1 }]}>
+          <View style={styles.featureTileTop}><BookOpen size={23} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>१२० सबद</AppText></View>
+          <View style={styles.featureTileCopy}><AppText size={19} bold color={colors.heroText}>शब्दवाणी</AppText><AppText size={12} color={colors.heroMuted}>मूल पाठ एवं भावार्थ</AppText></View>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="उनतीस नियम खोलें" onPress={() => router.push('/(tabs)/niyam')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.forest, opacity: pressed ? 0.82 : 1 }]}>
+          <View style={styles.featureTileTop}><ListChecks size={23} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>२९ नियम</AppText></View>
+          <View style={styles.featureTileCopy}><AppText size={19} bold color={colors.heroText}>बिश्नोई नियम</AppText><AppText size={12} color={colors.heroMuted}>जीवन और धर्म</AppText></View>
+        </Pressable>
+      </View>
+      <View style={styles.shortcutGrid}>
+        {shortcuts.map(({ title, path, icon: Icon }) => (
+          <Pressable key={title} accessibilityRole="button" accessibilityLabel={`${title} खोलें`} onPress={() => router.push(path as never)} style={({ pressed }) => [styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
+            <View style={[styles.shortcutIcon, { backgroundColor: colors.tint }]}><Icon size={20} color={colors.primary} /></View><AppText size={14} bold style={styles.shortcutLabel}>{title}</AppText>
+          </Pressable>
+        ))}
+      </View>
+      <BhajanAppLink />
 
       <Card style={styles.vratCard}>
         <View style={styles.vratTop}>
@@ -95,26 +123,6 @@ export default function HomeScreen() {
           </Pressable>
         </View>
       </Card>
-
-      <SectionHeading title="जाम्भोजी का सब कुछ" />
-      <View style={styles.featureTiles}>
-        <Pressable accessibilityRole="button" accessibilityLabel="शब्दवाणी खोलें" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.forest, opacity: pressed ? 0.78 : 1 }] }>
-          <View style={styles.featureTileTop}><BookOpen size={23} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>120</AppText></View>
-          <View style={styles.featureTileCopy}><AppText size={19} bold color={colors.heroText}>शब्दवाणी</AppText><AppText size={12} color={colors.heroMuted}>मूल पाठ एवं भावार्थ</AppText></View>
-        </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="उनतीस नियम खोलें" onPress={() => router.push('/(tabs)/niyam')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.surface, borderColor: colors.divider, borderWidth: 1, opacity: pressed ? 0.72 : 1 }]}>
-          <View style={styles.featureTileTop}><ListChecks size={23} color={colors.primary} /><AppText size={12} bold color={colors.primary}>29</AppText></View>
-          <View style={styles.featureTileCopy}><AppText size={19} bold>उनतीस नियम</AppText><AppText size={12} color={colors.muted}>अर्थ के साथ</AppText></View>
-        </Pressable>
-      </View>
-      <View style={styles.shortcutGrid}>
-        {shortcuts.map(({ title, path, icon: Icon }) => (
-            <Pressable key={title} accessibilityRole="button" accessibilityLabel={`${title} खोलें`} onPress={() => router.push(path as never)} style={({ pressed }) => [styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
-              <View style={[styles.shortcutIcon, { backgroundColor: colors.tint }]}><Icon size={20} color={colors.primary} /></View><AppText size={14} bold style={styles.shortcutLabel}>{title}</AppText>
-          </Pressable>
-        ))}
-      </View>
-      <BhajanAppLink />
 
       <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button" accessibilityLabel="विष्णु जप खोलें" style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
         <Card tone="forest" style={styles.japCard}>
@@ -185,6 +193,10 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  welcomeCard: { minHeight: 134, borderWidth: 1, borderRadius: 20, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, overflow: 'hidden' },
+  welcomeCopy: { flex: 1, minWidth: 0, gap: 7 },
+  welcomeAction: { minHeight: 40, alignSelf: 'flex-start', borderRadius: 20, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  welcomeImage: { width: 102, height: 108, borderRadius: 15 },
   cityPill: { minHeight: 44, maxWidth: 180, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityLabel: { flexShrink: 1, minWidth: 0, textAlign: 'center' },
   splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },

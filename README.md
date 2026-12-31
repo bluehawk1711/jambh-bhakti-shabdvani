@@ -43,7 +43,7 @@ See [screen coverage](docs/SCREEN-COVERAGE.md) and [content boundaries](docs/CON
 
 ## UI implementation rules
 
-Read [AGENTS.md](AGENTS.md) before changing UI or Expo configuration. It records the non-regression rules for mobile layout, tab selection, persisted theme, PanelUI sheets/dialogs/toasts, and BNA's mode toggle. The [`ui/`](ui/) HTML files document original content and flows; their old visuals are not current design targets or app routes. Do not add `+html.tsx` to repair a native screen.
+Read [AGENTS.md](AGENTS.md) before changing UI or Expo configuration. It records the non-regression rules for mobile layout, tab selection, persisted theme, PanelUI sheets/dialogs/toasts, and BNA's mode toggle. The local reference folders `ui/_1` through `ui/_14` provide screen scope, source assets and visual direction; implement them as responsive React Native screens rather than embedding their HTML or screenshots. Assets used by the app live in `assets/images/`. Track screen work in [todo.md](todo.md) and route coverage in [SCREEN-COVERAGE.md](docs/SCREEN-COVERAGE.md). Do not add `+html.tsx` to repair a native screen.
 
 The number picker is a PanelUI bottom sheet; reset confirmation uses a PanelUI dialog; transient reminder feedback uses PanelUI toast. The app root owns the single `PanelUIProvider` and Uniwind setup. Keep those pieces together when changing overlays or theme behavior.
 

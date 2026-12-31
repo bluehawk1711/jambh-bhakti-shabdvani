@@ -24,7 +24,7 @@ import { PanelUIProvider } from 'panelui-native/provider';
 import { useTheme } from 'panelui-native/theme';
 import { useToast } from 'panelui-native/components/toast';
 import { useAppStore } from '../src/store';
-import { useThemeColors } from '../src/theme';
+import { lightColors, useThemeColors } from '../src/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -45,7 +45,7 @@ function Navigation() {
   return (
     <>
       <InitialOnboardingRedirect />
-      <StatusBar style={colors.background === '#000000' ? 'light' : 'dark'} />
+      <StatusBar style={colors.background === lightColors.background ? 'dark' : 'light'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -64,6 +64,7 @@ function Navigation() {
         <Stack.Screen name="katha/[id]" />
         <Stack.Screen name="dham/index" />
         <Stack.Screen name="dham/[slug]" />
+        <Stack.Screen name="menu" />
         <Stack.Screen name="biography" />
         <Stack.Screen name="search" />
         <Stack.Screen name="notifications" />
