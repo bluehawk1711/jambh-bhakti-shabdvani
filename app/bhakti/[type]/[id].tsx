@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ReaderLayout } from '../../../src/components/reader';
+import { ReaderLayout, ReaderUnavailable } from '../../../src/components/reader';
 import { bhaktiItems } from '../../../src/content/data';
 
 export default function BhaktiReaderScreen() {
@@ -8,7 +8,7 @@ export default function BhaktiReaderScreen() {
   const item = bhaktiItems.find((candidate) => candidate.id === id && candidate.type === type);
   const siblings = bhaktiItems.filter((candidate) => candidate.type === type);
   const index = item ? siblings.findIndex((candidate) => candidate.id === item.id) : -1;
-  if (!item) return <ReaderLayout headerTitle="पाठ नहीं मिला" contentTitle="यह पाठ उपलब्ध नहीं है" eyebrow="भक्ति संग्रह" bookmarkId="invalid-bhakti" source="सूची से कोई पाठ चुनें।" />;
+  if (!item) return <ReaderUnavailable title="??? ???? ????" message="????? ?????? ?? ??? ??? ??????" action="????? ?????? ?????" onPress={() => router.replace('/bhakti')} />;
   return <ReaderLayout
     headerTitle={item.category}
     contentTitle={item.title}

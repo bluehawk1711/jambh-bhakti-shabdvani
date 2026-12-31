@@ -25,13 +25,12 @@ export default function MelaDetailScreen() {
   };
 
   return <Screen contentStyle={styles.content}>
-    <AppHeader title="मेला और दिवस" subtitle={event.dateLabel} />
+    <AppHeader title={event.title} />
     <Card style={styles.hero}>
-      {dham ? <DhamIllustration id={dham} height={184} /> : <View style={[styles.simpleArt, { backgroundColor: colors.tint }]}><CalendarDays size={42} color={colors.primary} /></View>}
+      {dham ? <DhamIllustration id={dham} detail height={184} /> : null}
       <View style={styles.heroCopy}>
-        <AppText size={11} bold color={colors.primary}>{event.kind}</AppText>
-        <AppText size={24} serif bold>{event.title}</AppText>
-        <AppText size={14} color={colors.muted}>{event.dateLabel}</AppText>
+        <CalendarDays size={23} color={colors.primary} />
+        <View style={styles.flexCopy}><AppText size={12} bold color={colors.primary}>{event.kind}</AppText><AppText size={22} serif bold>{event.dateLabel}</AppText></View>
       </View>
     </Card>
 
@@ -56,8 +55,7 @@ export default function MelaDetailScreen() {
 const styles = StyleSheet.create({
   content: { gap: 14, paddingBottom: 54 },
   hero: { padding: 0, overflow: 'hidden', gap: 0, borderRadius: 20 },
-  simpleArt: { height: 150, alignItems: 'center', justifyContent: 'center' },
-  heroCopy: { padding: 18, gap: 4 },
+  heroCopy: { padding: 15, gap: 12, flexDirection: 'row', alignItems: 'center' },
   details: { borderRadius: 20, gap: 14 },
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   flexCopy: { flex: 1, minWidth: 0 },

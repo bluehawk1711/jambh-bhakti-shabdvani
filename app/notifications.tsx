@@ -13,17 +13,16 @@ export default function NotificationHistoryScreen() {
 
   return (
     <Screen contentStyle={styles.content}>
-      <AppHeader title="सूचना इतिहास" subtitle="याद दिलाने और ऐप सूचनाएँ" />
+      <AppHeader title="सूचना इतिहास" />
       <Card style={styles.emptyCard}>
         <View style={[styles.icon, { backgroundColor: colors.tint }]}><Bell size={23} color={colors.primary} /></View>
-        <AppText size={12} bold color={colors.primary}>इतिहास खाली है</AppText>
         <AppText size={23} serif bold>अभी कोई सूचना नहीं</AppText>
-        <AppText size={14} color={colors.muted}>फ़ोन पर वास्तविक सूचनाएँ अभी शेड्यूल नहीं होतीं। याद रखने की पसंद आप नीचे बदल सकते हैं।</AppText>
+        <AppText size={14} color={colors.muted}>ऐप अभी फ़ोन पर सूचनाएँ नहीं भेजता। आपकी याद रखने की पसंद इसी डिवाइस पर सहेजी जाती है।</AppText>
         <View style={[styles.status, { borderColor: colors.divider }]}>
           <AppText size={12} color={colors.muted}>सहेजी हुई पसंद</AppText>
           <AppText size={16} bold>{enabledCount ? `${enabledCount} विकल्प चालू` : 'कोई विकल्प चालू नहीं'}</AppText>
         </View>
-        <ActionButton title="सूचना पसंद खोलें" icon={Settings2} secondary onPress={() => router.push('/settings')} />
+        <ActionButton title="याद रखने की पसंद" icon={Settings2} secondary onPress={() => router.push('/settings')} />
       </Card>
     </Screen>
   );

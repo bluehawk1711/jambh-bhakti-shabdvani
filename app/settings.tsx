@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ArrowUpRight, Bookmark, Languages, Moon, Smartphone, Sun } from 'lucide-react-native';
+import { Bookmark, ChevronRight, Languages, Moon, Smartphone, Sun } from 'lucide-react-native';
 import { Switch } from 'panelui-native/components/switch';
 import { AnimatedSegmentedControl, AppHeader, AppText, BottomNav, Card, Chip, Divider, Screen, SectionHeading } from '../src/components/ui';
 import { useAppStore, type Appearance, type FontSize } from '../src/store';
@@ -34,12 +34,12 @@ export default function SettingsScreen() {
   };
 
   return <Screen footer={<BottomNav />} contentStyle={styles.content}>
-    <AppHeader title="सेटिंग्स" subtitle="अपनी पढ़ने और देखने की पसंद तय करें" />
+    <AppHeader title="सेटिंग्स" />
 
     <SectionHeading title="रूप और पाठ" />
     <Card style={styles.group}>
       <View style={styles.modeRow}>
-        <View style={styles.flexCopy}><AppText size={16} bold>स्क्रीन का रूप</AppText><AppText size={12} color={colors.muted}>ऐप का रूप फ़ोन के साथ भी बदल सकता है।</AppText></View>
+        <View style={styles.flexCopy}><AppText size={16} bold>स्क्रीन का रूप</AppText></View>
         <ModeToggle />
       </View>
       <AnimatedSegmentedControl label="स्क्रीन का रूप चुनें" value={appearance} onChange={(value) => setAppearance(value as Appearance)} options={[
@@ -47,7 +47,7 @@ export default function SettingsScreen() {
       ]} />
       <Divider />
       <View style={styles.textSize}>
-        <View><AppText size={16} bold>पाठ का आकार</AppText><AppText size={12} color={colors.muted}>पढ़ने में सहज आकार चुनें।</AppText></View>
+        <AppText size={16} bold>पाठ का आकार</AppText>
         <View style={styles.chips}>{(['small', 'medium', 'large'] as FontSize[]).map((item) => <Chip key={item} label={item === 'small' ? 'छोटा' : item === 'medium' ? 'मध्यम' : 'बड़ा'} selected={fontSize === item} onPress={() => setFontSize(item)} />)}</View>
       </View>
     </Card>
@@ -62,10 +62,10 @@ export default function SettingsScreen() {
     <SectionHeading title="याद रखने की पसंद" />
     <Card style={styles.group}>
       <AppText size={12} color={colors.muted}>ये विकल्प केवल इस डिवाइस पर सहेजे जाते हैं। अभी फ़ोन पर वास्तविक सूचनाएँ नहीं भेजी जातीं।</AppText>
-      <View style={[styles.reminderList, { borderColor: colors.divider }]}>
+      <View>
         {reminderRows.map((item, index) => {
           const enabled = reminders[item.id] ?? false;
-          return <Pressable key={item.id} onPress={() => toggleReminderPreference(item.id, item.title, enabled)} accessibilityRole="switch" accessibilityLabel={item.title} accessibilityState={{ checked: enabled }} style={[styles.reminderRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}>
+          return <Pressable key={item.id} onPress={() => toggleReminderPreference(item.id, item.title, enabled)} accessibilityRole="switch" accessibilityLabel={item.title} accessibilityState={{ checked: enabled }} aria-checked={enabled} style={[styles.reminderRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}>
             <View style={styles.flexCopy}><AppText size={14} bold>{item.title}</AppText><AppText size={11} color={colors.muted}>{item.when}</AppText></View>
             <Switch value={enabled} size="sm" interactive={false} accessibilityLabel={item.title} />
           </Pressable>;
@@ -76,11 +76,11 @@ export default function SettingsScreen() {
     <SectionHeading title="आपकी लाइब्रेरी" />
     <Card style={styles.links}>
       <Pressable accessibilityRole="button" accessibilityLabel="भाषा और शुरुआती पसंद खोलें" onPress={() => router.push('/onboarding')} style={styles.linkRow}>
-        <Languages size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>भाषा और शुरुआती पसंद</AppText><AppText size={11} color={colors.muted}>हिंदी · रूप की पसंद</AppText></View><ArrowUpRight size={18} color={colors.muted} />
+        <Languages size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>भाषा और शुरुआती पसंद</AppText><AppText size={11} color={colors.muted}>हिंदी</AppText></View><ChevronRight size={18} color={colors.muted} />
       </Pressable>
       <Divider />
       <Pressable accessibilityRole="button" accessibilityLabel="सहेजे हुए पाठ देखें" onPress={() => router.push('/saved')} style={styles.linkRow}>
-        <Bookmark size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>सहेजे हुए पाठ</AppText><AppText size={11} color={colors.muted}>आपके बुकमार्क</AppText></View><ArrowUpRight size={18} color={colors.muted} />
+        <Bookmark size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>सहेजे हुए पाठ</AppText></View><ChevronRight size={18} color={colors.muted} />
       </Pressable>
     </Card>
   </Screen>;
@@ -93,8 +93,7 @@ const styles = StyleSheet.create({
   modeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   textSize: { gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  reminderList: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 15, overflow: 'hidden' },
-  reminderRow: { minHeight: 62, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  reminderRow: { minHeight: 58, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 12 },
   links: { paddingVertical: 4, gap: 0, borderRadius: 20 },
   linkRow: { minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 8 },
 });

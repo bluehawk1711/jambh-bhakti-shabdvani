@@ -24,10 +24,8 @@ export default function PanchangScreen() {
     <Screen footer={<BottomNav />} contentStyle={styles.content}>
       <AppHeader
         title="पंचांग"
-        subtitle="दर्ज तारीख का विवरण और तिथि कैलेंडर"
         meta={<Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`शहर बदलें, ${city}`} style={[styles.city, { backgroundColor: colors.tint }]}><MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary}>{city}</AppText></Pressable>}
       />
-      <AppText size={12} color={colors.muted}>कैलेंडर में तारीख चुनें। अभी केवल {panchangSnapshot.dateLabel} का पंचांग उपलब्ध है।</AppText>
       <MonthCalendar value={date} onChange={setDate} />
       <DailyPanchang date={date} onReset={returnToAvailableDate} />
     </Screen>
@@ -35,6 +33,6 @@ export default function PanchangScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 12, gap: 12 },
+  content: { gap: 12 },
   city: { minHeight: 44, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10 },
 });

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ReaderLayout } from '../../src/components/reader';
+import { ReaderLayout, ReaderUnavailable } from '../../src/components/reader';
 import { sabads } from '../../src/content/data';
 
 export default function SabadReaderScreen() {
@@ -8,7 +8,7 @@ export default function SabadReaderScreen() {
   const number = Number(rawNumber);
   const sabad = sabads[number - 1];
   if (!sabad || !Number.isInteger(number)) {
-    return <ReaderLayout headerTitle="सबद नहीं मिला" contentTitle="यह सबद संख्या उपलब्ध नहीं है" eyebrow="शब्दवाणी" bookmarkId="invalid-sabad" source="1 से 120 के बीच कोई सबद चुनें।" />;
+    return <ReaderUnavailable title="??? ???? ????" message="1 ?? 120 ?? ??? ??? ??? ??????" action="???????? ?????" onPress={() => router.replace('/(tabs)/shabdvani')} />;
   }
   return (
     <ReaderLayout

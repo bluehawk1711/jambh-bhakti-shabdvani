@@ -33,11 +33,6 @@ export default function BhaktiScreen() {
   return (
     <Screen footer={<BottomNav />} contentStyle={{ gap: 14 }}>
       <AppHeader title={category === 'sakhi' ? 'जाम्भाणी साखियाँ' : 'भक्ति संग्रह'} subtitle={category === 'sakhi' ? 'सदाचार, दया और धर्म के संक्षिप्त सूत्र' : undefined} back right={<IconButton icon={Bookmark} label="सहेजे हुए पाठ" onPress={() => router.push('/saved')} />} />
-      {category === 'sakhi' ? <Card tone="forest" style={styles.sakhiFeature}>
-        <View style={styles.sakhiFeatureTop}><View style={[styles.sakhiLabel, { backgroundColor: colors.sage }]}><AppText size={12} bold color={colors.forest}>साखी संग्रह</AppText></View><Pressable onPress={shareCollection} accessibilityRole="button" accessibilityLabel="साखी संग्रह साझा करें" style={[styles.shareButton, { backgroundColor: colors.sage }]}><Share2 size={18} color={colors.forest} /></Pressable></View>
-        <AppText size={19} serif bold color={colors.heroText}>जाम्भाणी वाणी के साखी सूत्र</AppText>
-        <AppText size={13} color={colors.heroMuted}>प्रमाणित पाठ उपलब्ध होने तक सूची में स्रोत की स्थिति स्पष्ट रखी गई है।</AppText>
-      </Card> : null}
       <AnimatedSegmentedControl
         label="भक्ति संग्रह का प्रकार"
         value={category}
@@ -45,6 +40,10 @@ export default function BhaktiScreen() {
         options={bhaktiCategories.map((item) => ({ value: item.id, label: `${item.title} (${item.count})` }))}
       />
       <View style={styles.savedToggle}><Chip label="सभी" selected={!savedOnly} onPress={() => setSavedOnly(false)} /><Chip label={`सहेजे हुए (${bookmarks.filter((id) => id.startsWith(`${category}-`)).length})`} selected={savedOnly} onPress={() => setSavedOnly(true)} /></View>
+      {category === 'sakhi' ? <View style={styles.sakhiIntro}>
+        <AppText size={13} color={colors.muted} style={styles.sakhiNote}>प्रमाणित साखी पाठ अभी उपलब्ध नहीं है। आप सूची से साखियाँ सहेज सकते हैं।</AppText>
+        <IconButton icon={Share2} label="साखी संग्रह साझा करें" onPress={shareCollection} quiet />
+      </View> : null}
       {category !== 'sakhi' ? <Card tone="tint"><View style={styles.intro}><AppText size={14} color={colors.muted}>{selectedCategory.subtitle}</AppText><Pressable onPress={() => router.push('/bhajan')}><AppText size={13} bold color={colors.primary}>सभी भजन →</AppText></Pressable></View></Card> : null}
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         {items.length ? items.map((item, index) => (
@@ -58,20 +57,17 @@ export default function BhaktiScreen() {
           </View>
         )) : <View style={styles.empty}><AppText size={16} bold>यहाँ अभी कुछ सहेजा नहीं गया</AppText><AppText size={13} color={colors.muted}>पाठक में बुकमार्क दबाकर जोड़ें।</AppText></View>}
       </Card>
-      <AppText size={11} color={colors.muted}>पूरा पाठ और टीका प्रमाणित सामग्री उपलब्ध होने पर जोड़े जाएँगे।</AppText>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  savedToggle: { flexDirection: 'row', gap: 8 },
-  sakhiFeature: { borderRadius: 18 },
-  sakhiFeatureTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sakhiLabel: { minHeight: 30, borderRadius: 18, backgroundColor: '#BDE8D2', paddingHorizontal: 11, alignItems: 'center', justifyContent: 'center' },
-  shareButton: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  savedToggle: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  sakhiIntro: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sakhiNote: { flex: 1, minWidth: 0 },
   collectionRow: { minHeight: 66, paddingVertical: 8, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 6 },
   itemMain: { flex: 1, minWidth: 0, minHeight: 48, justifyContent: 'center', gap: 2 },
-  saveButton: { minWidth: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  saveButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   intro: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   empty: { minHeight: 144, alignItems: 'center', justifyContent: 'center', gap: 4 },
 });

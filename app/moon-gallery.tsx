@@ -38,24 +38,31 @@ export default function MoonGalleryScreen() {
     showActionToast(moonPhases[index].title, moonPhases[index].side, 'info');
   };
   const drag = Gesture.Pan()
-    .enabled(mode === 'rotate')
+    .enabled(mode !== 'orbit')
     .activeOffsetX([-8, 8])
     .failOffsetY([-22, 22])
     .onBegin(() => { startPhase.value = phase; })
-    .onUpdate((event) => runOnJS(setDraggedPhase)(startPhase.value - event.translationX / 360))
-    .onEnd((event) => runOnJS(finishDrag)(startPhase.value - event.translationX / 360));
+    .onUpdate((event) => {
+      if (mode === 'rotate') runOnJS(setDraggedPhase)(startPhase.value - event.translationX / 360);
+    })
+    .onEnd((event) => {
+      if (mode === 'rotate') {
+        runOnJS(finishDrag)(startPhase.value - event.translationX / 360);
+      } else if (Math.abs(event.translationX) >= 45) {
+        runOnJS(choose)(currentIndex + (event.translationX < 0 ? 1 : -1));
+      }
+    });
 
   return (
     <Screen>
-      <AppHeader title="चंद्र कला संग्रह" subtitle="एक चक्र · आठ रूप" />
-      <Card style={styles.modeCard}>
-        <AppText size={12} color={colors.muted}>देखने का तरीका</AppText>
+      <AppHeader title="चंद्र कला संग्रह" />
+      <View>
         <AnimatedSegmentedControl label="चंद्र देखने का तरीका" value={mode} onChange={(value) => {
           setMode(value as GalleryMode);
         }} options={[
           { value: 'phases', label: 'कलाएँ' }, { value: 'rotate', label: 'घुमाएँ' }, { value: 'orbit', label: 'कक्षा' },
         ]} />
-      </Card>
+      </View>
 
       <Card style={styles.viewer}>
         <View style={styles.viewerTop}>
@@ -68,17 +75,12 @@ export default function MoonGalleryScreen() {
           <GestureDetector gesture={drag}>
             <View style={styles.discTarget} accessibilityLabel={mode === 'rotate' ? 'चंद्र कला बदलने के लिए खींचें' : undefined}>
               <MoonDisc phase={phase} size={Math.min(width - 112, 224)} orbit />
-              <AppText size={11} color={colors.muted}>{mode === 'rotate' ? 'बदलने के लिए बाएँ या दाएँ खींचें' : 'प्रकाशित भाग का शैक्षिक चित्र'}</AppText>
+              <AppText size={11} color={colors.muted}>{mode === 'rotate' ? 'चंद्रमा को उँगली से घुमाएँ' : 'कला बदलने के लिए बाएँ या दाएँ खींचें'}</AppText>
             </View>
           </GestureDetector>
         )}
         <AppText size={24} serif bold color={colors.primary} style={styles.center}>{current.title}</AppText>
         <AppText size={13} color={colors.muted} style={styles.center}>{current.description}</AppText>
-        <View style={[styles.summary, { backgroundColor: colors.tint }]}>
-          <View style={styles.summaryCell}><AppText size={10} color={colors.muted}>चरण</AppText><AppText size={12} bold>{currentIndex + 1} / 8</AppText></View>
-          <View style={styles.summaryCell}><AppText size={10} color={colors.muted}>पक्ष</AppText><AppText size={12} bold>{current.side}</AppText></View>
-          <View style={styles.summaryCell}><AppText size={10} color={colors.muted}>चित्र</AppText><AppText size={12} bold>शैक्षिक</AppText></View>
-        </View>
         <Slider label="चंद्र चक्र में स्थिति" value={phase} min={0} max={0.999} step={0.001} onValueChange={setDraggedPhase} onValueCommit={finishDrag} color="primary" size="md" />
         <View style={styles.arrowRow}>
           <PhaseButton direction="previous" disabled={currentIndex === 0} onPress={() => choose(currentIndex - 1)} />
@@ -141,15 +143,12 @@ function PhaseButton({ direction, disabled, onPress }: { direction: 'previous' |
 }
 
 const styles = StyleSheet.create({
-  modeCard: { gap: 10, padding: 13, borderRadius: 18 },
   viewer: { gap: 11, padding: 14, borderRadius: 24 },
   viewerTop: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   discTarget: { minHeight: 220, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  summary: { flexDirection: 'row', borderRadius: 15, paddingVertical: 9 },
-  summaryCell: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2, paddingHorizontal: 5 },
   arrowRow: { flexDirection: 'row', alignItems: 'center' },
   arrow: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
   sectionTitle: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 6 },

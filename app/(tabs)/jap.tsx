@@ -78,7 +78,7 @@ export default function JapScreen() {
 
   return (
     <Screen contentStyle={styles.content}>
-      <AppHeader title="विष्णु जप" subtitle="हल्का स्पर्श · शांत मन" back={false} />
+      <AppHeader title="विष्णु जप" back={false} />
       <View style={[styles.practiceSurface, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
         <View style={styles.practice}>
           <AppText size={26} serif bold color={colors.primary}>विष्णु विष्णु</AppText>
@@ -105,7 +105,7 @@ export default function JapScreen() {
               <AppText size={17} bold color={colors.muted}>/ 108</AppText>
             </Animated.View>
           </Pressable>
-          <AppText size={13} color={colors.muted}>{feedback || 'गोले को कहीं भी छुएँ'}</AppText>
+          <AppText size={13} color={colors.muted}>{feedback || 'एक जप गिनने के लिए माला छुएँ'}</AppText>
           <View style={styles.controls}>
             <Pressable accessibilityRole="button" onPress={decrement} style={[styles.outlineButton, { backgroundColor: colors.tint, borderColor: colors.divider }]}><AppText size={13} color={colors.primary}>एक घटाएँ</AppText></Pressable>
             <Pressable accessibilityRole="button" onPress={() => setResetDialogOpen(true)} style={[styles.outlineButton, { backgroundColor: colors.tint, borderColor: colors.divider }]}><AppText size={13} color={colors.primary}>फिर से शुरू</AppText></Pressable>
@@ -114,7 +114,7 @@ export default function JapScreen() {
 
         <Card tone="tint" style={styles.goalCard}>
           <View style={styles.goalTop}><AppText size={16} bold>आज की माला</AppText><AppText size={19} serif bold>{malas} / {goal}</AppText></View>
-          <View style={[styles.progressTrack, { backgroundColor: colors.tint }]}><View style={[styles.progressFill, { width: `${Math.min(100, (malas / goal) * 100)}%`, backgroundColor: colors.accent }]} /></View>
+          <View style={[styles.progressTrack, { backgroundColor: colors.divider }]}><View style={[styles.progressFill, { width: `${Math.min(100, (malas / goal) * 100)}%`, backgroundColor: colors.accent }]} /></View>
           <View style={styles.goalBottom}>
             <AppText size={12} color={colors.muted}>रोज़ का लक्ष्य</AppText>
             <View style={styles.goalControl}>
@@ -131,7 +131,7 @@ export default function JapScreen() {
       </View>
 
       <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
-        <Dialog.Content className="bg-popover border-border" contentClassName="gap-3">
+        <Dialog.Content className="bg-popover border-border" contentClassName="gap-3" closeLabel="रीसेट पुष्टि बंद करें">
           <Dialog.Title>गिनती फिर से शुरू करें?</Dialog.Title>
           <Dialog.Description>आज की माला की गिनती शून्य हो जाएगी।</Dialog.Description>
           <Dialog.Footer className="gap-2">
@@ -146,16 +146,16 @@ export default function JapScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingTop: 4, gap: 16 },
-  practiceSurface: { flex: 1, minHeight: 560, borderWidth: 1, borderRadius: 22, padding: 14, justifyContent: 'space-between', gap: 8 },
+  practiceSurface: { borderWidth: 1, borderRadius: 16, padding: 12, gap: 18 },
   practice: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   ringPress: { width: ringSize, height: ringSize, alignItems: 'center', justifyContent: 'center' },
   countText: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   controls: { flexDirection: 'row', gap: 10, marginTop: 1 },
-  outlineButton: { minHeight: 42, minWidth: 93, borderWidth: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 13 },
+  outlineButton: { minHeight: 44, flexShrink: 1, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 13 },
   goalCard: { borderRadius: 16, padding: 13, gap: 10 },
   goalTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   progressTrack: { height: 9, borderRadius: 10, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 10 },
-  goalBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  goalBottom: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, rowGap: 4, justifyContent: 'space-between', alignItems: 'center' },
   goalControl: { width: 150 },
 });

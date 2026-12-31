@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useSegments, type Href } from 'expo-router';
-import { ArrowLeft, BookOpen, Bookmark, CalendarDays, CircleDot, House, ListChecks, Search, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeft, BookOpen, Bookmark, CalendarDays, CircleDot, House, ListChecks, Search, X, type LucideIcon } from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { ReduceMotion, interpolateColor, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useAppStore } from '../store';
@@ -24,12 +24,12 @@ type AppTextProps = {
   maxFontSizeMultiplier?: number;
   accessibilityLabel?: string;
   selectable?: boolean;
+  accessibilityRole?: 'header';
 };
 
 export function AppText({ children, size = 16, color, serif = false, bold = false, style, ...rest }: AppTextProps) {
   const colors = useThemeColors();
   const fontSize = useAppStore((state) => state.fontSize);
-  const { fontScale } = useWindowDimensions();
   return (
     <Text
       {...rest}
@@ -38,7 +38,8 @@ export function AppText({ children, size = 16, color, serif = false, bold = fals
           color: color ?? colors.ink,
           fontFamily: serif ? (bold ? 'NotoSerifBold' : 'NotoSerif') : (bold ? 'NotoSansBold' : 'NotoSans'),
           fontSize: scaledFont(size, fontSize),
-          lineHeight: scaledFont(Math.round(size * 1.7), fontSize) * fontScale,
+          // React Native scales both fontSize and lineHeight for system text size.
+          lineHeight: scaledFont(Math.round(size * 1.7), fontSize),
           flexShrink: 1,
           minWidth: 0,
           includeFontPadding: true,
@@ -96,7 +97,7 @@ export function Screen({ children, scroll = true, contentStyle, footer }: {
   );
 }
 
-export function AppHeader({ title, subtitle, right, back = true, onBack, meta, actionsBelow = false, inset = false }: {
+export function AppHeader({ title, subtitle, right, back = true, onBack, meta, actionsBelow = false, inset = false, feature }: {
   title: string;
   subtitle?: string;
   right?: ReactNode;
@@ -105,23 +106,38 @@ export function AppHeader({ title, subtitle, right, back = true, onBack, meta, a
   meta?: ReactNode;
   actionsBelow?: boolean;
   inset?: boolean;
+  feature?: ReactNode;
 }) {
   const router = useRouter();
   const colors = useThemeColors();
+  const home = Boolean(feature);
+  const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')));
   return (
-    <View style={[styles.header, inset && { marginHorizontal: 0, paddingHorizontal: 16 }, { backgroundColor: colors.heroBackground }]}>
+    <View style={[
+      styles.header,
+      inset && styles.insetHeader,
+      home ? { backgroundColor: colors.heroBackground } : { borderColor: colors.divider },
+      home && styles.featureHeader,
+    ]}>
       <View style={styles.headerRow}>
-        {back ? <IconButton icon={ArrowLeft} label="पीछे जाएँ" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))} /> : (
+        {back ? <IconButton icon={ArrowLeft} label="पीछे जाएँ" onPress={goBack} quiet /> : null}
+        {home ? (
           <View style={styles.brandLockup}>
-            <View style={styles.brandMark}><Image source={require('../../assets/images/brand-diya.png')} style={styles.brandImage} accessibilityLabel="जम्भ भक्ति दीपक चिह्न" /></View>
-            <View style={styles.brandCopy}><AppText size={14} bold color={colors.heroText}>जम्भ भक्ति</AppText><AppText size={11} color={colors.heroMuted}>निवण प्रणाम</AppText></View>
+            <Image source={require('../../assets/images/brand-diya.png')} style={styles.brandImage} accessible={false} />
+            <AppText size={15} bold color={colors.heroText}>जम्भ भक्ति</AppText>
           </View>
-        )}
+        ) : <AppText accessibilityRole="header" size={back ? 23 : 27} serif bold style={styles.headerTitle}>{title}</AppText>}
         {right && !actionsBelow ? <View style={styles.headerActions}>{right}</View> : null}
       </View>
-      <View style={styles.headerTitle}><AppText size={26} serif bold color={colors.heroText}>{title}</AppText></View>
-      {subtitle || meta ? <View style={styles.headerMeta}>
-        {subtitle ? <AppText size={13} color={colors.heroMuted} style={styles.headerSubtitle}>{subtitle}</AppText> : null}
+      {home ? <View style={styles.featureBody}>
+        <View style={styles.featureCopy}>
+          <AppText accessibilityRole="header" size={25} serif bold color={colors.heroText}>{title}</AppText>
+          {subtitle ? <AppText size={12} color={colors.heroMuted}>{subtitle}</AppText> : null}
+          {meta}
+        </View>
+        {feature}
+      </View> : subtitle || meta ? <View style={styles.headerMeta}>
+        {subtitle ? <AppText size={13} color={colors.muted} style={styles.headerSubtitle}>{subtitle}</AppText> : null}
         {meta}
       </View> : null}
       {right && actionsBelow ? <View style={[styles.headerToolbar, { borderTopColor: colors.divider }]}>{right}</View> : null}
@@ -129,11 +145,12 @@ export function AppHeader({ title, subtitle, right, back = true, onBack, meta, a
   );
 }
 
-export function IconButton({ icon: Icon, label, onPress, selected = false }: {
+export function IconButton({ icon: Icon, label, onPress, selected = false, quiet = false }: {
   icon: LucideIcon;
   label: string;
   onPress: () => void;
   selected?: boolean;
+  quiet?: boolean;
 }) {
   const colors = useThemeColors();
   return (
@@ -142,7 +159,7 @@ export function IconButton({ icon: Icon, label, onPress, selected = false }: {
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.iconButton, { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider, backgroundColor: selected || pressed ? colors.tint : colors.surface, opacity: pressed ? 0.75 : 1 }]}
+      style={({ pressed }) => [styles.iconButton, { borderWidth: quiet ? 0 : StyleSheet.hairlineWidth, borderColor: colors.divider, backgroundColor: selected || pressed ? colors.tint : quiet ? 'transparent' : colors.surface, opacity: pressed ? 0.75 : 1 }]}
     >
       <Icon size={21} color={selected ? colors.primary : colors.ink} />
     </Pressable>
@@ -163,6 +180,17 @@ export function SectionHeading({ title, action, onAction }: { title: string; act
       {action && onAction ? <Pressable onPress={onAction} accessibilityRole="button" style={styles.inlineAction}><AppText size={14} bold color={colors.primary}>{action}</AppText></Pressable> : null}
     </View>
   );
+}
+
+export function SheetHeading({ title, description, onClose }: { title: string; description: string; onClose: () => void }) {
+  const colors = useThemeColors();
+  return <View style={styles.sheetHeading}>
+    <View style={styles.headerTitle}>
+      <AppText size={19} serif bold accessibilityRole="header">{title}</AppText>
+      <AppText size={13} color={colors.muted}>{description}</AppText>
+    </View>
+    <IconButton icon={X} label="चयन बंद करें" onPress={onClose} quiet />
+  </View>;
 }
 
 export function ActionButton({ title, onPress, icon: Icon, secondary = false, disabled = false }: {
@@ -306,6 +334,7 @@ function SegmentItem({
     <Pressable
       accessibilityRole="tab"
       accessibilityState={{ selected }}
+      aria-selected={selected}
       onPress={onPress}
       onPressIn={() => { scale.value = withSpring(0.97, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
       onPressOut={() => { scale.value = withSpring(1, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
@@ -313,7 +342,7 @@ function SegmentItem({
     >
       <Animated.View style={[styles.segmentItemContent, animatedStyle]}>
         {Icon ? <Icon size={14} color={selected ? colors.primary : colors.muted} /> : null}
-        <AppText size={13} bold={selected} color={selected ? colors.primary : colors.muted} numberOfLines={1}>
+        <AppText size={13} bold={selected} color={selected ? colors.primary : colors.muted} style={styles.segmentLabel}>
           {option.label}
         </AppText>
       </Animated.View>
@@ -347,26 +376,30 @@ export function SearchField({ value, onChangeText, placeholder, accessibilityLab
   );
 }
 
-export function ItemRow({ title, subtitle, leading, trailing, onPress, accessibilityLabel }: {
+export function ItemRow({ title, subtitle, leading, trailing, accessory, onPress, accessibilityLabel }: {
   title: string;
   subtitle?: string;
   leading?: ReactNode;
   trailing?: ReactNode;
+  accessory?: ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
 }) {
   const colors = useThemeColors();
   const content = (
-    <View style={[styles.row, { borderBottomColor: colors.divider }]}>
+    <>
       {leading ? <View style={styles.rowLeading}>{leading}</View> : null}
       <View style={styles.rowText}>
         <AppText size={16} bold={Boolean(subtitle)}>{title}</AppText>
         {subtitle ? <AppText size={13} color={colors.muted}>{subtitle}</AppText> : null}
       </View>
       {trailing ?? null}
-    </View>
+    </>
   );
-  return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} onPress={onPress}>{content}</Pressable> : content;
+  return <View style={[styles.row, { borderBottomColor: colors.divider }]}>
+    {onPress ? <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title} onPress={onPress} style={({ pressed }) => [styles.rowMain, pressed && { backgroundColor: colors.tint }]}>{content}</Pressable> : <View style={styles.rowMain}>{content}</View>}
+    {accessory}
+  </View>;
 }
 
 export function BookmarkAction({ id }: { id: string }) {
@@ -424,17 +457,20 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
   content: { width: '100%', maxWidth: '100%', boxSizing: 'border-box', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 44, gap: 16 },
-  header: { marginHorizontal: -16, paddingHorizontal: 16, paddingTop: 7, paddingBottom: 18, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, gap: 7 },
-  headerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  header: { paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, gap: 3 },
+  insetHeader: { paddingTop: 5, paddingHorizontal: 16 },
+  featureHeader: { marginHorizontal: -16, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 0, borderBottomLeftRadius: 20, borderBottomRightRadius: 20, gap: 12 },
+  headerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandLockup: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  brandMark: { width: 42, height: 42, overflow: 'hidden', borderRadius: 21, backgroundColor: '#FFF8F0', alignItems: 'center', justifyContent: 'center' },
   brandImage: { width: 40, height: 40, borderRadius: 20 },
-  brandCopy: { flex: 1, minWidth: 0 },
-  headerTitle: { width: '100%', minWidth: 0, justifyContent: 'center' },
+  featureBody: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  featureCopy: { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: 5 },
+  headerTitle: { flex: 1, minWidth: 0 },
   headerActions: { flexShrink: 0, maxWidth: '52%', flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   headerSubtitle: { minWidth: 0, flex: 1 },
-  headerToolbar: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: 8, marginTop: 3, borderTopWidth: StyleSheet.hairlineWidth },
+  headerToolbar: { flexDirection: 'row', justifyContent: 'flex-start', paddingTop: 5 },
+  sheetHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 14, paddingBottom: 10 },
   iconButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 10 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
@@ -442,13 +478,15 @@ const styles = StyleSheet.create({
   action: { minHeight: 48, borderWidth: 1, borderRadius: 13, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   chip: { minHeight: 44, paddingHorizontal: 14, borderWidth: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   segmentedControl: { minHeight: 54, borderWidth: 1, borderRadius: 16, padding: 4, flexDirection: 'row', position: 'relative' },
-  segmentIndicator: { position: 'absolute', top: 4, height: 44, borderRadius: 12 },
+  segmentIndicator: { position: 'absolute', top: 4, bottom: 4, borderRadius: 11 },
   segmentItem: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  segmentItemContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 2 },
+  segmentItemContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 3, maxWidth: '100%' },
+  segmentLabel: { textAlign: 'center' },
   search: { minHeight: 50, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  row: { minHeight: 56, paddingVertical: 9, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
+  rowMain: { flex: 1, minWidth: 0, minHeight: 56, paddingVertical: 9, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
   rowLeading: { minWidth: 30, alignItems: 'center' },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
-  bottomNav: { height: 61, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: StyleSheet.hairlineWidth },
-  bottomNavItem: { minWidth: 54, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 0 },
+  bottomNav: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', borderTopWidth: StyleSheet.hairlineWidth },
+  bottomNavItem: { flex: 1, minWidth: 0, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 });

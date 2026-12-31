@@ -44,22 +44,26 @@ export default function OnboardingScreen() {
   const [step, setStep] = useState<1 | 2>(1);
   const [transitioning, setTransitioning] = useState(false);
   const transitionProgress = useSharedValue(0);
+  const direction = useSharedValue(1);
+  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateX: direction.value * -18 * transitionProgress.value }] }));
   const pendingAction = useRef<(() => void) | null>(null);
   const overlayStyle = useAnimatedStyle(() => ({ opacity: interpolate(transitionProgress.value, [0, 1], [0, 1]) }));
 
   const finishCoveredTransition = useCallback(() => {
     pendingAction.current?.();
     pendingAction.current = null;
+    direction.value *= -1;
     transitionProgress.value = withTiming(0, { duration: 190 }, (finished) => {
       if (finished) runOnJS(setTransitioning)(false);
     });
-  }, [transitionProgress]);
+  }, [direction, transitionProgress]);
 
-  const transition = (action: () => void) => {
+  const transition = (action: () => void, stepDirection = 1) => {
     if (reducedMotion) {
       action();
       return;
     }
+    direction.value = stepDirection;
     pendingAction.current = action;
     setTransitioning(true);
     transitionProgress.value = withTiming(1, { duration: 145 }, (finished) => {
@@ -80,6 +84,7 @@ export default function OnboardingScreen() {
   };
 
   return <>
+    <Animated.View style={[styles.body, slideStyle]}>
     <Screen contentStyle={styles.content}>
       {step === 1 ? <>
         <OnboardingHeader step={1} title="अपनी भाषा चुनें" subtitle="आप बाद में सेटिंग्स मेन्यू से कभी भी भाषा बदल सकते हैं।" />
@@ -92,7 +97,8 @@ export default function OnboardingScreen() {
               disabled={!choice.available || transitioning}
               accessibilityRole="radio"
               accessibilityLabel={`${choice.title}${choice.available ? '' : ', जल्द आ रहा है'}`}
-              accessibilityState={{ selected, disabled: !choice.available }}
+              accessibilityState={{ checked: selected, disabled: !choice.available }}
+              aria-checked={selected}
               onPress={chooseLanguage}
               style={({ pressed }) => [styles.languageOption, {
                 backgroundColor: selected ? colors.accentTint : colors.surface,
@@ -106,10 +112,9 @@ export default function OnboardingScreen() {
               <View style={styles.optionCopy}>
                 <AppText size={16} bold>{choice.title}</AppText>
                 <AppText size={12} color={colors.muted}>{choice.detail}</AppText>
+                {!choice.available ? <View style={[styles.comingSoon, { backgroundColor: colors.tint }]}><AppText size={11} bold color={colors.primary}>जल्द आ रहा है</AppText></View> : null}
               </View>
-              {choice.available ? <View style={[styles.selectedMark, { borderColor: selected ? colors.primary : colors.muted }]}>{selected ? <Check size={15} color={colors.primary} /> : null}</View> : (
-                <View style={[styles.comingSoon, { backgroundColor: colors.tint }]}><AppText size={10} bold color={colors.muted}>जल्द आ रहा है</AppText></View>
-              )}
+              {choice.available ? <View style={[styles.selectedMark, { borderColor: selected ? colors.primary : colors.muted }]}>{selected ? <Check size={15} color={colors.primary} /> : null}</View> : null}
             </Pressable>;
           })}
         </View>
@@ -118,7 +123,7 @@ export default function OnboardingScreen() {
         <AppText size={11} color={colors.muted} style={styles.center}>ऑफ़लाइन उपयोग के लिए भाषा प्राथमिकता डिवाइस पर सहेजी जाएगी।</AppText>
       </> : <>
         <OnboardingHeader step={2} title="अपना रूप चुनें" subtitle="थीम और अक्षर आकार चुनें। इन्हें बाद में सेटिंग्स से बदला जा सकता है।" />
-        <Pressable accessibilityRole="button" accessibilityLabel="पिछला चरण: भाषा" disabled={transitioning} onPress={() => transition(() => setStep(1))} style={styles.backStep}>
+        <Pressable accessibilityRole="button" accessibilityLabel="पिछला चरण: भाषा" disabled={transitioning} onPress={() => transition(() => setStep(1), -1)} style={styles.backStep}>
           <ArrowLeft size={16} color={colors.primary} /><AppText size={13} bold color={colors.primary}>भाषा</AppText>
         </Pressable>
 
@@ -127,7 +132,7 @@ export default function OnboardingScreen() {
           <View style={styles.appearanceOptions} accessibilityRole="radiogroup" accessibilityLabel="ऐप थीम चुनें">
             {appearanceChoices.map(({ value, label, detail, icon: Icon }) => {
               const selected = appearance === value;
-              return <Pressable key={value} disabled={transitioning} accessibilityRole="radio" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ selected }} onPress={() => {
+              return <Pressable key={value} disabled={transitioning} accessibilityRole="radio" accessibilityLabel={`${label}, ${detail}`} accessibilityState={{ checked: selected }} aria-checked={selected} onPress={() => {
                 if (selected) return;
                 setAppearance(value);
                 showActionToast('थीम बदली गई', label, 'info');
@@ -145,7 +150,7 @@ export default function OnboardingScreen() {
           <View style={styles.fontOptions} accessibilityRole="radiogroup" accessibilityLabel="अक्षर का आकार चुनें">
             {fontChoices.map(({ value, label, sample }) => {
               const selected = fontSize === value;
-              return <Pressable key={value} disabled={transitioning} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => {
+              return <Pressable key={value} disabled={transitioning} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: selected }} aria-checked={selected} onPress={() => {
                 if (selected) return;
                 setFontSize(value);
                 showActionToast('अक्षर का आकार बदला', label, 'info');
@@ -160,6 +165,7 @@ export default function OnboardingScreen() {
         <AppText size={11} color={colors.muted} style={styles.center}>आपकी पसंद इसी डिवाइस पर सहेजी जाएगी।</AppText>
       </>}
     </Screen>
+    </Animated.View>
     {transitioning ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.transitionOverlay, overlayStyle]}>
       <BlurView intensity={32} tint={appearance === 'dark' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: 0.14 }]} />
@@ -176,7 +182,8 @@ const styles = StyleSheet.create({
   languageMark: { width: 42, height: 42, flexShrink: 0, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   optionCopy: { flex: 1, minWidth: 0, gap: 1 },
   selectedMark: { width: 22, height: 22, flexShrink: 0, borderWidth: 1.5, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  comingSoon: { maxWidth: 76, minHeight: 28, borderRadius: 14, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' },
+  comingSoon: { alignSelf: 'flex-start', marginTop: 3, borderRadius: 6, paddingHorizontal: 7 },
+  body: { flex: 1 },
   languageSpacer: { minHeight: 6, flexGrow: 1 },
   backStep: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
   preferenceCard: { padding: 13, gap: 10, borderRadius: 19 },

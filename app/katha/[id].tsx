@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ReaderLayout } from '../../src/components/reader';
+import { ReaderLayout, ReaderUnavailable } from '../../src/components/reader';
 import { kathas } from '../../src/content/data';
 
 export default function KathaDetailScreen() {
@@ -8,7 +8,7 @@ export default function KathaDetailScreen() {
   const item = kathas.find((candidate) => candidate.id === id);
   const siblings = item ? kathas.filter((candidate) => candidate.series === item.series) : [];
   const index = item ? siblings.findIndex((candidate) => candidate.id === item.id) : -1;
-  if (!item) return <ReaderLayout headerTitle="कथा नहीं मिली" contentTitle="यह कथा उपलब्ध नहीं है" eyebrow="कथा पाठक" bookmarkId="invalid-katha" source="कथा सूची से कोई भाग चुनें।" />;
+  if (!item) return <ReaderUnavailable title="??? ???? ????" message="??? ???? ?? ??? ??? ??????" action="????? ?????" onPress={() => router.replace('/katha')} />;
   return <ReaderLayout
     headerTitle="कथा पाठक"
     contentTitle={item.title}

@@ -17,7 +17,7 @@ Read colors from `useThemeColors()` and keep the token map in `src/theme.ts` ali
 | Divider | `#E8C8B8` | `#44372F` |
 | Contained forest surface | `#3D6656` | `#315849` |
 
-Keep page backgrounds quiet. Use rust/saffron for the branded header, primary actions and occasional contained feature cards. Forest is a supporting card accent; never use it across most of a page. In dark mode keep page and raised surfaces charcoal, with saffron for actions and selection. Do not add screen-local page/card/text colors.
+Keep page backgrounds quiet. Reserve the filled saffron masthead for Home and first launch. Use a contained charcoal panel for the Home Panchang. Use saffron for primary actions and forest for occasional feature cards. Read the shared palette instead of introducing screen-specific colors.
 
 ## Type and layout
 
@@ -29,14 +29,15 @@ Keep page backgrounds quiet. Use rust/saffron for the branded header, primary ac
 
 ## Shared components
 
-- Use `AppHeader` for route headers. It includes the diya mark on top-level routes, supports a back/action row, then places a wrapping title and subtitle below. Reader controls can use the second toolbar.
+- Use `AppHeader` for route headers. Home uses the diya mark and supplied landscape in one masthead. Catalogue and detail routes use a compact title row, an optional subtitle below it, and a divider. Keep the reader’s controls in the second toolbar.
 - Use `Card`, `ActionButton`, `IconButton`, `SearchField`, `SectionHeading`, `AnimatedSegmentedControl` and `Chip` where their behavior matches the screen. Do not rebuild a second theme or app-wide header.
+- Prefer ruled rows for catalogues, timeline layouts for chronology, and larger panels for images and information that belongs together. Show each title, date, and availability notice where it helps the reader act. Place bookmark actions beside the row tap target so the two actions can be reached independently.
 - Use PanelUI `BottomSheet` for pickers and multi-step choices, `Dialog` for confirmations, `Switch` for boolean settings and the root PanelUI toast path for action feedback.
 - Keep the five tab destinations **होम · सबद · जप · मेले · नियम**. The active tab gets both a moving capsule and a stronger icon/label. Respect system reduced motion.
 
 ## Onboarding
 
-The first step selects Hindi. Keep English and Rajasthani/Marwadi visible as disabled options labeled “जल्द आ रहा है” until the app interface has been translated. The second step uses full-width radio rows for system/light/dark appearance and a separate text-size choice. Persist choices through the existing Zustand store. Transition between steps and into Home with a brief blur/fade that settles immediately when reduced motion is enabled. Keep the final action visible on a 320 dp phone.
+The first step selects Hindi. Keep English and Rajasthani/Marwadi visible as disabled options labeled “जल्द आ रहा है” until the app interface has been translated. Put the status below the label and description so it can wrap with the row. The second step uses full-width radio rows for system/light/dark appearance and a separate text-size choice. Persist choices through the existing Zustand store. Use a brief horizontal slide and blur for step changes, and honor reduced motion. Keep the final action reachable on a 320 dp phone with large text.
 
 ## Content and imagery
 

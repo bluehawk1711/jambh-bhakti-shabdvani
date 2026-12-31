@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { BottomSheet } from 'panelui-native/components/bottom-sheet';
 import Animated, { interpolateColor, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { AppText, Card, IconButton } from './ui';
+import { AppText, Card, IconButton, SheetHeading } from './ui';
 import { events, panchangSnapshot } from '../content/data';
 import { useThemeColors } from '../theme';
 import { showActionToast } from '../feedback';
@@ -56,8 +56,8 @@ export function MonthCalendar({ value, onChange }: { value: string; onChange: (v
         <AppText size={12} bold color={colors.primary}>{dateTitle(value)}</AppText>
       </View>
       <BottomSheet open={pickerOpen} onOpenChange={setPickerOpen}>
-        <BottomSheet.Content size="full" className="bg-background">
-          <BottomSheet.Header title="महीना चुनें" description="वर्ष बदलें और कोई महीना चुनें" />
+        <BottomSheet.Content size="full" className="bg-background" showClose={false} closeLabel="चयन के बाहर टैप करके बंद करें">
+          <SheetHeading title="महीना चुनें" description="वर्ष बदलें और कोई महीना चुनें" onClose={() => setPickerOpen(false)} />
           <BottomSheet.Body contentContainerStyle={styles.sheet}>
             <View style={styles.heading}><IconButton icon={ChevronLeft} label="पिछला वर्ष" onPress={() => setPickerYear(v => v - 1)} /><AppText size={24} bold>{pickerYear}</AppText><IconButton icon={ChevronRight} label="अगला वर्ष" onPress={() => setPickerYear(v => v + 1)} /></View>
             <View style={styles.months}>{calendarMonths.map((title, index) => <Pressable key={title} accessibilityRole="button" accessibilityLabel={`${title} ${pickerYear}`} accessibilityState={{ selected: index === month && pickerYear === year }} onPress={() => {

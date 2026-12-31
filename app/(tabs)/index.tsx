@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ArrowRight, Bell, BookOpen, CalendarDays, ChevronRight, Flame, Heart, Landmark, ListChecks, MapPin, Search, Sparkles, UserRound } from 'lucide-react-native';
+import { useRouter, type Href } from 'expo-router';
+import { ArrowRight, Bell, BookOpen, CalendarDays, ChevronRight, Flame, Heart, Landmark, ListChecks, MapPin, Menu, Search, Sparkles, UserRound } from 'lucide-react-native';
 import { AppHeader, AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
 import { BhajanAppLink } from '../../src/components/bhajan-app-link';
 import { DhamIllustration } from '../../src/components/dham-illustration';
@@ -21,6 +21,7 @@ const shortcuts = [
   { title: 'धाम', path: '/dham', icon: Landmark },
   { title: 'मेले', path: '/melas', icon: CalendarDays },
 ];
+const menuRoute = '/menu' as Href;
 
 const journey = [
   { year: '1508', title: 'अवतार', detail: 'भादो वदी 8, पीपासर' },
@@ -31,7 +32,7 @@ const journey = [
 export default function HomeScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const city = useAppStore((state) => state.city);
   const japCount = useAppStore((state) => state.japCount);
   const malaCount = useAppStore((state) => state.malaCount);
@@ -49,35 +50,35 @@ export default function HomeScreen() {
   };
 
   return (
-    <Screen contentStyle={{ paddingTop: 4, gap: 18 }}>
-      <AppHeader title="जय गुरु जम्भेश्वर भगवान" subtitle="जाम्भाणी वाणी एवं विशिष्ट संस्कृति" back={false}
-        right={<View style={{ flexDirection: 'row', gap: 8 }}>
+    <Screen contentStyle={{ paddingTop: 4, gap: 16 }}>
+      <AppHeader title="जय गुरु जम्भेश्वर भगवान" subtitle="निवण प्रणाम" back={false}
+        right={<View style={styles.headerControls}>
           <IconButton icon={Search} label="खोजें" onPress={() => router.push('/search')} />
           <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} />
+          <IconButton icon={Menu} label="सम्पूर्ण मेन्यू" onPress={() => router.push(menuRoute)} />
         </View>}
-        meta={<Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`शहर ${city} बदलें`} style={[styles.cityPill, { backgroundColor: colors.tint }]}>
-          <MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
+        meta={<Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.welcomeAction, { backgroundColor: colors.heroAccent, opacity: pressed ? 0.76 : 1 }]}>
+          <BookOpen size={16} color={colors.heroOnAccent} /><AppText size={13} bold color={colors.heroOnAccent}>शब्दवाणी पढ़ें</AppText>
         </Pressable>}
+        feature={<Image source={require('../../assets/images/home-landscape.png')} style={[styles.welcomeImage, { width: fontScale > 1.3 ? 64 : width <= 340 ? 88 : 112 }]} accessible={false} />}
       />
-      <Pressable accessibilityRole="button" accessibilityLabel="शब्दवाणी पढ़ें" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.welcomeCard, { backgroundColor: colors.tint, borderColor: colors.divider, opacity: pressed ? 0.82 : 1 }]}>
-        <View style={styles.welcomeCopy}>
-          <AppText size={13} color={colors.muted}>बिश्नोई परंपरा · जाम्भाणी संस्कृति</AppText>
-          <AppText size={15} bold color={colors.primary}>शब्दवाणी पढ़ें</AppText>
-          <View style={[styles.welcomeAction, { backgroundColor: colors.primary }]}><BookOpen size={15} color={colors.onPrimary} /><AppText size={12} bold color={colors.onPrimary}>सबद खोलें</AppText></View>
-        </View>
-        <Image source={require('../../assets/images/home-landscape.png')} style={styles.welcomeImage} accessibilityLabel="समराथल धोरे का सांकेतिक दृश्य" />
-      </Pressable>
+      <View style={styles.splitLine}>
+        <AppText size={20} serif bold style={styles.ruleTitleCopy}>पंचांग</AppText>
+        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`पसंदीदा शहर ${city} बदलें`} style={({ pressed }) => [styles.cityPill, { opacity: pressed ? 0.65 : 1 }]}>
+          <MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
+        </Pressable>
+      </View>
       <PanchangBanner />
 
-      <SectionHeading title="मुख्य अनुभाग" action="सभी" onAction={() => router.push('/menu' as never)} />
+      <SectionHeading title="मुख्य अनुभाग" action="सभी" onAction={() => router.push(menuRoute)} />
       <View style={styles.featureTiles}>
         <Pressable accessibilityRole="button" accessibilityLabel="शब्दवाणी खोलें" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.heroBackground, opacity: pressed ? 0.82 : 1 }]}>
-          <View style={styles.featureTileTop}><BookOpen size={23} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>१२० सबद</AppText></View>
-          <View style={styles.featureTileCopy}><AppText size={19} bold color={colors.heroText}>शब्दवाणी</AppText><AppText size={12} color={colors.heroMuted}>मूल पाठ एवं भावार्थ</AppText></View>
+          <View style={styles.featureTileTop}><BookOpen size={20} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>१२० सबद</AppText></View>
+          <AppText size={18} serif bold color={colors.heroText}>शब्दवाणी</AppText>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="उनतीस नियम खोलें" onPress={() => router.push('/(tabs)/niyam')} style={({ pressed }) => [styles.featureTile, { backgroundColor: colors.forest, opacity: pressed ? 0.82 : 1 }]}>
-          <View style={styles.featureTileTop}><ListChecks size={23} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>२९ नियम</AppText></View>
-          <View style={styles.featureTileCopy}><AppText size={19} bold color={colors.heroText}>बिश्नोई नियम</AppText><AppText size={12} color={colors.heroMuted}>जीवन और धर्म</AppText></View>
+          <View style={styles.featureTileTop}><ListChecks size={20} color={colors.heroAccent} /><AppText size={12} bold color={colors.heroAccent}>२९ नियम</AppText></View>
+          <AppText size={18} serif bold color={colors.heroText}>बिश्नोई नियम</AppText>
         </Pressable>
       </View>
       <View style={styles.shortcutGrid}>
@@ -92,7 +93,6 @@ export default function HomeScreen() {
       <Card style={styles.vratCard}>
         <View style={styles.vratTop}>
           <View style={styles.vratCopy}>
-            <AppText size={12} bold color={colors.primary}>आने वाला व्रत</AppText>
             <AppText size={20} serif bold>पौष अमावस्या व्रत</AppText>
             <AppText size={12} color={colors.muted}>शुरू: 6 जनवरी, रात 11:14</AppText>
             <AppText size={12} color={colors.muted}>समाप्ति: 8 जनवरी, रात 1:55</AppText>
@@ -106,10 +106,9 @@ export default function HomeScreen() {
 
       <Card tone="tint" style={styles.sabadCard}>
         <View style={styles.splitLine}>
-          <View style={styles.sabadEyebrow}><BookOpen size={16} color={colors.primary} /><AppText size={13} bold color={colors.primary}>आज का सबद</AppText></View>
-          <AppText size={12} color={colors.muted}>सबद {todaySabad} / 120</AppText>
+          <AppText size={13} bold color={colors.primary}>सबद {todaySabad} / 120</AppText>
         </View>
-        <View style={styles.sabadCopy}><AppText size={22} serif bold>{sabad.title}</AppText><AppText size={13} color={colors.muted}>गुरु जम्भेश्वर भगवान की वाणी</AppText></View>
+        <AppText size={22} serif bold>{sabad.title}</AppText>
         <View style={styles.sabadActions}>
           <Pressable accessibilityRole="button" accessibilityLabel={`सबद ${todaySabad} खोलें`} onPress={() => router.push(`/shabdvani/${todaySabad}`)} style={({ pressed }) => [styles.sabadPrimary, { backgroundColor: colors.primary, opacity: pressed ? 0.76 : 1 }]}>
             <AppText size={14} bold color={colors.onPrimary}>सबद खोलें</AppText><ArrowRight size={17} color={colors.onPrimary} />
@@ -117,7 +116,7 @@ export default function HomeScreen() {
           <Pressable accessibilityRole="button" onPress={() => {
             const next = todaySabad === 120 ? 1 : todaySabad + 1;
             setTodaySabad(next);
-            showActionToast('आज का सबद बदला', `सबद ${next}`, 'info');
+            showActionToast('सबद बदला', `सबद ${next}`, 'info');
           }} style={({ pressed }) => [styles.sabadSecondary, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
             <AppText size={14} bold color={colors.primary}>अगला</AppText><ChevronRight size={16} color={colors.primary} />
           </Pressable>
@@ -193,10 +192,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  welcomeCard: { minHeight: 134, borderWidth: 1, borderRadius: 20, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, overflow: 'hidden' },
-  welcomeCopy: { flex: 1, minWidth: 0, gap: 7 },
-  welcomeAction: { minHeight: 40, alignSelf: 'flex-start', borderRadius: 20, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  welcomeImage: { width: 102, height: 108, borderRadius: 15 },
+  headerControls: { flexDirection: 'row', gap: 4 },
+  welcomeAction: { minHeight: 44, borderRadius: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  welcomeImage: { height: 124, borderRadius: 13, flexShrink: 0 },
   cityPill: { minHeight: 44, maxWidth: 180, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityLabel: { flexShrink: 1, minWidth: 0, textAlign: 'center' },
   splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
@@ -207,18 +205,16 @@ const styles = StyleSheet.create({
   reminderButton: { minHeight: 44, borderWidth: 1, borderRadius: 13, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6 },
   sabadCard: { padding: 18, gap: 15 },
   sabadEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0, flexShrink: 1 },
-  sabadCopy: { gap: 2 },
   sabadActions: { flexDirection: 'row', gap: 8 },
   sabadPrimary: { flex: 1, minHeight: 44, borderRadius: 12, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   sabadSecondary: { minWidth: 72, minHeight: 44, borderWidth: 1, borderRadius: 12, flexDirection: 'row', gap: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   featureTiles: { flexDirection: 'row', gap: 12 },
-  featureTile: { flex: 1, minWidth: 0, minHeight: 126, borderRadius: 18, padding: 16, justifyContent: 'space-between' },
-  featureTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  featureTileCopy: { gap: 2 },
+  featureTile: { flex: 1, minWidth: 0, minHeight: 96, borderRadius: 15, padding: 13, justifyContent: 'space-between', gap: 8 },
+  featureTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   shortcutGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  shortcut: { width: '48%', minHeight: 96, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 10 },
+  shortcut: { width: '48%', minHeight: 68, borderRadius: 13, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 9, paddingVertical: 8 },
   shortcutIcon: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  shortcutLabel: { alignSelf: 'stretch', textAlign: 'center' },
+  shortcutLabel: { flex: 1, minWidth: 0 },
   japCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14 },
   japRing: { width: 54, height: 54, borderWidth: 3, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   japButton: { minHeight: 44, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10, justifyContent: 'center' },

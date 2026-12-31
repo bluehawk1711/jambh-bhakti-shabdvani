@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bookmark, ChevronRight } from 'lucide-react-native';
-import { AppHeader, AppText, BottomNav, Card, Chip, ItemRow, Screen } from '../src/components/ui';
+import { Bookmark } from 'lucide-react-native';
+import { ActionButton, AppHeader, AppText, BottomNav, Card, Chip, ItemRow, Screen } from '../src/components/ui';
 import { bhaktiItems, kathas, rules, sabads } from '../src/content/data';
 import { useAppStore } from '../src/store';
 import { useThemeColors } from '../src/theme';
 import { showActionToast } from '../src/feedback';
 
 const groups = ['सबद', 'भक्ति', 'कथा', 'नियम'] as const;
+const browse = { सबद: '/(tabs)/shabdvani', भक्ति: '/bhakti', कथा: '/katha', नियम: '/(tabs)/niyam' } as const;
 type Group = (typeof groups)[number];
 
 export default function SavedScreen() {
@@ -42,9 +43,24 @@ export default function SavedScreen() {
     <Screen footer={<BottomNav />} contentStyle={{ gap: 14 }}>
       <AppHeader title="सहेजे हुए" />
       <View style={styles.tabs}>{groups.map((item) => <Chip key={item} label={item} selected={group === item} onPress={() => setGroup(item)} />)}</View>
-      {list.length ? <Card style={{ padding: 0, overflow: 'hidden' }}>{list.map((item) => <ItemRow key={item.id} title={item.title} subtitle={item.subtitle} trailing={<Pressable accessibilityRole="button" accessibilityLabel="सहेजना हटाएँ" onPress={() => { toggleBookmark(item.id); showActionToast('सहेजे हुए पाठ से हटाया', item.title); }}><Bookmark size={20} fill={colors.primary} color={colors.primary} /></Pressable>} onPress={() => router.push(item.route as never)} />)}</Card> : <Card tone="tint" style={styles.empty}><Bookmark size={27} color={colors.muted} /><AppText size={17} bold>अभी कुछ सहेजा नहीं गया</AppText><AppText size={13} color={colors.muted} style={{ textAlign: 'center' }}>पढ़ते समय बुकमार्क दबाकर सबद, आरती, कथा या नियम यहाँ रखें।</AppText><Pressable onPress={() => router.push('/(tabs)/shabdvani')}><AppText size={14} bold color={colors.primary}>शब्दवाणी खोलें ›</AppText></Pressable></Card>}
+      {list.length ? <View>{list.map((item) => (
+        <ItemRow key={item.id} title={item.title} subtitle={item.subtitle} onPress={() => router.push(item.route as never)}
+          accessory={<Pressable style={styles.remove} accessibilityRole="button" accessibilityLabel={`${item.title} का बुकमार्क हटाएँ`} onPress={() => { toggleBookmark(item.id); showActionToast('सहेजे हुए पाठ से हटाया', item.title); }}>
+            <Bookmark size={20} fill={colors.primary} color={colors.primary} />
+          </Pressable>}
+        />
+      ))}</View> : <Card tone="tint" style={styles.empty}>
+        <Bookmark size={25} color={colors.primary} />
+        <AppText size={18} serif bold>यह सूची अभी खाली है</AppText>
+        <AppText size={13} color={colors.muted}>पढ़ते समय बुकमार्क दबाकर पाठ यहाँ रखें।</AppText>
+        <ActionButton title={`${group} देखें`} secondary onPress={() => router.push(browse[group])} />
+      </Card>}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ tabs: { flexDirection: 'row', gap: 5, flexWrap: 'wrap' }, empty: { minHeight: 230, alignItems: 'center', justifyContent: 'center', gap: 8 }, });
+const styles = StyleSheet.create({
+  tabs: { flexDirection: 'row', gap: 5, flexWrap: 'wrap' },
+  empty: { alignItems: 'flex-start', gap: 10 },
+  remove: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+});

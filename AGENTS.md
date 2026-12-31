@@ -30,7 +30,7 @@ Read this file before changing screens, navigation, shared components, theme, ap
 - Every standalone scroll screen must include the device bottom safe area and enough scroll padding for its final text/action. Check the last line on a small phone with large font size.
 - The Home banner's date must show the full stored day/month/year and stay legible at 320 dp; do not compress it into a number-only badge. Treat the banner date and Panchang snapshot as dated content.
 - Onboarding is a two-step flow: Hindi is selectable; Marwadi and English remain visible with a “जल्द आ रहा है” state until the interface is translated. The second step selects appearance and text size. Use content-sized radio rows with wrapping labels. A reduced-motion-aware blur transition connects both steps and the Home destination.
-- Reuse the branded header treatment across main routes. The header uses the supplied local diya mark, wraps Hindi titles, and keeps actions reachable without squeezing copy.
+- Reuse `AppHeader`. Home uses the diya and illustration masthead. Inner routes use a compact title row and divider, with longer subtitles below. Reserve separate room for reader actions.
 - Every visible control has a working action and accessible Hindi label/state. Search filters real local data; rows open the matching record; bookmark, font size, theme, reminder preference, Jap count and number selection persist or update as advertised. Empty states explain what happened and how to recover.
 
 ## Theme contract

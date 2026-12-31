@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { X } from 'lucide-react-native';
+import { ChevronRight, X } from 'lucide-react-native';
 import { AppHeader, AppText, BottomNav, Card, Chip, ItemRow, Screen, SearchField } from '../src/components/ui';
 import { searchBundledContent } from '../src/repository';
 import { useThemeColors } from '../src/theme';
 import { showActionToast } from '../src/feedback';
 
 const suggestions = ['मुकाम', 'सबद 5', 'अमावस्या', 'नियम 22'];
+const typeLabels = { sabad: 'सबद', rule: 'नियम', bhakti: 'भक्ति', katha: 'कथा', dham: 'धाम', mela: 'आयोजन' };
 
 export default function SearchScreen() {
   const router = useRouter();
@@ -39,14 +40,13 @@ export default function SearchScreen() {
     <Screen footer={<BottomNav />} contentStyle={{ gap: 14 }}>
       <AppHeader title="खोजें" />
       <SearchField value={query} onChangeText={setQuery} onSubmitEditing={submitSearch} placeholder="सबद नंबर, नियम, धाम या मेला खोजें…" />
-      {!query ? <>
+      {!query.trim() ? <>
         {recent.length ? <><AppText size={14} color={colors.muted}>हाल की खोज</AppText><View style={styles.chips}>{recent.map((item) => <Chip key={item} label={item} onPress={() => setQuery(item)} />)}</View></> : null}
         <AppText size={14} color={colors.muted}>सुझाव</AppText>
         <View style={styles.chips}>{suggestions.map((item) => <Chip key={item} label={item} onPress={() => setQuery(item)} />)}</View>
-        <Card tone="tint"><AppText size={15} bold>ऑफ़लाइन खोज</AppText><AppText size={13} color={colors.muted}>सबद शीर्षक, नियम, कथा, धाम और मेले खोजें।</AppText></Card>
       </> : <>
         <View style={styles.resultHeading}><AppText size={18} serif bold>{results.length} नतीजे</AppText><Pressable onPress={() => { setQuery(''); showActionToast('खोज साफ़ की गई', undefined, 'info'); }} accessibilityRole="button" style={styles.clear}><X size={17} color={colors.primary} /><AppText size={13} bold color={colors.primary}>साफ़ करें</AppText></Pressable></View>
-        {results.length ? <Card style={{ padding: 0, overflow: 'hidden' }}>{results.map((item) => <ItemRow key={`${item.type}-${item.id}`} title={item.title} subtitle={`${item.type} · ${item.subtitle ?? ''}`} onPress={() => openResult(item)} />)}</Card> : <Card style={styles.empty}><AppText size={19} bold>कोई परिणाम नहीं मिला</AppText><AppText size={14} color={colors.muted}>दूसरा हिंदी शब्द या सबद/नियम संख्या खोजें।</AppText></Card>}
+        {results.length ? <View>{results.map((item) => <ItemRow key={`${item.type}-${item.id}`} title={item.title} subtitle={item.subtitle || typeLabels[item.type]} trailing={<ChevronRight size={17} color={colors.muted} />} onPress={() => openResult(item)} />)}</View> : <Card style={styles.empty}><AppText size={19} bold>कोई परिणाम नहीं मिला</AppText><AppText size={14} color={colors.muted}>दूसरा हिंदी शब्द या सबद/नियम संख्या खोजें।</AppText></Card>}
       </>}
     </Screen>
   );

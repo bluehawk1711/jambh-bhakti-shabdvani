@@ -16,13 +16,12 @@ export default function MelasScreen() {
 
   return (
     <Screen contentStyle={styles.content}>
-      <AppHeader title="मेले और तिथियाँ" subtitle="दर्ज तिथियाँ और आयोजन" back={false} right={(
+      <AppHeader title="मेले और तिथियाँ" back={false} right={(
         <Pressable accessibilityRole="button" accessibilityLabel="पंचांग खोलें" onPress={() => router.push('/panchang')} style={[styles.panchangButton, { backgroundColor: colors.tint }]}>
           <CalendarDays size={16} color={colors.primary} /><AppText size={12} bold color={colors.primary}>पंचांग</AppText>
         </Pressable>
       )} />
       <MonthCalendar value={selected} onChange={setSelected} />
-      <AppText size={11} bold color={colors.primary}>चुनी हुई तारीख</AppText>
       <Pressable accessibilityRole="button" accessibilityLabel={selectedEvent ? `${selectedEvent.title} का विवरण खोलें` : selectedIsPanchang ? 'इस तारीख का पंचांग खोलें' : `${dateTitle(selected)} की जानकारी`} disabled={!selectedEvent && !selectedIsPanchang} onPress={() => selectedEvent ? router.push(`/melas/${selectedEvent.id}`) : router.push('/panchang')}>
         <Card tone={selectedEvent || selectedIsPanchang ? 'tint' : 'surface'} style={styles.selectedCard}>
           <View style={[styles.selectedIcon, { backgroundColor: colors.background }]}><CalendarDays size={20} color={colors.primary} /></View>
@@ -54,7 +53,7 @@ export default function MelasScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: 12 },
-  panchangButton: { minHeight: 40, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11 },
+  panchangButton: { minHeight: 44, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9 },
   selectedCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 20 },
   selectedIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   selectedCopy: { flex: 1, minWidth: 0, gap: 2 },

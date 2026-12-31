@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ReaderLayout } from '../../src/components/reader';
+import { ReaderLayout, ReaderUnavailable } from '../../src/components/reader';
 import { rules } from '../../src/content/data';
 
 export default function RuleDetailScreen() {
@@ -8,7 +8,7 @@ export default function RuleDetailScreen() {
   const number = Number(rawNumber);
   const rule = rules[number - 1];
   if (!rule || !Number.isInteger(number)) {
-    return <ReaderLayout headerTitle="नियम नहीं मिला" contentTitle="यह नियम संख्या उपलब्ध नहीं है" eyebrow="उनतीस नियम" bookmarkId="invalid-rule" source="1 से 29 के बीच कोई नियम चुनें।" />;
+    return <ReaderUnavailable title="???? ???? ????" message="1 ?? 29 ?? ??? ??? ???? ??????" action="??? ???? ?????" onPress={() => router.replace('/(tabs)/niyam')} />;
   }
   return (
     <ReaderLayout

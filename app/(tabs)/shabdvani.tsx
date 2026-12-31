@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ArrowRight, BookOpen, Bookmark, ChevronRight, Search } from 'lucide-react-native';
+import { ArrowRight, BookOpen, Bookmark, ChevronRight, Hash } from 'lucide-react-native';
 import { BottomSheet } from 'panelui-native/components/bottom-sheet';
-import { AnimatedSegmentedControl, AppHeader, AppText, Card, Screen, SearchField } from '../../src/components/ui';
+import { AnimatedSegmentedControl, AppHeader, AppText, Card, Screen, SearchField, SheetHeading } from '../../src/components/ui';
 import { sabads } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { bundledContentQuery } from '../../src/repository';
@@ -47,13 +47,13 @@ export default function ShabdvaniScreen() {
       <SearchField value={query} onChangeText={setQuery} placeholder="सबद नंबर (1–120) या शब्द खोजें…" accessibilityLabel="सबद संख्या या नाम खोजें" />
 
       <Pressable onPress={() => openSabad(1)} accessibilityRole="button" accessibilityLabel="सबद 1 पर जारी रखें" style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
-        <Card tone="forest" style={styles.resume}>
-          <View style={[styles.resumeIcon, { backgroundColor: colors.heroSurface }]}><BookOpen size={21} color={colors.heroAccent} /></View>
+        <Card tone="tint" style={styles.resume}>
+          <View style={[styles.resumeIcon, { backgroundColor: colors.surface }]}><BookOpen size={21} color={colors.primary} /></View>
           <View style={styles.resumeCopy}>
-            <AppText size={12} bold color={colors.heroAccent}>शुरू करें</AppText>
-            <AppText size={16} bold color={colors.heroText}>सबद 1 · गुरु चीन्हों गुरु चीन्ह् पुरोहित</AppText>
+            <AppText size={12} bold color={colors.primary}>पहला सबद</AppText>
+            <AppText size={16} bold>{catalogue[0].title}</AppText>
           </View>
-          <ArrowRight size={20} color={colors.heroAccent} />
+          <ArrowRight size={20} color={colors.primary} />
         </Card>
       </Pressable>
 
@@ -69,7 +69,7 @@ export default function ShabdvaniScreen() {
       <BottomSheet open={pickerOpen} onOpenChange={setPickerOpen}>
         <BottomSheet.Trigger>
           <Pressable accessibilityRole="button" accessibilityLabel="सबद नंबर से खोलें" style={[styles.numberTrigger, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-            <View style={[styles.triggerIcon, { backgroundColor: colors.tint }]}><Search size={17} color={colors.primary} /></View>
+            <View style={[styles.triggerIcon, { backgroundColor: colors.tint }]}><Hash size={17} color={colors.primary} /></View>
             <View style={styles.triggerCopy}>
               <AppText size={14} bold>नंबर से खोलें</AppText>
               <AppText size={12} color={colors.muted}>1 से 120 तक कोई सबद चुनें</AppText>
@@ -77,8 +77,8 @@ export default function ShabdvaniScreen() {
             <ChevronRight size={19} color={colors.muted} />
           </Pressable>
         </BottomSheet.Trigger>
-        <BottomSheet.Content size="full" className="bg-background">
-          <BottomSheet.Header title="नंबर से खोलें" description="शब्दवाणी के 120 सबदों में से चुनें" />
+        <BottomSheet.Content size="full" className="bg-background" showClose={false} closeLabel="चयन के बाहर टैप करके बंद करें">
+          <SheetHeading title="नंबर से खोलें" description="शब्दवाणी के 120 सबदों में से चुनें" onClose={() => setPickerOpen(false)} />
           <BottomSheet.Body contentContainerStyle={styles.sheetBody}>
             <AnimatedSegmentedControl
               label="सबद संख्या के समूह"
@@ -104,7 +104,7 @@ export default function ShabdvaniScreen() {
         {visible.length ? visible.map((item) => (
           <Pressable key={item.id} onPress={() => openSabad(item.number)} accessibilityRole="button" accessibilityLabel={`सबद ${item.number}, ${item.title}`} style={({ pressed }) => [styles.sabadRow, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
             <BookOpen size={20} color={colors.primary} />
-            <View style={styles.rowCopy}><AppText size={15} bold>सबद - {item.number}</AppText><AppText size={12} color={colors.muted}>{item.title}</AppText></View>
+            <View style={styles.rowCopy}><AppText size={15} bold>{item.title}</AppText>{item.available ? <AppText size={12} color={colors.muted}>सबद {item.number}</AppText> : null}</View>
             <ChevronRight size={17} color={colors.muted} />
           </Pressable>
         )) : (
@@ -119,8 +119,8 @@ export default function ShabdvaniScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 12, paddingTop: 3, paddingBottom: 20, gap: 12 },
-  savedButton: { minHeight: 38, borderRadius: 20, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  content: { gap: 12 },
+  savedButton: { minHeight: 44, borderRadius: 12, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 5 },
   resume: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14, borderRadius: 18 },
   resumeIcon: { width: 42, height: 42, flexShrink: 0, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   resumeCopy: { flex: 1, minWidth: 0, gap: 3 },
@@ -130,8 +130,8 @@ const styles = StyleSheet.create({
   sheetBody: { paddingHorizontal: 16, paddingBottom: 32, gap: 16 },
   numberGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   numberCell: { width: '18%', minHeight: 44, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  list: { gap: 8 },
-  sabadRow: { minHeight: 58, paddingHorizontal: 13, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 15 },
+  list: { gap: 0 },
+  sabadRow: { minHeight: 58, paddingHorizontal: 10, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   rowCopy: { flex: 1, minWidth: 0, gap: 1 },
   empty: { padding: 22, alignItems: 'center', gap: 5 },
 });

@@ -2,12 +2,21 @@ import { ScrollView, Share, StyleSheet, View, Pressable } from 'react-native';
 import { BookOpen, ChevronLeft, ChevronRight, Info, Share2 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModeToggle } from '@/components/ui/mode-toggle';
-import { AppHeader, AppText, BookmarkAction, Card, IconButton } from './ui';
+import { ActionButton, AppHeader, AppText, BookmarkAction, Card, IconButton, Screen } from './ui';
 import { useAppStore, type FontSize } from '../store';
 import { useThemeColors } from '../theme';
 import { showActionToast } from '../feedback';
 
 type GlossaryItem = { term: string; meaning: string };
+
+export function ReaderUnavailable({ title, message, action, onPress }: { title: string; message: string; action: string; onPress: () => void }) {
+  const colors = useThemeColors();
+  return <Screen>
+    <AppHeader title={title} />
+    <AppText size={15} color={colors.muted}>{message}</AppText>
+    <ActionButton title={action} onPress={onPress} secondary />
+  </Screen>;
+}
 
 export function ReaderLayout({
   headerTitle,
@@ -58,12 +67,14 @@ export function ReaderLayout({
   const progress = positionMatch && Number(positionMatch[2]) > 0
     ? Math.max(0, Math.min(1, Number(positionMatch[1]) / Number(positionMatch[2])))
     : null;
-  const shareTitle = () => {
-    void Share.share({ message: `${contentTitle}\nजम्भ भक्ति — शब्दवाणी` })
-      .then((result) => {
-        if (result.action === Share.sharedAction) showActionToast('साझा किया गया', contentTitle);
-      })
-      .catch(() => showActionToast('साझा नहीं हो सका', 'फिर से कोशिश करें।', 'warning'));
+  const hasNavigation = Boolean(previous || next || positionLabel);
+  const shareTitle = async () => {
+    try {
+      const result = await Share.share({ message: `${contentTitle}\nजम्भ भक्ति — शब्दवाणी` });
+      if (result.action === Share.sharedAction) showActionToast('साझा किया गया', contentTitle);
+    } catch {
+      showActionToast('साझा नहीं हो सका', 'फिर से कोशिश करें।', 'warning');
+    }
   };
 
   return (
@@ -93,12 +104,12 @@ export function ReaderLayout({
         contentContainerStyle={styles.body}
       >
         <View style={styles.titleBlock}>
-          <View style={[styles.eyebrow, { backgroundColor: colors.tint }]}><AppText size={12} bold color={colors.primary}>{eyebrow}</AppText></View>
-          <AppText size={25} serif bold>{contentTitle}</AppText>
+          <AppText size={12} bold color={colors.primary}>{eyebrow}</AppText>
+          <AppText accessibilityRole="header" size={26} serif bold>{contentTitle}</AppText>
         </View>
 
         <Card style={styles.sourceCard}>
-          <View style={styles.sourceHeading}><BookOpen size={17} color={colors.primary} /><AppText size={13} bold color={colors.primary}>{contentLabel}</AppText></View>
+          <View style={styles.sourceHeading}><BookOpen size={17} color={colors.primary} /><AppText size={13} bold color={colors.primary}>{excerpt ? 'मूल पाठ का अंश' : contentLabel}</AppText></View>
           {excerpt ? <AppText size={18} serif selectable>{excerpt}</AppText> : null}
           <View style={[styles.notice, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
             <Info size={16} color={colors.primary} style={styles.noticeIcon} />
@@ -106,14 +117,10 @@ export function ReaderLayout({
           </View>
         </Card>
 
-        <View style={styles.textSection}>
+        {explanation ? <View style={styles.textSection}>
           <ReaderSectionHeading title="सरल भावार्थ" />
-          {explanation ? (
-            <AppText size={17} selectable>{explanation}</AppText>
-          ) : (
-            <AppText size={14} color={colors.muted}>इस पाठ का प्रमाणित भावार्थ अभी उपलब्ध नहीं है।</AppText>
-          )}
-        </View>
+          <AppText size={17} selectable>{explanation}</AppText>
+        </View> : null}
 
         {context ? (
           <Card tone="tint" style={styles.contextCard}>
@@ -122,9 +129,8 @@ export function ReaderLayout({
           </Card>
         ) : null}
 
-        <View style={styles.textSection}>
+        {glossary.length ? <View style={styles.textSection}>
           <ReaderSectionHeading title="कठिन शब्द" />
-          {glossary.length ? (
             <Card style={styles.glossary}>
               {glossary.map((item, index) => (
                 <View key={item.term} style={[styles.glossaryRow, index < glossary.length - 1 && { borderBottomColor: colors.divider, borderBottomWidth: StyleSheet.hairlineWidth }]}>
@@ -133,21 +139,18 @@ export function ReaderLayout({
                 </View>
               ))}
             </Card>
-          ) : (
-            <Card tone="tint"><AppText size={14} color={colors.muted}>शब्दार्थ उपलब्ध होने पर यहाँ दिखेंगे।</AppText></Card>
-          )}
-        </View>
+        </View> : null}
 
         <View style={[styles.sourceNote, { borderTopColor: colors.divider }]}>
           <AppText size={12} color={colors.muted} selectable>{source}</AppText>
         </View>
       </ScrollView>
-      <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.divider }]}>
+      {hasNavigation ? <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.divider }]}>
         {progress !== null ? <View style={[styles.progressTrack, { backgroundColor: colors.divider }]}><View style={[styles.progressFill, { width: `${progress * 100}%`, backgroundColor: colors.primary }]} /></View> : null}
         <FooterButton title={previousLabel} direction="previous" disabled={!previous} onPress={() => previous?.()} />
-        <AppText size={13} bold color={colors.muted} style={styles.footerPosition}>{positionLabel ?? 'पठन'}</AppText>
+        {positionLabel ? <AppText size={13} bold color={colors.muted} style={styles.footerPosition}>{positionLabel}</AppText> : null}
         <FooterButton title={nextLabel} direction="next" primary disabled={!next} onPress={() => next?.()} />
-      </View>
+      </View> : null}
     </SafeAreaView>
   );
 }
@@ -188,7 +191,6 @@ const styles = StyleSheet.create({
   fontDivider: { width: StyleSheet.hairlineWidth, height: 24 },
   body: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 28, gap: 18 },
   titleBlock: { gap: 7 },
-  eyebrow: { alignSelf: 'flex-start', borderRadius: 15, paddingHorizontal: 10, paddingVertical: 3 },
   sourceCard: { padding: 17, gap: 12, borderRadius: 18 },
   sourceHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   notice: { borderRadius: 13, borderWidth: 1, padding: 12, marginTop: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
@@ -207,5 +209,5 @@ const styles = StyleSheet.create({
   footerPosition: { minWidth: 58, textAlign: 'center' },
   progressTrack: { position: 'absolute', top: 0, left: 0, right: 0, height: 2 },
   progressFill: { height: 2 },
-  footerButton: { minHeight: 44, borderWidth: 1, borderRadius: 13, paddingHorizontal: 10, flexDirection: 'row', gap: 3, alignItems: 'center', justifyContent: 'center' },
+  footerButton: { minWidth: 0, flexShrink: 1, minHeight: 44, borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, flexDirection: 'row', gap: 3, alignItems: 'center', justifyContent: 'center' },
 });
