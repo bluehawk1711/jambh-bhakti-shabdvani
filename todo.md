@@ -17,7 +17,7 @@ Track route implementation and device review separately. The reference map is in
 - [x] **_3 Shabdvani catalogue:** search, saved filter, number bottom sheet and numbered rows.
 - [x] **_4 Sabad reader:** supplied excerpt and availability note, Sabad 1 meaning/context/glossary, font, appearance, bookmark, share and sticky navigation.
 - [x] **_5 Sakhi collection:** category filters, saved results, share action and the text availability notice.
-- [x] **_6 Twenty-nine rules:** category filters, search and detail links for all 29 records.
+- [x] **_6 Twenty-nine rules:** forest editorial header, animated single-open cards, category filters, Hindi/Latin search, empty-results recovery, bookmarks and detail links for all 29 records.
 - [x] **_7 Panchang:** month view, picker, date selection, dated snapshot and recovery from unsupported dates.
 - [x] **_8 Dham directory:** location filters, search, empty state, local illustrations and detail links.
 - [x] **_9 Dham detail:** illustration, location, travel information status, related event and next Dham.

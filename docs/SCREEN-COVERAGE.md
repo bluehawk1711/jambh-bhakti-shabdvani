@@ -7,19 +7,19 @@ This map connects the 14 current mobile references in `ui/_1` through `ui/_14` t
 | Reference | Screen | Route and primary actions |
 |---|---|---|
 | _1 | First-run onboarding | `/onboarding` — choose Hindi, then appearance and text size; Marwadi and English stay visible as disabled “जल्द आ रहा है” choices. |
-| _2 | Home | `/(tabs)` — open Panchang/moon, reading, shortcuts, Jap, rules, events and Dham. |
-| _3 | Shabdvani catalogue | `/(tabs)/shabdvani` — search, saved filter, choose a number from the bottom sheet and open a reader. |
-| _4 | Sabad reader | `/shabdvani/[number]` — change text size/appearance, bookmark/share and navigate between supplied records. |
-| _5 | Sakhi collection | `/bhakti?category=sakhi` — browse the filtered devotional collection and open an item. |
-| _6 | Twenty-nine rules | `/(tabs)/niyam`, `/niyam/[number]` — browse all supplied rule titles and open detail. |
-| _7 | Panchang and events | `/panchang`, `/(tabs)/melas`, `/melas/[id]` — move through calendar dates, select a date and open recorded events. |
-| _8 | Dham directory | `/dham` — open a supplied Dham illustration and detail. |
-| _9 | Dham detail | `/dham/[slug]` — see the supplied illustration, availability note, event link and next-Dham action. |
-| _10 | Bhajan and Aarti collections | `/bhakti`, `/bhajan`, `/bhakti/[type]/[id]` — browse collections; use the Play Store action for the separate Jambhakti Bhajan app. |
-| _11 | Religious events | `/(tabs)/melas`, `/melas/[id]` — browse dates and event details; reminder preferences do not schedule notifications. |
-| _12 | Bishnoi history | `/biography` — read the supplied timeline and related history links. |
-| _13 | Complete menu | `/menu` — navigate to the app’s main feature groups. |
-| _14 | Vishnu Jap | `/(tabs)/jap` — increment/decrement, choose a goal, reset through confirmation and retain progress. |
+| _2 | Home | `/(tabs)` — illustrated masthead, date shortcuts linking to Panchang and the moon gallery, reading, Jap, rules, events and Dham. |
+| _3 | Shabdvani catalogue | `/(tabs)/shabdvani` — source catalogue and available Hindi meaning, search by Hindi or Latin digits, saved filter, number picker and reader links. Marwadi remains unavailable. |
+| _4 | Sabad reader | `/shabdvani/[number]` — saffron title panel, selectable excerpt, Hindi meaning and Marwadi availability where applicable, font and appearance controls, bookmark/share and fixed previous/next navigation. |
+| _5 | Sakhi collection | `/bhakti?category=sakhi` — featured first record, catalogue cards, search, bookmarks and reader links. The featured record has a share action. Verified Sakhi bodies remain unavailable. |
+| _6 | Twenty-nine rules | `/(tabs)/niyam`, `/niyam/[number]` — forest header, category filters, Hindi/Latin number search, animated numbered accordion cards, bookmarks and reader links for all 29 existing records. Verified explanations remain unavailable. |
+| _7 | Panchang and events | `/panchang`, `/(tabs)/melas`, `/melas/[id]` — forest masthead with Vikram Samvat, city pill and menu action; मासिक / अमावस्या / पर्व व मेले views; month calendar with picker, daily panchang, searchable event cards and recorded event links. |
+| _8 | Dham directory | `/dham` — saffron masthead with Dham count, toggle search, district filter chips and arch-image cards with tone backgrounds; open a supplied Dham illustration and detail. |
+| _9 | Dham detail | `/dham/[slug]` — saffron masthead with arch illustration, tag pill, back and share; darshan time and fair bento row, history and facilities cards with unavailable notes for Dhams without verified detail, availability note, event link and next-Dham action. |
+| _10 | Bhajan and Aarti collections | `/bhakti`, `/bhajan`, `/bhakti/[type]/[id]` — saffron masthead with saved link, featured text card with reader action, category and saved chips, tone cards with thumbnails, bookmarks and reader buttons; use the Play Store action for the separate Jambhakti Bhajan app. |
+| _11 | Religious events | `/(tabs)/melas`, `/melas/[id]` — saffron masthead with Samvat pill and Panchang shortcut, tone event cards, and event detail with reminder preference and related Dham link; reminder preferences do not schedule notifications. |
+| _12 | Bishnoi history | `/biography` — masthead with heritage pill, family card, tone milestone cards with local images, and Katha and Dham links. |
+| _13 | Complete menu | `/menu` — opens from the Home header and the main sections link with a short rise. Masthead with search and close, two quick shortcut tiles, searchable accordion sections and an empty state. The close control returns to the previous route or Home. |
+| _14 | Vishnu Jap | `/(tabs)/jap` — masthead with daily goal selector and progress, tap ring, increment/decrement, reset confirmation, haptics switch and retained progress. |
 
 ## Supporting routes
 

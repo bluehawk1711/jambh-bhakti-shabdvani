@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -17,11 +18,12 @@ const referencePhase = moonPhaseForTithi(panchangSnapshot.paksha, panchangSnapsh
 const initialSelection = referencePhase === null ? 0 : closestMoonPhase(referencePhase);
 
 export default function MoonGalleryScreen() {
+  const { phase: phaseParam } = useLocalSearchParams<{ phase?: string }>();
   const colors = useThemeColors();
   const { width, fontScale } = useWindowDimensions();
   const fontSize = useAppStore((state) => state.fontSize);
   const [mode, setMode] = useState<GalleryMode>('phases');
-  const [phase, setPhase] = useState<number>(moonPhases[initialSelection].phase);
+  const [phase, setPhase] = useState<number>(phaseParam === 'full' ? 0.5 : moonPhases[initialSelection].phase);
   const startPhase = useSharedValue(phase);
   const currentIndex = closestMoonPhase(phase);
   const current = moonPhases[currentIndex];

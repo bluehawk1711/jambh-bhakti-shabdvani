@@ -16,7 +16,7 @@ The app currently uses bundled offline reference content with a repository bound
 - Verified full Aarti, Sakhi, Bhajan, Mantra and Katha text, author/source details where not supplied, and all rule explanations.
 - Astronomical Panchang values outside the one dated snapshot. Month navigation uses Gregorian dates only; other lunar data is explicitly unavailable.
 - Event dates, locations, routes and countdowns are sample references. Check with organizers before travel.
-- Dham photography and location detail. The app uses supplied symbolic illustrations from the matching `ui/` folders, not photographs of real sites. The detail page keeps route and sightseeing information unavailable until verified source content exists.
+- Dham photography and location detail. The app uses supplied symbolic illustrations from the matching `ui/` folders, not photographs of real sites. Mukam shows the supplied `ui/_9` tag, location, darshan time, fair, history and facility list; other Dhams and route/sightseeing rows keep the explicit unavailable note until verified source content exists.
 - Real local notifications. Reminder preferences persist on device, but no notification permission is requested and no alert is scheduled.
 
 Missing text is marked as unavailable in the reader. The app does not scrape or mirror website prose, artwork or lyrics.

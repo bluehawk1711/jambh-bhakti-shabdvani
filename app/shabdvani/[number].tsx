@@ -8,15 +8,17 @@ export default function SabadReaderScreen() {
   const number = Number(rawNumber);
   const sabad = sabads[number - 1];
   if (!sabad || !Number.isInteger(number)) {
-    return <ReaderUnavailable title="??? ???? ????" message="1 ?? 120 ?? ??? ??? ??? ??????" action="???????? ?????" onPress={() => router.replace('/(tabs)/shabdvani')} />;
+    return <ReaderUnavailable title="सबद नहीं मिला" message="१ से १२० तक कोई सबद चुनें।" action="शब्दवाणी खोलें" onPress={() => router.replace('/(tabs)/shabdvani')} />;
   }
   return (
     <ReaderLayout
       headerTitle={`सबद ${number}`}
+      presentation="sabad"
       contentTitle={sabad.title}
+      subtitle={sabad.available ? 'गुरु जम्भेश्वर भगवान की शब्दवाणी' : 'इस सबद का शीर्षक उपलब्ध नहीं है'}
       eyebrow={`सबद ${number} / 120${sabad.available ? '' : ' · शीर्षक उपलब्ध नहीं'}`}
       bookmarkId={sabad.id}
-      source="गुरु जम्भेश्वर भगवान की शब्दवाणी · प्रमाणित मूल पाठ उपलब्ध होने पर जोड़ा जाएगा।"
+      source="स्रोत · गुरु जम्भेश्वर भगवान की शब्दवाणी"
       excerpt={number === 1 ? `${sabad.title}…` : undefined}
       explanation={number === 1 ? 'सच्चे गुरु को पहचानो और उसी के बताए धर्म की बात करो। गुरु का गहना उसका सहज स्वभाव, शील और ज्ञान है। जैसे कच्चे घड़े में पानी नहीं ठहरता, वैसे ही सच्चे उपदेश के बिना मन नहीं ठहरता।' : undefined}
       context={number === 1 ? 'यह पहला सबद जाम्भोजी ने बाल्यकाल में पुरोहित खेमनराय से कहा, ऐसा टीका में बताया गया है।' : undefined}
@@ -29,7 +31,7 @@ export default function SabadReaderScreen() {
       previous={number > 1 ? () => router.replace(`/shabdvani/${number - 1}`) : undefined}
       next={number < 120 ? () => router.replace(`/shabdvani/${number + 1}`) : undefined}
       previousLabel="‹ पिछला"
-      nextLabel="अगला ›"
+      nextLabel="अगला सबद"
     />
   );
 }

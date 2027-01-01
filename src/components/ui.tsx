@@ -52,12 +52,14 @@ export function AppText({ children, size = 16, color, serif = false, bold = fals
   );
 }
 
-export function Screen({ children, scroll = true, contentStyle, footer }: {
+export function Screen({ children, scroll = true, contentStyle, footer, masthead, mastheadTone = 'saffron' }: {
   children: ReactNode;
   scroll?: boolean;
   bottomInset?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
   footer?: ReactNode;
+  masthead?: ReactNode;
+  mastheadTone?: 'saffron' | 'forest';
 }) {
   const colors = useThemeColors();
   const router = useRouter();
@@ -81,23 +83,28 @@ export function Screen({ children, scroll = true, contentStyle, footer }: {
       runOnJS(changeTab)(event.translationX < 0 ? 1 : -1);
     });
 
+  const bodyStyle = [styles.content, contentStyle, canSwipeTabs && { paddingBottom: 84 + insets.bottom }];
+  const pageSurface = { backgroundColor: colors.background };
+  const body = masthead ? <>{masthead}<View style={bodyStyle}>{children}</View></> : children;
+
   return (
     <GestureDetector gesture={swipeTabs}>
-      <SafeAreaView edges={canSwipeTabs ? ['top'] : ['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
+      <SafeAreaView edges={canSwipeTabs || masthead ? ['top'] : ['top', 'bottom']} style={[styles.screen, { backgroundColor: masthead ? mastheadTone === 'forest' ? colors.forest : colors.heroBackground : colors.background }]}>
         {scroll ? (
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, contentStyle, canSwipeTabs && { paddingBottom: 84 + insets.bottom }]}>
-            {children}
+          <ScrollView style={pageSurface} keyboardShouldPersistTaps="handled" contentContainerStyle={masthead ? undefined : bodyStyle}>
+            {body}
           </ScrollView>
         ) : (
-          <View style={[styles.content, styles.fill, contentStyle, canSwipeTabs && { paddingBottom: 84 + insets.bottom }]}>{children}</View>
+          <View style={masthead ? [styles.fill, pageSurface] : [bodyStyle, styles.fill]}>{body}</View>
         )}
         {footer}
+        {masthead && !canSwipeTabs ? <View style={{ height: insets.bottom, backgroundColor: footer ? colors.surface : colors.background }} /> : null}
       </SafeAreaView>
     </GestureDetector>
   );
 }
 
-export function AppHeader({ title, subtitle, right, back = true, onBack, meta, actionsBelow = false, inset = false, feature }: {
+export function AppHeader({ title, subtitle, right, back = true, onBack, meta, actionsBelow = false, inset = false, feature, variant = 'compact', tone = 'saffron', brandSubtitle, position, toolbar }: {
   title: string;
   subtitle?: string;
   right?: ReactNode;
@@ -107,32 +114,51 @@ export function AppHeader({ title, subtitle, right, back = true, onBack, meta, a
   actionsBelow?: boolean;
   inset?: boolean;
   feature?: ReactNode;
+  variant?: 'compact' | 'masthead' | 'editorial';
+  tone?: 'saffron' | 'forest';
+  brandSubtitle?: string;
+  position?: string;
+  toolbar?: ReactNode;
 }) {
   const router = useRouter();
   const colors = useThemeColors();
-  const home = Boolean(feature);
+  const masthead = variant === 'masthead';
+  const editorial = variant === 'editorial';
+  const filled = masthead || editorial;
+  const forest = tone === 'forest';
+  const headerText = forest ? colors.forestText : colors.heroText;
+  const headerMuted = forest ? colors.forestMuted : colors.heroMuted;
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')));
   return (
     <View style={[
       styles.header,
       inset && styles.insetHeader,
-      home ? { backgroundColor: colors.heroBackground } : { borderColor: colors.divider },
-      home && styles.featureHeader,
+      filled ? { backgroundColor: forest ? colors.forest : colors.heroBackground } : { borderColor: colors.divider },
+      filled && styles.featureHeader,
     ]}>
       <View style={styles.headerRow}>
-        {back ? <IconButton icon={ArrowLeft} label="पीछे जाएँ" onPress={goBack} quiet /> : null}
-        {home ? (
+        {back ? <IconButton icon={ArrowLeft} label="पीछे जाएँ" onPress={goBack} quiet tone={filled ? forest ? 'forestAction' : 'masthead' : undefined} /> : null}
+        {masthead ? (
           <View style={styles.brandLockup}>
             <Image source={require('../../assets/images/brand-diya.png')} style={styles.brandImage} accessible={false} />
-            <AppText size={15} bold color={colors.heroText}>जम्भ भक्ति</AppText>
+            <View style={styles.headerTitle}>
+              <AppText size={14} bold color={headerText}>जम्भ भक्ति</AppText>
+              {brandSubtitle ? <AppText size={11} color={headerMuted}>{brandSubtitle}</AppText> : null}
+            </View>
+          </View>
+        ) : editorial ? (
+          <View style={styles.readerHeaderCenter}>
+            {position ? <View style={[styles.readerPosition, { backgroundColor: forest ? colors.sage : colors.heroAccent }]}>
+              <AppText size={12} bold color={forest ? colors.forestOnAccent : colors.heroOnAccent} style={styles.centerText}>{position}</AppText>
+            </View> : null}
           </View>
         ) : <AppText accessibilityRole="header" size={back ? 23 : 27} serif bold style={styles.headerTitle}>{title}</AppText>}
         {right && !actionsBelow ? <View style={styles.headerActions}>{right}</View> : null}
       </View>
-      {home ? <View style={styles.featureBody}>
+      {filled ? <View style={styles.featureBody}>
         <View style={styles.featureCopy}>
-          <AppText accessibilityRole="header" size={25} serif bold color={colors.heroText}>{title}</AppText>
-          {subtitle ? <AppText size={12} color={colors.heroMuted}>{subtitle}</AppText> : null}
+          <AppText accessibilityRole="header" size={23} serif bold color={headerText}>{title}</AppText>
+          {subtitle ? <AppText size={12} color={headerMuted}>{subtitle}</AppText> : null}
           {meta}
         </View>
         {feature}
@@ -140,28 +166,39 @@ export function AppHeader({ title, subtitle, right, back = true, onBack, meta, a
         {subtitle ? <AppText size={13} color={colors.muted} style={styles.headerSubtitle}>{subtitle}</AppText> : null}
         {meta}
       </View> : null}
+      {toolbar}
       {right && actionsBelow ? <View style={[styles.headerToolbar, { borderTopColor: colors.divider }]}>{right}</View> : null}
     </View>
   );
 }
 
-export function IconButton({ icon: Icon, label, onPress, selected = false, quiet = false }: {
+export function IconButton({ icon: Icon, label, onPress, selected = false, quiet = false, round = false, tone = 'surface' }: {
   icon: LucideIcon;
   label: string;
   onPress: () => void;
   selected?: boolean;
   quiet?: boolean;
+  round?: boolean;
+  tone?: 'surface' | 'masthead' | 'mastheadAction' | 'mastheadSurface' | 'forestAction' | 'forestLight';
 }) {
   const colors = useThemeColors();
+  const onMasthead = tone !== 'surface';
+  const foreground = tone === 'forestAction' || tone === 'forestLight' ? colors.forest : tone === 'mastheadSurface' ? colors.primary : tone === 'mastheadAction' ? colors.heroOnAccent : tone === 'masthead' ? colors.heroText : selected ? colors.primary : colors.ink;
+  const background = tone === 'forestAction' ? colors.sage : tone === 'forestLight' ? colors.forestText : tone === 'mastheadSurface' ? colors.surface : tone === 'mastheadAction' ? colors.heroAccent : onMasthead ? colors.heroSurface : colors.surface;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.iconButton, { borderWidth: quiet ? 0 : StyleSheet.hairlineWidth, borderColor: colors.divider, backgroundColor: selected || pressed ? colors.tint : quiet ? 'transparent' : colors.surface, opacity: pressed ? 0.75 : 1 }]}
+      style={({ pressed }) => [styles.iconButton, (onMasthead || round) && styles.roundIcon, {
+        borderWidth: quiet || onMasthead ? 0 : StyleSheet.hairlineWidth,
+        borderColor: colors.divider,
+        backgroundColor: onMasthead ? background : selected || pressed ? colors.tint : quiet ? 'transparent' : background,
+        opacity: pressed ? 0.75 : 1,
+      }]}
     >
-      <Icon size={21} color={selected ? colors.primary : colors.ink} />
+      <Icon size={21} color={foreground} />
     </Pressable>
   );
 }
@@ -248,18 +285,20 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
   );
 }
 
-export type SegmentOption = { value: string; label: string; icon?: LucideIcon };
+export type SegmentOption = { value: string; label: string; icon?: LucideIcon; disabled?: boolean; accessibilityLabel?: string };
 
 export function AnimatedSegmentedControl({
   options,
   value,
   onChange,
   label,
+  tone = 'surface',
 }: {
   options: SegmentOption[];
   value: string;
   onChange: (value: string) => void;
   label: string;
+  tone?: 'surface' | 'masthead' | 'forest';
 }) {
   const colors = useThemeColors();
   const [width, setWidth] = useState(0);
@@ -283,14 +322,18 @@ export function AnimatedSegmentedControl({
       accessibilityRole="tablist"
       accessibilityLabel={label}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={[styles.segmentedControl, { backgroundColor: colors.tint, borderColor: colors.divider }]}
+      style={[styles.segmentedControl, tone !== 'surface' && styles.mastheadSegments, {
+        backgroundColor: tone === 'masthead' ? colors.heroSurface : tone === 'forest' ? colors.sage : colors.tint,
+        borderColor: tone === 'masthead' ? colors.heroSurface : tone === 'forest' ? colors.sage : colors.divider,
+      }]}
     >
       {width > 0 ? (
         <Animated.View
           pointerEvents="none"
           style={[
             styles.segmentIndicator,
-            { width: Math.max(segmentWidth - 6, 0), backgroundColor: colors.surface },
+            tone !== 'surface' && styles.mastheadIndicator,
+            { width: Math.max(segmentWidth - 6, 0), backgroundColor: tone === 'masthead' ? colors.heroAccent : tone === 'forest' ? colors.sageTint : colors.surface },
             indicatorStyle,
           ]}
         />
@@ -304,6 +347,7 @@ export function AnimatedSegmentedControl({
             option={option}
             selected={selected}
             Icon={Icon}
+            tone={tone}
             onPress={() => {
               if (selected) return;
               onChange(option.value);
@@ -321,28 +365,37 @@ function SegmentItem({
   selected,
   Icon,
   onPress,
+  tone,
 }: {
   option: SegmentOption;
   selected: boolean;
   Icon?: LucideIcon;
   onPress: () => void;
+  tone: 'surface' | 'masthead' | 'forest';
 }) {
   const colors = useThemeColors();
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const foreground = tone === 'forest'
+    ? selected ? colors.ink : option.disabled ? colors.forest : colors.forestOnAccent
+    : tone === 'masthead'
+      ? selected ? colors.heroOnAccent : option.disabled ? colors.heroMuted : colors.heroText
+      : selected ? colors.primary : colors.muted;
   return (
     <Pressable
       accessibilityRole="tab"
-      accessibilityState={{ selected }}
+      accessibilityLabel={option.accessibilityLabel ?? option.label}
+      accessibilityState={{ selected, disabled: option.disabled }}
       aria-selected={selected}
+      disabled={option.disabled}
       onPress={onPress}
       onPressIn={() => { scale.value = withSpring(0.97, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
       onPressOut={() => { scale.value = withSpring(1, { damping: 22, stiffness: 280, reduceMotion: ReduceMotion.System }); }}
       style={styles.segmentItem}
     >
       <Animated.View style={[styles.segmentItemContent, animatedStyle]}>
-        {Icon ? <Icon size={14} color={selected ? colors.primary : colors.muted} /> : null}
-        <AppText size={13} bold={selected} color={selected ? colors.primary : colors.muted} style={styles.segmentLabel}>
+        {Icon ? <Icon size={14} color={foreground} /> : null}
+        <AppText size={13} bold={selected} color={foreground} style={styles.segmentLabel}>
           {option.label}
         </AppText>
       </Animated.View>
@@ -350,28 +403,37 @@ function SegmentItem({
   );
 }
 
-export function SearchField({ value, onChangeText, placeholder, accessibilityLabel = 'खोजें', onSubmitEditing }: {
+export function SearchField({ value, onChangeText, placeholder, accessibilityLabel = 'खोजें', onSubmitEditing, actionButton = false, autoFocus = false }: {
   value: string;
   onChangeText: (value: string) => void;
   placeholder: string;
   accessibilityLabel?: string;
   onSubmitEditing?: () => void;
+  actionButton?: boolean;
+  autoFocus?: boolean;
 }) {
   const colors = useThemeColors();
   return (
-    <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-      <Search size={19} color={colors.muted} />
+    <View style={[styles.search, actionButton && styles.searchPill, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
+      {!actionButton ? <Search size={19} color={colors.muted} /> : null}
       <TextInput
         accessibilityLabel={accessibilityLabel}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.muted}
-        style={{ flex: 1, color: colors.ink, fontFamily: 'NotoSans', fontSize: 15, paddingVertical: 8 }}
+        style={{ flex: 1, minWidth: 0, color: colors.ink, fontFamily: 'NotoSans', fontSize: 15, paddingVertical: 8 }}
         returnKeyType="search"
         onSubmitEditing={onSubmitEditing}
+        autoFocus={autoFocus}
         autoCorrect={false}
       />
+      {actionButton ? <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="सबद खोजें"
+        onPress={onSubmitEditing}
+        style={({ pressed }) => [styles.searchAction, { backgroundColor: colors.primary, opacity: pressed ? 0.75 : 1 }]}
+      ><Search size={19} color={colors.onPrimary} /></Pressable> : null}
     </View>
   );
 }
@@ -402,22 +464,28 @@ export function ItemRow({ title, subtitle, leading, trailing, accessory, onPress
   </View>;
 }
 
-export function BookmarkAction({ id }: { id: string }) {
+export function BookmarkAction({ id, title, tone = 'surface' }: { id: string; title?: string; tone?: 'surface' | 'masthead' | 'forest' }) {
   const colors = useThemeColors();
   const saved = useAppStore((state) => state.bookmarks.includes(id));
   const toggle = useAppStore((state) => state.toggleBookmark);
+  const filled = tone !== 'surface';
+  const color = tone === 'forest' || (tone === 'masthead' && saved) ? colors.forest : tone === 'masthead' ? colors.heroOnAccent : saved ? colors.primary : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={saved ? 'सहेजना हटाएँ' : 'सहेजें'}
+      accessibilityLabel={title ? `${title} ${saved ? 'सहेजे हुए से हटाएँ' : 'सहेजें'}` : saved ? 'सहेजना हटाएँ' : 'सहेजें'}
       accessibilityState={{ selected: saved }}
       onPress={() => {
         toggle(id);
         showActionToast(saved ? 'सहेजे हुए पाठ से हटाया' : 'पाठ सहेजा गया');
       }}
-      style={styles.iconButton}
+      style={({ pressed }) => [
+        styles.iconButton,
+        filled && [styles.roundIcon, { backgroundColor: tone === 'forest' || saved ? colors.sage : colors.heroAccent }],
+        pressed && { opacity: 0.66 },
+      ]}
     >
-      <Bookmark size={21} color={saved ? colors.primary : colors.ink} fill={saved ? colors.primary : 'transparent'} />
+      <Bookmark size={21} color={color} fill={saved ? color : 'transparent'} />
     </Pressable>
   );
 }
@@ -459,7 +527,10 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: '100%', boxSizing: 'border-box', alignSelf: 'stretch', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 44, gap: 16 },
   header: { paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, gap: 3 },
   insetHeader: { paddingTop: 5, paddingHorizontal: 16 },
-  featureHeader: { marginHorizontal: -16, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 0, borderBottomLeftRadius: 20, borderBottomRightRadius: 20, gap: 12 },
+  featureHeader: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 18, borderBottomWidth: 0, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, gap: 12 },
+  readerHeaderCenter: { flex: 1, minWidth: 0, alignItems: 'center' },
+  readerPosition: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 2 },
+  centerText: { textAlign: 'center' },
   headerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandLockup: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9 },
   brandImage: { width: 40, height: 40, borderRadius: 20 },
@@ -472,17 +543,22 @@ const styles = StyleSheet.create({
   headerToolbar: { flexDirection: 'row', justifyContent: 'flex-start', paddingTop: 5 },
   sheetHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 14, paddingBottom: 10 },
   iconButton: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  roundIcon: { borderRadius: 22 },
   card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 10 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   inlineAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   action: { minHeight: 48, borderWidth: 1, borderRadius: 13, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   chip: { minHeight: 44, paddingHorizontal: 14, borderWidth: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   segmentedControl: { minHeight: 54, borderWidth: 1, borderRadius: 16, padding: 4, flexDirection: 'row', position: 'relative' },
+  mastheadSegments: { borderRadius: 26 },
+  mastheadIndicator: { borderRadius: 22 },
   segmentIndicator: { position: 'absolute', top: 4, bottom: 4, borderRadius: 11 },
   segmentItem: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   segmentItemContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 3, maxWidth: '100%' },
   segmentLabel: { textAlign: 'center' },
   search: { minHeight: 50, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  searchPill: { borderRadius: 28, paddingRight: 3, paddingVertical: 2 },
+  searchAction: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
   rowMain: { flex: 1, minWidth: 0, minHeight: 56, paddingVertical: 9, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
   rowLeading: { minWidth: 30, alignItems: 'center' },

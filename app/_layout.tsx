@@ -25,16 +25,23 @@ import { useTheme } from 'panelui-native/theme';
 import { useToast } from 'panelui-native/components/toast';
 import { useAppStore } from '../src/store';
 import { lightColors, useThemeColors } from '../src/theme';
+import { WebRouteTransition } from '../src/components/web-route-transition';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
+const pushDuration = 240;
+const menuDuration = 310;
+const fadeDuration = 220;
 
 function Navigation() {
   const colors = useThemeColors();
   const reducedMotion = useReducedMotion();
+  const segments = useSegments();
+  const pathname = usePathname();
+  const hasMasthead = (segments[0] === '(tabs)' && segments.length <= 2) || pathname === '/panchang' || pathname === '/bhakti' || pathname === '/menu' || pathname === '/biography' || pathname === '/bhajan' || pathname === '/dham' || pathname.startsWith('/dham/') || pathname.startsWith('/melas/');
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background).catch((error) => {
@@ -45,18 +52,24 @@ function Navigation() {
   return (
     <>
       <InitialOnboardingRedirect />
-      <StatusBar style={colors.background === lightColors.background ? 'dark' : 'light'} />
+      <StatusBar style={!hasMasthead && colors.background === lightColors.background ? 'dark' : 'light'} />
       <Stack
+        screenLayout={Platform.OS === 'web' && !reducedMotion ? ({ children, route }) => {
+          const menu = route.name === 'menu';
+          const fade = route.name === '(tabs)' || route.name === 'moon-gallery' || route.name === 'onboarding';
+          return <WebRouteTransition motion={menu ? 'lift' : fade ? 'fade' : 'push'} duration={menu ? menuDuration : fade ? fadeDuration : pushDuration}>{children}</WebRouteTransition>;
+        } : undefined}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
-          animation: reducedMotion ? 'none' : 'slide_from_right',
+          animation: reducedMotion ? 'none' : 'simple_push',
+          animationDuration: pushDuration,
         }}
       >
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding" options={{ animation: reducedMotion ? 'none' : 'fade' }} />
+        <Stack.Screen name="onboarding" options={{ animation: reducedMotion ? 'none' : 'fade', animationDuration: fadeDuration }} />
         <Stack.Screen name="panchang" />
-        <Stack.Screen name="moon-gallery" />
+        <Stack.Screen name="moon-gallery" options={{ animation: reducedMotion ? 'none' : 'fade', animationDuration: fadeDuration }} />
         <Stack.Screen name="bhakti/index" />
         <Stack.Screen name="bhakti/[type]/[id]" />
         <Stack.Screen name="bhajan" />
@@ -64,7 +77,7 @@ function Navigation() {
         <Stack.Screen name="katha/[id]" />
         <Stack.Screen name="dham/index" />
         <Stack.Screen name="dham/[slug]" />
-        <Stack.Screen name="menu" />
+        <Stack.Screen name="menu" options={{ animation: reducedMotion ? 'none' : 'fade_from_bottom', animationDuration: menuDuration }} />
         <Stack.Screen name="biography" />
         <Stack.Screen name="search" />
         <Stack.Screen name="notifications" />

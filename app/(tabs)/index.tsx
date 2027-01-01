@@ -5,10 +5,12 @@ import { ArrowRight, Bell, BookOpen, CalendarDays, ChevronRight, Flame, Heart, L
 import { AppHeader, AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
 import { BhajanAppLink } from '../../src/components/bhajan-app-link';
 import { DhamIllustration } from '../../src/components/dham-illustration';
-import { dhams, events, rules, sabads } from '../../src/content/data';
+import { dhams, events, panchangSnapshot, rules, sabads } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
 import { PanchangBanner } from '../../src/components/panchang-banner';
+import { PanchangWeek } from '../../src/components/panchang-week';
+import { dateTitle } from '../../src/components/month-calendar';
 import { showActionToast } from '../../src/feedback';
 
 const shortcuts = [
@@ -22,6 +24,7 @@ const shortcuts = [
   { title: 'मेले', path: '/melas', icon: CalendarDays },
 ];
 const menuRoute = '/menu' as Href;
+const samvatLabel = new Intl.NumberFormat('hi-IN-u-nu-deva', { useGrouping: false }).format(Number(panchangSnapshot.samvat));
 
 const journey = [
   { year: '1508', title: 'अवतार', detail: 'भादो वदी 8, पीपासर' },
@@ -50,23 +53,28 @@ export default function HomeScreen() {
   };
 
   return (
-    <Screen contentStyle={{ paddingTop: 4, gap: 16 }}>
-      <AppHeader title="जय गुरु जम्भेश्वर भगवान" subtitle="निवण प्रणाम" back={false}
+    <Screen contentStyle={{ paddingTop: 16, gap: 16 }} masthead={
+      <AppHeader title="जय गुरु जम्भेश्वर भगवान" subtitle="जाम्भाणी वाणी एवं बिश्नोई संस्कृति" back={false} variant="masthead"
+        brandSubtitle={`निवण प्रणाम · ${dateTitle(panchangSnapshot.date)}`}
         right={<View style={styles.headerControls}>
-          <IconButton icon={Search} label="खोजें" onPress={() => router.push('/search')} />
-          <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} />
-          <IconButton icon={Menu} label="सम्पूर्ण मेन्यू" onPress={() => router.push(menuRoute)} />
+          <IconButton icon={Search} label="खोजें" onPress={() => router.push('/search')} tone="masthead" />
+          <IconButton icon={Bell} label="सूचना इतिहास" onPress={() => router.push('/notifications')} tone="masthead" />
+          <IconButton icon={Menu} label="सम्पूर्ण मेन्यू" onPress={() => router.push(menuRoute)} tone="mastheadAction" />
         </View>}
         meta={<Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/shabdvani')} style={({ pressed }) => [styles.welcomeAction, { backgroundColor: colors.heroAccent, opacity: pressed ? 0.76 : 1 }]}>
           <BookOpen size={16} color={colors.heroOnAccent} /><AppText size={13} bold color={colors.heroOnAccent}>शब्दवाणी पढ़ें</AppText>
         </Pressable>}
-        feature={<Image source={require('../../assets/images/home-landscape.png')} style={[styles.welcomeImage, { width: fontScale > 1.3 ? 64 : width <= 340 ? 88 : 112 }]} accessible={false} />}
+        feature={<Image source={require('../../assets/images/home-landscape.png')} style={[styles.welcomeImage, { borderColor: colors.heroAccent, width: fontScale > 1.3 ? 64 : width <= 340 ? 90 : 104 }]} accessible={false} />}
       />
-      <View style={styles.splitLine}>
-        <AppText size={20} serif bold style={styles.ruleTitleCopy}>पंचांग</AppText>
-        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`पसंदीदा शहर ${city} बदलें`} style={({ pressed }) => [styles.cityPill, { opacity: pressed ? 0.65 : 1 }]}>
-          <MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
-        </Pressable>
+    }>
+      <View style={styles.calendarPreview}>
+        <View style={styles.splitLine}>
+          <AppText size={17} serif bold style={styles.ruleTitleCopy}>पंचांग · संवत {samvatLabel}</AppText>
+          <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`पसंदीदा शहर ${city} बदलें`} style={({ pressed }) => [styles.cityPill, { opacity: pressed ? 0.65 : 1 }]}>
+            <MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
+          </Pressable>
+        </View>
+        <PanchangWeek />
       </View>
       <PanchangBanner />
 
@@ -125,8 +133,8 @@ export default function HomeScreen() {
 
       <Pressable onPress={() => router.push('/(tabs)/jap')} accessibilityRole="button" accessibilityLabel="विष्णु जप खोलें" style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
         <Card tone="forest" style={styles.japCard}>
-          <View style={[styles.japRing, { borderColor: colors.heroLine }]}><AppText size={20} serif bold color={colors.heroText}>{japCount}</AppText></View>
-          <View style={{ flex: 1, minWidth: 0 }}><AppText size={17} bold color={colors.heroAccent}>विष्णु जप</AppText><AppText size={12} color={colors.heroMuted}>{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
+          <View style={[styles.japRing, { borderColor: colors.forestMuted }]}><AppText size={20} serif bold color={colors.forestText}>{japCount}</AppText></View>
+          <View style={{ flex: 1, minWidth: 0 }}><AppText size={17} bold color={colors.forestText}>विष्णु जप</AppText><AppText size={12} color={colors.forestMuted}>{japCount} / 108 · पूरी माला: {malaCount}</AppText></View>
           <View style={[styles.japButton, { backgroundColor: colors.heroAccent }]}><AppText size={13} bold color={colors.heroOnAccent}>जप करें</AppText></View>
         </Card>
       </Pressable>
@@ -193,8 +201,9 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   headerControls: { flexDirection: 'row', gap: 4 },
-  welcomeAction: { minHeight: 44, borderRadius: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  welcomeImage: { height: 124, borderRadius: 13, flexShrink: 0 },
+  welcomeAction: { minHeight: 44, borderRadius: 24, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  welcomeImage: { height: 124, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, flexShrink: 0 },
+  calendarPreview: { gap: 6 },
   cityPill: { minHeight: 44, maxWidth: 180, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityLabel: { flexShrink: 1, minWidth: 0, textAlign: 'center' },
   splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },

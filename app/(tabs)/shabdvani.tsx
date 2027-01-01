@@ -2,34 +2,44 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ArrowRight, BookOpen, Bookmark, ChevronRight, Hash } from 'lucide-react-native';
+import { ArrowRight, Bell, Bookmark, Hash, Languages } from 'lucide-react-native';
 import { BottomSheet } from 'panelui-native/components/bottom-sheet';
-import { AnimatedSegmentedControl, AppHeader, AppText, Card, Screen, SearchField, SheetHeading } from '../../src/components/ui';
+import { AnimatedSegmentedControl, AppHeader, AppText, BookmarkAction, Card, IconButton, Screen, SearchField, SheetHeading } from '../../src/components/ui';
 import { sabads } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { bundledContentQuery } from '../../src/repository';
 import { useThemeColors } from '../../src/theme';
+import { showActionToast } from '../../src/feedback';
 
 const ranges = [0, 40, 80];
+const hindiNumber = new Intl.NumberFormat('hi-IN-u-nu-deva');
+const readingModes = [
+  { value: 'source', label: 'मूल वाणी' },
+  { value: 'meaning', label: 'हिंदी अर्थ' },
+  { value: 'marwadi', label: 'मारवाड़ी · जल्द', disabled: true, accessibilityLabel: 'मारवाड़ी, जल्द आ रहा है' },
+];
 
 export default function ShabdvaniScreen() {
   const router = useRouter();
   const colors = useThemeColors();
   const [query, setQuery] = useState('');
+  const [mode, setMode] = useState('source');
   const [range, setRange] = useState(0);
   const [savedOnly, setSavedOnly] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const bookmarks = useAppStore((state) => state.bookmarks);
   const { data } = useQuery(bundledContentQuery);
   const catalogue = data?.sabads ?? sabads;
+  const savedCount = bookmarks.filter((id) => id.startsWith('sabad-')).length;
   const visible = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase('hi-IN');
+    const needle = query.trim().toLocaleLowerCase('hi-IN').replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x966));
+    const number = /^(?:सबद\s*)?(\d+)$/.exec(needle)?.[1];
     return catalogue.filter((item) => {
-      const matchesText = !needle || String(item.number).includes(needle) || item.title.toLocaleLowerCase('hi-IN').includes(needle);
+      const matchesText = number ? item.number === Number(number) : !needle || item.title.toLocaleLowerCase('hi-IN').includes(needle);
       const matchesSaved = !savedOnly || bookmarks.includes(item.id);
-      return matchesText && matchesSaved;
+      return matchesText && matchesSaved && (mode !== 'meaning' || item.number === 1);
     });
-  }, [bookmarks, catalogue, query, savedOnly]);
+  }, [bookmarks, catalogue, mode, query, savedOnly]);
 
   const openSabad = (number: number) => {
     setPickerOpen(false);
@@ -37,46 +47,52 @@ export default function ShabdvaniScreen() {
   };
 
   return (
-    <Screen contentStyle={styles.content}>
-      <AppHeader title="शब्दवाणी" subtitle="गुरु जम्भेश्वर भगवान के 120 सबद" back={false} right={(
-        <Pressable onPress={() => router.push('/saved')} accessibilityRole="button" accessibilityLabel="सहेजे हुए पाठ" style={[styles.savedButton, { backgroundColor: colors.tint }]}>
-          <Bookmark size={16} color={colors.primary} />
-          <AppText size={12} bold color={colors.primary}>सहेजे हुए</AppText>
-        </Pressable>
-      )} />
-      <SearchField value={query} onChangeText={setQuery} placeholder="सबद नंबर (1–120) या शब्द खोजें…" accessibilityLabel="सबद संख्या या नाम खोजें" />
-
-      <Pressable onPress={() => openSabad(1)} accessibilityRole="button" accessibilityLabel="सबद 1 पर जारी रखें" style={({ pressed }) => ({ opacity: pressed ? 0.78 : 1 })}>
-        <Card tone="tint" style={styles.resume}>
-          <View style={[styles.resumeIcon, { backgroundColor: colors.surface }]}><BookOpen size={21} color={colors.primary} /></View>
-          <View style={styles.resumeCopy}>
-            <AppText size={12} bold color={colors.primary}>पहला सबद</AppText>
-            <AppText size={16} bold>{catalogue[0].title}</AppText>
+    <Screen contentStyle={styles.content} masthead={
+      <AppHeader
+        variant="masthead"
+        title="सम्पूर्ण शब्दवाणी"
+        subtitle="गुरु जम्भेश्वर भगवान के पावन सबद"
+        back={false}
+        right={
+          <View style={styles.headerActions}>
+            <IconButton icon={Bookmark} label="सहेजे हुए पाठ" tone="masthead" onPress={() => router.push('/saved')} />
+            <IconButton icon={Bell} label="सूचना इतिहास" tone="masthead" onPress={() => router.push('/notifications')} />
+            <IconButton icon={Languages} label="भाषा और पढ़ने की पसंद" tone="mastheadAction" onPress={() => router.push('/onboarding')} />
           </View>
-          <ArrowRight size={20} color={colors.primary} />
-        </Card>
-      </Pressable>
-
-      <AnimatedSegmentedControl
-        label="सबद फ़िल्टर"
-        value={savedOnly ? 'saved' : 'all'}
-        onChange={(value) => setSavedOnly(value === 'saved')}
-        options={[
-          { value: 'all', label: 'सभी सबद (120)' },
-          { value: 'saved', label: `सहेजे हुए (${bookmarks.filter((id) => id.startsWith('sabad-')).length})`, icon: Bookmark },
-        ]}
+        }
+        feature={
+          <View style={[styles.total, { backgroundColor: colors.heroAccent }]}>
+            <AppText size={16} bold color={colors.heroOnAccent}>{hindiNumber.format(catalogue.length)}</AppText>
+          </View>
+        }
+        toolbar={<AnimatedSegmentedControl label="शब्दवाणी पढ़ने का तरीका" tone="masthead" value={mode} onChange={setMode} options={readingModes} />}
       />
+    }>
+      <SearchField value={query} onChangeText={setQuery} placeholder="सबद संख्या (१–१२०) या शब्द खोजें…" accessibilityLabel="सबद संख्या या नाम खोजें"
+        actionButton onSubmitEditing={() => showActionToast(query.trim() ? `${hindiNumber.format(visible.length)} सबद मिले` : 'कोई शब्द या संख्या लिखें', undefined, 'info')} />
       <BottomSheet open={pickerOpen} onOpenChange={setPickerOpen}>
+        <View style={styles.listTools}>
         <BottomSheet.Trigger>
-          <Pressable accessibilityRole="button" accessibilityLabel="सबद नंबर से खोलें" style={[styles.numberTrigger, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
-            <View style={[styles.triggerIcon, { backgroundColor: colors.tint }]}><Hash size={17} color={colors.primary} /></View>
-            <View style={styles.triggerCopy}>
-              <AppText size={14} bold>नंबर से खोलें</AppText>
-              <AppText size={12} color={colors.muted}>1 से 120 तक कोई सबद चुनें</AppText>
-            </View>
-            <ChevronRight size={19} color={colors.muted} />
+          <Pressable accessibilityRole="button" accessibilityLabel="सबद नंबर से खोलें"
+            style={({ pressed }) => [styles.tool, { backgroundColor: colors.accentTint, borderColor: colors.primary, opacity: pressed ? 0.7 : 1 }]}>
+            <Hash size={16} color={colors.primary} />
+            <AppText size={12} bold color={colors.primary}>क्रम · १ से १२०</AppText>
           </Pressable>
         </BottomSheet.Trigger>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={savedOnly ? 'सभी सबद दिखाएँ' : 'पसंदीदा सबद दिखाएँ'}
+          accessibilityState={{ selected: savedOnly }}
+          onPress={() => {
+            setSavedOnly(!savedOnly);
+            showActionToast(savedOnly ? 'सभी सबद' : 'पसंदीदा सबद', undefined, 'info');
+          }}
+          style={({ pressed }) => [styles.tool, { backgroundColor: savedOnly ? colors.primary : colors.surface, borderColor: colors.divider, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <Bookmark size={16} color={savedOnly ? colors.onPrimary : colors.primary} />
+          <AppText size={12} bold color={savedOnly ? colors.onPrimary : colors.primary}>पसंदीदा ({hindiNumber.format(savedCount)})</AppText>
+        </Pressable>
+        </View>
         <BottomSheet.Content size="full" className="bg-background" showClose={false} closeLabel="चयन के बाहर टैप करके बंद करें">
           <SheetHeading title="नंबर से खोलें" description="शब्दवाणी के 120 सबदों में से चुनें" onClose={() => setPickerOpen(false)} />
           <BottomSheet.Body contentContainerStyle={styles.sheetBody}>
@@ -100,13 +116,22 @@ export default function ShabdvaniScreen() {
         </BottomSheet.Content>
       </BottomSheet>
 
+      {mode === 'meaning' ? <AppText size={12} color={colors.muted}>अभी केवल पहले सबद का हिंदी भावार्थ उपलब्ध है।</AppText> : null}
       <View style={styles.list}>
         {visible.length ? visible.map((item) => (
-          <Pressable key={item.id} onPress={() => openSabad(item.number)} accessibilityRole="button" accessibilityLabel={`सबद ${item.number}, ${item.title}`} style={({ pressed }) => [styles.sabadRow, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.72 : 1 }]}>
-            <BookOpen size={20} color={colors.primary} />
-            <View style={styles.rowCopy}><AppText size={15} bold>{item.title}</AppText>{item.available ? <AppText size={12} color={colors.muted}>सबद {item.number}</AppText> : null}</View>
-            <ChevronRight size={17} color={colors.muted} />
-          </Pressable>
+          <View key={item.id} style={[styles.sabadRow, { backgroundColor: item.number === 1 ? colors.accentTint : colors.surface, borderColor: item.number === 1 ? colors.primary : colors.divider }]}>
+            <Pressable onPress={() => openSabad(item.number)} accessibilityRole="button" accessibilityLabel={`सबद ${item.number}, ${item.title}`} style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.72 : 1 }]}>
+              <View style={[styles.rowNumber, { backgroundColor: item.number === 1 ? colors.primary : colors.tint }]}>
+                <AppText size={13} bold color={item.number === 1 ? colors.onPrimary : colors.primary}>{hindiNumber.format(item.number)}</AppText>
+              </View>
+              <View style={styles.rowCopy}>
+                <AppText size={15} bold>{item.title}</AppText>
+                <AppText size={11} color={colors.muted}>{mode === 'meaning' ? 'हिंदी भावार्थ' : item.number === 1 ? 'मूल पाठ का अंश' : item.available ? 'पूरा पाठ उपलब्ध नहीं' : 'शीर्षक और पाठ उपलब्ध नहीं'}</AppText>
+              </View>
+              <ArrowRight size={17} color={colors.primary} />
+            </Pressable>
+            <BookmarkAction id={item.id} title={`सबद ${hindiNumber.format(item.number)}`} />
+          </View>
         )) : (
           <Card style={styles.empty}>
             <AppText size={16} bold>{savedOnly ? 'अभी कोई सबद सहेजा नहीं गया' : 'कोई परिणाम नहीं मिला'}</AppText>
@@ -119,19 +144,18 @@ export default function ShabdvaniScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12 },
-  savedButton: { minHeight: 44, borderRadius: 12, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  resume: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14, borderRadius: 18 },
-  resumeIcon: { width: 42, height: 42, flexShrink: 0, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  resumeCopy: { flex: 1, minWidth: 0, gap: 3 },
-  numberTrigger: { minHeight: 58, borderRadius: 15, borderWidth: 1, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  triggerIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  triggerCopy: { flex: 1, gap: 1 },
+  content: { gap: 12, paddingTop: 16 },
+  headerActions: { flexDirection: 'row', gap: 4 },
+  total: { borderRadius: 22, paddingHorizontal: 11, paddingVertical: 2 },
+  listTools: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6 },
+  tool: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 22, borderWidth: 1, paddingHorizontal: 10 },
   sheetBody: { paddingHorizontal: 16, paddingBottom: 32, gap: 16 },
   numberGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   numberCell: { width: '18%', minHeight: 44, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  list: { gap: 0 },
-  sabadRow: { minHeight: 58, paddingHorizontal: 10, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  list: { gap: 10 },
+  sabadRow: { paddingRight: 3, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 15 },
+  rowMain: { flex: 1, minWidth: 0, minHeight: 62, paddingLeft: 9, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  rowNumber: { minWidth: 40, minHeight: 40, paddingHorizontal: 4, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   rowCopy: { flex: 1, minWidth: 0, gap: 1 },
   empty: { padding: 22, alignItems: 'center', gap: 5 },
 });

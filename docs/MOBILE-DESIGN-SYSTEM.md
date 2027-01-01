@@ -17,7 +17,7 @@ Read colors from `useThemeColors()` and keep the token map in `src/theme.ts` ali
 | Divider | `#E8C8B8` | `#44372F` |
 | Contained forest surface | `#3D6656` | `#315849` |
 
-Keep page backgrounds quiet. Reserve the filled saffron masthead for Home and first launch. Use a contained charcoal panel for the Home Panchang. Use saffron for primary actions and forest for occasional feature cards. Read the shared palette instead of introducing screen-specific colors.
+Keep page backgrounds quiet. Use the filled saffron masthead for Home, the reading catalogue and first launch; the Niyam catalogue uses the shared header's forest tone. Match the top safe area to the chosen masthead tone. Use a contained charcoal panel for the Home Panchang. Use saffron for primary actions and forest for occasional feature cards. Read the shared palette instead of introducing screen-specific colors.
 
 ## Type and layout
 
@@ -29,11 +29,15 @@ Keep page backgrounds quiet. Reserve the filled saffron masthead for Home and fi
 
 ## Shared components
 
-- Use `AppHeader` for route headers. Home uses the diya mark and supplied landscape in one masthead. Catalogue and detail routes use a compact title row, an optional subtitle below it, and a divider. Keep the reader’s controls in the second toolbar.
+- Use `AppHeader` for route headers. On main tabs pass the masthead through `Screen` so it fills the safe area and starts before the padded body. Home adds the supplied landscape. Shabdvani adds the catalogue count and reading-mode tabs. Detail routes use its compact variant with an optional subtitle and divider. Keep the reader’s controls in the second toolbar.
+- The Sabad reader uses a saffron title panel with the Sabad number and bookmark above the title. Put font size, appearance and share in a separate toolbar. The excerpt, Hindi meaning and Marwadi availability use distinct surfaces. Keep previous/next and the valid catalogue position in the fixed bottom bar.
+- Sakhi uses the same editorial title panel. The first catalogue record has a forest feature card, and the remaining records use separate cream, neutral and mint cards. Search and saved views filter real catalogue entries. The cards show availability when a Sakhi’s source text is missing.
+- Niyam uses the forest editorial header, wrapping category chips and separate numbered accordion cards. Keep one rule open at a time, animate its layout and chevron with reduced-motion support, and expose expanded state on native and web. Retain the catalogue's existing numbering and titles; do not copy conflicting reference numbering or treat unverified reference explanations as certified text. Keep bookmark and reader links inside the expanded card, and support Hindi and Latin number searches with an empty-results reset.
 - Use `Card`, `ActionButton`, `IconButton`, `SearchField`, `SectionHeading`, `AnimatedSegmentedControl` and `Chip` where their behavior matches the screen. Do not rebuild a second theme or app-wide header.
 - Prefer ruled rows for catalogues, timeline layouts for chronology, and larger panels for images and information that belongs together. Show each title, date, and availability notice where it helps the reader act. Place bookmark actions beside the row tap target so the two actions can be reached independently.
 - Use PanelUI `BottomSheet` for pickers and multi-step choices, `Dialog` for confirmations, `Switch` for boolean settings and the root PanelUI toast path for action feedback.
 - Keep the five tab destinations **होम · सबद · जप · मेले · नियम**. The active tab gets both a moving capsule and a stronger icon/label. Respect system reduced motion.
+- Use one transition per route change. The menu rises into place, Panchang and reader screens use the standard horizontal push, and the moon gallery fades in. Native uses the Expo Router stack. Web animates the focused screen in the shared route wrapper.
 
 ## Onboarding
 
@@ -43,7 +47,8 @@ The first step selects Hindi. Keep English and Rajasthani/Marwadi visible as dis
 
 - Use approved local assets from the matching screen folder or `assets/`. Do not hotlink artwork, turn a screenshot into a UI, or fabricate a photograph of a Dham.
 - Do not invent sacred verse, meaning, Panchang values, event data or location details. Follow [CONTENT-GAPS.md](CONTENT-GAPS.md) for unavailable data.
-- The Home moon illustration is a schematic matching the displayed paksha/tithi. Its date is ordinary dated content; it is not a live “today” calculation. The moon opens the educational gallery.
+- The Home date strip starts at the stored Panchang date. Open the selected calendar date and show unavailable data explicitly for dates without a snapshot. The अमावस्या shortcut opens the supplied Vrat record. पूर्णिमा opens the educational moon phase without assigning it a calendar date.
+- The Home Panchang pairs a full stored date and tithi with a prominent schematic moon in a charcoal panel. The moon links to the educational gallery. Keep the sunrise, sunset and nakshatra in an inset row, and give the full Panchang its own saffron action. At large system text sizes, stack the moon and facts to preserve wrapping. Use the same displayed paksha and tithi for the moon glyph and its label.
 - Do not use React Native `ImageBackground`. Place an absolute-fill, non-interactive `Image` inside a clipped `View` and layer content above it.
 
 ## Before closing a screen task

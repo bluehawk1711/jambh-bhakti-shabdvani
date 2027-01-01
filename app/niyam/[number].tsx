@@ -8,7 +8,7 @@ export default function RuleDetailScreen() {
   const number = Number(rawNumber);
   const rule = rules[number - 1];
   if (!rule || !Number.isInteger(number)) {
-    return <ReaderUnavailable title="???? ???? ????" message="1 ?? 29 ?? ??? ??? ???? ??????" action="??? ???? ?????" onPress={() => router.replace('/(tabs)/niyam')} />;
+    return <ReaderUnavailable title="नियम नहीं मिला" message="१ से २९ तक कोई नियम चुनें।" action="सभी नियम देखें" onPress={() => router.replace('/(tabs)/niyam')} />;
   }
   return (
     <ReaderLayout

@@ -4,7 +4,11 @@ import { useAppStore } from './store';
 export const lightColors = {
   primary: '#963F00',
   forest: '#3D6656',
+  forestText: '#F5FFF9',
+  forestMuted: '#D4EBDD',
+  forestOnAccent: '#234C3D',
   sage: '#BDE8D2',
+  sageTint: '#DFF3E8',
   accent: '#963F00',
   accentTint: '#FFEBD6',
   gold: '#A94807',
@@ -35,7 +39,11 @@ export const lightColors = {
 export const darkColors = {
   primary: '#FFAD66',
   forest: '#315849',
+  forestText: '#F5FFF9',
+  forestMuted: '#D4EBDD',
+  forestOnAccent: '#17382B',
   sage: '#76B99A',
+  sageTint: '#22372C',
   accent: '#FFAD66',
   accentTint: '#382719',
   gold: '#FFBD7C',

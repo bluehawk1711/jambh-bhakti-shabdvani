@@ -120,8 +120,33 @@ export const kathas = [
   { id: 'jaitsi-mukam-1', part: 1, series: 'जैतसी', title: 'जैतसी का मुकाम मंदिर में आगमन' },
 ];
 
-export const dhams = [
-  { id: 'mukam', name: 'मुक्तिधाम मुकाम', subtitle: 'समाधि स्थल', place: 'नोखा', symbol: 'मुकाम' },
+export type DhamDetail = {
+  location: string;
+  tag: string;
+  darshanTime: string;
+  fair: string;
+  history: string;
+  facilities: string[];
+};
+
+export type Dham = { id: string; name: string; subtitle: string; place: string; symbol: string; detail?: DhamDetail };
+
+export const dhams: Dham[] = [
+  {
+    id: 'mukam',
+    name: 'मुक्तिधाम मुकाम',
+    subtitle: 'समाधि स्थल',
+    place: 'नोखा',
+    symbol: 'मुकाम',
+    detail: {
+      location: 'नोखा, बीकानेर, राजस्थान',
+      tag: 'सर्वोच्च तीर्थ',
+      darshanTime: '०५:०० – २१:००',
+      fair: 'फाल्गुन व आसोज',
+      history: 'मुकाम मुक्ति धाम में श्री गुरु जम्भेश्वर भगवान की पावन समाधि स्थित है। प्रत्येक अमावस्या तथा फाल्गुन व आश्विन के मेलों में लाखों श्रद्धालु हवन, पाहल एवं दर्शन के लिए यहां पधारते हैं।',
+      facilities: ['प्रातः हवन', 'निःशुल्क प्रसादी', 'धर्मशाला आवास', 'नोखा से १६ किमी'],
+    },
+  },
   { id: 'samrathal', name: 'समराथल धोरा', subtitle: 'पंथ स्थापना स्थल', place: 'राजस्थान', symbol: 'समराथल' },
   { id: 'pipasar', name: 'पीपासर', subtitle: 'अवतार स्थल', place: 'नागौर', symbol: 'पीपासर' },
   { id: 'jambholav', name: 'जाम्भोलाव', subtitle: 'पवित्र स्थल', place: 'फलौदी', symbol: 'जाम्भोलाव' },

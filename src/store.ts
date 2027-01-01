@@ -24,6 +24,7 @@ type AppState = {
   malaCount: number;
   japGoal: 1 | 5 | 11;
   japDay: string;
+  haptics: boolean;
   setCity: (city: string) => void;
   setLanguage: (language: AppLanguage) => void;
   setAppearance: (appearance: Appearance) => void;
@@ -33,6 +34,7 @@ type AppState = {
   toggleBookmark: (id: string) => void;
   setReminder: (id: string, enabled: boolean) => void;
   setJapGoal: (goal: 1 | 5 | 11) => void;
+  setHaptics: (enabled: boolean) => void;
   addJap: () => boolean;
   subtractJap: () => void;
   resetJap: () => void;
@@ -58,6 +60,7 @@ export const useAppStore = create<AppState>()(
       malaCount: 0,
       japGoal: 5,
       japDay: localDay(),
+      haptics: true,
       setCity: (city) => set({ city }),
       setLanguage: (language) => set({ language }),
       setAppearance: (appearance) => set({ appearance }),
@@ -73,6 +76,7 @@ export const useAppStore = create<AppState>()(
       setReminder: (id, enabled) =>
         set((state) => ({ reminders: { ...state.reminders, [id]: enabled } })),
       setJapGoal: (japGoal) => set({ japGoal }),
+      setHaptics: (haptics) => set({ haptics }),
       addJap: () => {
         const state = syncedDay(get());
         if (state.japCount >= 107) {
@@ -107,6 +111,7 @@ export const useAppStore = create<AppState>()(
         malaCount: state.malaCount,
         japGoal: state.japGoal,
         japDay: state.japDay,
+        haptics: state.haptics,
       }),
     },
   ),

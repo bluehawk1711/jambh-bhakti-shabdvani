@@ -8,7 +8,7 @@ export default function BhaktiReaderScreen() {
   const item = bhaktiItems.find((candidate) => candidate.id === id && candidate.type === type);
   const siblings = bhaktiItems.filter((candidate) => candidate.type === type);
   const index = item ? siblings.findIndex((candidate) => candidate.id === item.id) : -1;
-  if (!item) return <ReaderUnavailable title="??? ???? ????" message="????? ?????? ?? ??? ??? ??????" action="????? ?????? ?????" onPress={() => router.replace('/bhakti')} />;
+  if (!item) return <ReaderUnavailable title="पाठ नहीं मिला" message="भक्ति संग्रह से कोई पाठ चुनें।" action="भक्ति संग्रह खोलें" onPress={() => router.replace('/bhakti')} />;
   return <ReaderLayout
     headerTitle={item.category}
     contentTitle={item.title}

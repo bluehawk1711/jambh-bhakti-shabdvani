@@ -8,7 +8,7 @@ export default function KathaDetailScreen() {
   const item = kathas.find((candidate) => candidate.id === id);
   const siblings = item ? kathas.filter((candidate) => candidate.series === item.series) : [];
   const index = item ? siblings.findIndex((candidate) => candidate.id === item.id) : -1;
-  if (!item) return <ReaderUnavailable title="??? ???? ????" message="??? ???? ?? ??? ??? ??????" action="????? ?????" onPress={() => router.replace('/katha')} />;
+  if (!item) return <ReaderUnavailable title="कथा नहीं मिली" message="कथा सूची से कोई भाग चुनें।" action="कथाएँ देखें" onPress={() => router.replace('/katha')} />;
   return <ReaderLayout
     headerTitle="कथा पाठक"
     contentTitle={item.title}

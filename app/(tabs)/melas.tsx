@@ -1,64 +1,90 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CalendarDays, ChevronRight } from 'lucide-react-native';
-import { AppHeader, AppText, Card, Screen, SectionHeading } from '../../src/components/ui';
-import { MonthCalendar, dateTitle } from '../../src/components/month-calendar';
+import { CalendarDays, Landmark, Moon, type LucideIcon } from 'lucide-react-native';
+import { AppHeader, AppText, Card, IconButton, Screen } from '../../src/components/ui';
 import { events, panchangSnapshot } from '../../src/content/data';
 import { useThemeColors } from '../../src/theme';
+
+const hindiDigits = new Intl.NumberFormat('hi-IN-u-nu-deva', { useGrouping: false });
+type MelaEvent = (typeof events)[number];
+
+function eventIcon(event: MelaEvent): LucideIcon {
+  if (event.kind === 'अमावस्या') return Moon;
+  if (event.kind === 'मेला') return Landmark;
+  return CalendarDays;
+}
 
 export default function MelasScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const [selected, setSelected] = useState(panchangSnapshot.date);
-  const selectedEvent = events.find((event) => event.date === selected);
-  const selectedIsPanchang = selected === panchangSnapshot.date;
+  const samvat = hindiDigits.format(Number(panchangSnapshot.samvat));
 
   return (
-    <Screen contentStyle={styles.content}>
-      <AppHeader title="मेले और तिथियाँ" back={false} right={(
-        <Pressable accessibilityRole="button" accessibilityLabel="पंचांग खोलें" onPress={() => router.push('/panchang')} style={[styles.panchangButton, { backgroundColor: colors.tint }]}>
-          <CalendarDays size={16} color={colors.primary} /><AppText size={12} bold color={colors.primary}>पंचांग</AppText>
-        </Pressable>
-      )} />
-      <MonthCalendar value={selected} onChange={setSelected} />
-      <Pressable accessibilityRole="button" accessibilityLabel={selectedEvent ? `${selectedEvent.title} का विवरण खोलें` : selectedIsPanchang ? 'इस तारीख का पंचांग खोलें' : `${dateTitle(selected)} की जानकारी`} disabled={!selectedEvent && !selectedIsPanchang} onPress={() => selectedEvent ? router.push(`/melas/${selectedEvent.id}`) : router.push('/panchang')}>
-        <Card tone={selectedEvent || selectedIsPanchang ? 'tint' : 'surface'} style={styles.selectedCard}>
-          <View style={[styles.selectedIcon, { backgroundColor: colors.background }]}><CalendarDays size={20} color={colors.primary} /></View>
-          <View style={styles.selectedCopy}>
-            <AppText size={11} color={colors.muted}>{dateTitle(selected)}</AppText>
-            <AppText size={16} bold>{selectedEvent?.title ?? (selectedIsPanchang ? `${panchangSnapshot.paksha} · ${panchangSnapshot.tithi}` : 'इस तारीख की जानकारी उपलब्ध नहीं')}</AppText>
-            <AppText size={12} color={colors.muted}>{selectedEvent?.detail ?? (selectedIsPanchang ? `सूर्योदय ${panchangSnapshot.sunrise} · सूर्यास्त ${panchangSnapshot.sunset}` : 'कैलेंडर में दर्ज आयोजन चुनें या पंचांग देखें।')}</AppText>
-          </View>
-          {selectedEvent || selectedIsPanchang ? <ChevronRight size={18} color={colors.primary} /> : null}
-        </Card>
-      </Pressable>
-
-      <SectionHeading title="दर्ज मेले और दिवस" />
-      <Card style={styles.eventList}>
-      {events.map((event, index) => (
-        <Pressable key={event.id} onPress={() => router.push(`/melas/${event.id}`)} accessibilityRole="button" accessibilityLabel={`${event.title}, ${event.dateLabel}`} style={[styles.eventCard, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}>
-            <View style={[styles.eventDate, { backgroundColor: colors.tint }]}>
-              <AppText size={16} serif bold color={colors.primary}>{event.dateLabel.split(' ')[0]}</AppText>
-              <AppText size={10} color={colors.muted}>{event.dateLabel.split(' ').slice(1).join(' ')}</AppText>
+    <Screen
+      contentStyle={styles.content}
+      masthead={
+        <AppHeader
+          title="धार्मिक मेले एवं पर्व"
+          subtitle="बिश्नोई समाज के प्रमुख वार्षिक आयोजन"
+          variant="masthead"
+          back={false}
+          right={<IconButton icon={CalendarDays} label="पंचांग खोलें" tone="mastheadAction" onPress={() => router.push('/panchang')} />}
+          feature={
+            <View style={[styles.samvatPill, { backgroundColor: colors.heroAccent }]}>
+              <AppText size={12} bold color={colors.heroOnAccent}>संवत {samvat}</AppText>
             </View>
-            <View style={styles.eventCopy}><AppText size={15} bold>{event.title}</AppText><AppText size={12} color={colors.muted}>{event.place || 'तिथि विवरण'}</AppText></View>
-            <ChevronRight size={18} color={colors.muted} />
-        </Pressable>
-      ))}
+          }
+        />
+      }
+    >
+      {events.map((event, index) => {
+        const toneIndex = index % 4;
+        const forestCard = toneIndex === 1;
+        const background = [colors.surface, colors.forest, colors.accentTint, colors.tint][toneIndex];
+        const titleColor = forestCard ? colors.forestText : colors.ink;
+        const detailColor = forestCard ? colors.forestMuted : colors.muted;
+        const iconBackground = forestCard ? colors.sage : toneIndex === 0 ? colors.accentTint : colors.surface;
+        const iconColor = forestCard ? colors.forestOnAccent : colors.primary;
+        const pillBackground = forestCard ? colors.sage : colors.accentTint;
+        const pillText = forestCard ? colors.forestOnAccent : colors.primary;
+        const Icon = eventIcon(event);
+
+        return (
+          <Pressable
+            key={event.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${event.title}, ${event.dateLabel} — विवरण देखें`}
+            onPress={() => router.push(`/melas/${event.id}`)}
+            style={({ pressed }) => [{ opacity: pressed ? 0.86 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] }]}
+          >
+            <View style={[styles.eventCard, { backgroundColor: background, borderColor: colors.divider }]}>
+              <View style={styles.eventTop}>
+                <View style={[styles.pill, { backgroundColor: pillBackground }]}>
+                  <AppText size={11} bold color={pillText}>{event.dateLabel}</AppText>
+                </View>
+                <View style={[styles.iconCircle, { backgroundColor: iconBackground, borderColor: colors.divider, borderWidth: forestCard || toneIndex === 0 ? 0 : 1 }]}>
+                  <Icon size={21} color={iconColor} />
+                </View>
+              </View>
+              <AppText size={19} serif bold color={titleColor}>{event.title}</AppText>
+              <AppText size={13} color={detailColor}>{event.detail}{event.place ? ` · ${event.place}` : ''}</AppText>
+            </View>
+          </Pressable>
+        );
+      })}
+      <Card style={styles.note}>
+        <AppText size={12} color={colors.muted}>मेले की तिथि, स्थान और समय स्थानीय आयोजक समिति से जाँचें। पंचांग कैलेंडर में तारीखें चुनकर भी देखें।</AppText>
       </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12 },
-  panchangButton: { minHeight: 44, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9 },
-  selectedCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 20 },
-  selectedIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  selectedCopy: { flex: 1, minWidth: 0, gap: 2 },
-  eventList: { padding: 0, gap: 0, overflow: 'hidden', borderRadius: 20 },
-  eventCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, minHeight: 76 },
-  eventDate: { minWidth: 62, minHeight: 58, borderRadius: 13, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  eventCopy: { flex: 1, minWidth: 0, gap: 2 },
+  content: { paddingTop: 16, gap: 16 },
+  samvatPill: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 4, flexShrink: 0 },
+  eventCard: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 16, gap: 9 },
+  eventTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  pill: { borderRadius: 15, paddingHorizontal: 11, paddingVertical: 4, flexShrink: 1, minWidth: 0 },
+  iconCircle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  note: { borderRadius: 16, padding: 13 },
 });

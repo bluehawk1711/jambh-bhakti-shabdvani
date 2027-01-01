@@ -12,10 +12,10 @@ import { useModeToggle } from '@/hooks/useModeToggle';
 import { useThemeColors } from '@/src/theme';
 import { showActionToast } from '@/src/feedback';
 
-type Props = { haptic?: boolean };
+type Props = { haptic?: boolean; round?: boolean };
 
 /** BNA UI's animated mode-toggle, connected to the persisted app theme. */
-export const ModeToggle = ({ haptic = true }: Props) => {
+export const ModeToggle = ({ haptic = true, round = false }: Props) => {
   const { toggleMode, isDark } = useModeToggle();
   const colors = useThemeColors();
   const rotation = useSharedValue(isDark ? 180 : 0);
@@ -39,7 +39,7 @@ export const ModeToggle = ({ haptic = true }: Props) => {
         toggleMode();
         showActionToast(isDark ? 'दिन मोड चालू हुआ' : 'रात मोड चालू हुआ');
       }}
-      style={({ pressed }) => [styles.button, { backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.82 : 1 }]}
+      style={({ pressed }) => [styles.button, { borderRadius: round ? 22 : 14, backgroundColor: colors.surface, borderColor: colors.divider, opacity: pressed ? 0.82 : 1 }]}
     >
       <Animated.View style={animatedStyle}><Icon size={21} color={colors.primary} strokeWidth={2} /></Animated.View>
     </Pressable>
@@ -47,5 +47,5 @@ export const ModeToggle = ({ haptic = true }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  button: { width: 44, height: 44, borderWidth: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  button: { width: 44, height: 44, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });
