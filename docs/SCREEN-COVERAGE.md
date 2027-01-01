@@ -37,7 +37,7 @@ The root tab bar contains **होम · सबद · जप · मेले · 
 
 ## Ads
 
-Banner ads use `react-native-google-mobile-ads` with Google's test App IDs (`ca-app-pub-3940256099942544~3347511713` Android, `ca-app-pub-3940256099942544~1458002511` iOS) and `TestIds.BANNER` in `src/components/ad-banner.native.tsx`. Replace the App IDs in `app.json` and add real unit IDs per placement before release monetisation. The package has native code: it needs a fresh development or release build, Expo Go does not include the ads module, and web builds skip ads. Real unit IDs per placement go in `PLACEMENT_UNIT_IDS`.
+Banner ads use `react-native-google-mobile-ads` with Google's test App IDs (`ca-app-pub-3940256099942544~3347511713` Android, `ca-app-pub-3940256099942544~1458002511` iOS) and `TestIds.BANNER` in `src/components/ad-banner.native.tsx`. Replace the App IDs in `app.json` and add real unit IDs per placement before release monetisation. The package has native code: it needs a fresh development or release build, Expo Go does not include the ads module, and web builds skip ads. Real unit IDs per placement go in `PLACEMENT_UNIT_IDS`. Android R8 and release resource shrinking remain disabled through `expo-build-properties` because the current release build ran `minifyReleaseWithR8` before users reported a startup crash; the Google sample App IDs are present and valid, so they are not missing-App-ID startup failures.
 
 ## Expo development and startup
 
