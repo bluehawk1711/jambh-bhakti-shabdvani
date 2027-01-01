@@ -4,6 +4,7 @@ import { CalendarDays, Landmark, Moon, type LucideIcon } from 'lucide-react-nati
 import { AppHeader, AppText, Card, IconButton, Screen } from '../../src/components/ui';
 import { events, panchangSnapshot } from '../../src/content/data';
 import { useThemeColors } from '../../src/theme';
+import { AdBanner } from '../../src/components/ad-banner';
 
 const hindiDigits = new Intl.NumberFormat('hi-IN-u-nu-deva', { useGrouping: false });
 type MelaEvent = (typeof events)[number];
@@ -75,6 +76,7 @@ export default function MelasScreen() {
       <Card style={styles.note}>
         <AppText size={12} color={colors.muted}>मेले की तिथि, स्थान और समय स्थानीय आयोजक समिति से जाँचें। पंचांग कैलेंडर में तारीखें चुनकर भी देखें।</AppText>
       </Card>
+      <AdBanner placement="melas" />
     </Screen>
   );
 }

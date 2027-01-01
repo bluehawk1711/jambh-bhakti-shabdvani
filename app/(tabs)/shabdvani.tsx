@@ -10,6 +10,7 @@ import { useAppStore } from '../../src/store';
 import { bundledContentQuery } from '../../src/repository';
 import { useThemeColors } from '../../src/theme';
 import { showActionToast } from '../../src/feedback';
+import { AdBanner } from '../../src/components/ad-banner';
 
 const ranges = [0, 40, 80];
 const hindiNumber = new Intl.NumberFormat('hi-IN-u-nu-deva');
@@ -57,7 +58,7 @@ export default function ShabdvaniScreen() {
           <View style={styles.headerActions}>
             <IconButton icon={Bookmark} label="सहेजे हुए पाठ" tone="masthead" onPress={() => router.push('/saved')} />
             <IconButton icon={Bell} label="सूचना इतिहास" tone="masthead" onPress={() => router.push('/notifications')} />
-            <IconButton icon={Languages} label="भाषा और पढ़ने की पसंद" tone="mastheadAction" onPress={() => router.push('/onboarding')} />
+            <IconButton icon={Languages} label="भाषा और पढ़ने की पसंद" tone="mastheadAction" onPress={() => router.push('/settings')} />
           </View>
         }
         feature={
@@ -139,6 +140,7 @@ export default function ShabdvaniScreen() {
           </Card>
         )}
       </View>
+      <AdBanner placement="shabdvani" />
     </Screen>
   );
 }

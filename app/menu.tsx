@@ -6,6 +6,7 @@ import { AppHeader, AppText, Card, IconButton, Screen, SearchField } from '../sr
 import { BhajanAppLink } from '../src/components/bhajan-app-link';
 import { useThemeColors } from '../src/theme';
 import { showActionToast } from '../src/feedback';
+import { AdBanner } from '../src/components/ad-banner';
 
 const sections = [
   {
@@ -190,6 +191,7 @@ export default function MenuScreen() {
       ) : null}
 
       <BhajanAppLink />
+      <AdBanner placement="menu" />
       <AppText size={11} color={colors.muted} style={styles.center}>सभी सेवाएँ ऑफ़लाइन उपलब्ध हैं।</AppText>
     </Screen>
   );

@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type Appearance = 'system' | 'light' | 'dark';
-export type AppLanguage = 'hi';
+export type AppLanguage = 'hi' | 'en';
 export type FontSize = 'small' | 'medium' | 'large';
 
 const localDay = () => {

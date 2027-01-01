@@ -9,6 +9,7 @@ import { events, panchangSnapshot } from '../src/content/data';
 import { useAppStore } from '../src/store';
 import { useThemeColors } from '../src/theme';
 import { showActionToast } from '../src/feedback';
+import { AdBanner } from '../src/components/ad-banner';
 
 const hindiDigits = new Intl.NumberFormat('hi-IN-u-nu-deva', { useGrouping: false });
 const panchangViews = [
@@ -209,6 +210,7 @@ export default function PanchangScreen() {
           )}
         </>
       )}
+      <AdBanner placement="panchang" />
     </Screen>
   );
 }

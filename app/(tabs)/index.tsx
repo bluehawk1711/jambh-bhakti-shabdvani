@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { ArrowRight, Bell, BookOpen, CalendarDays, ChevronRight, Flame, Heart, Landmark, ListChecks, MapPin, Menu, Search, Sparkles, UserRound } from 'lucide-react-native';
-import { AppHeader, AppText, Card, IconButton, Screen, SectionHeading } from '../../src/components/ui';
+import { AppHeader, AppText, Card, IconButton, InlineAction, Screen, SectionHeading } from '../../src/components/ui';
 import { BhajanAppLink } from '../../src/components/bhajan-app-link';
 import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams, events, panchangSnapshot, rules, sabads } from '../../src/content/data';
@@ -10,6 +10,7 @@ import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
 import { PanchangBanner } from '../../src/components/panchang-banner';
 import { PanchangWeek } from '../../src/components/panchang-week';
+import { AdBanner } from '../../src/components/ad-banner';
 import { dateTitle } from '../../src/components/month-calendar';
 import { showActionToast } from '../../src/feedback';
 
@@ -70,7 +71,7 @@ export default function HomeScreen() {
       <View style={styles.calendarPreview}>
         <View style={styles.splitLine}>
           <AppText size={17} serif bold style={styles.ruleTitleCopy}>पंचांग · संवत {samvatLabel}</AppText>
-          <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`पसंदीदा शहर ${city} बदलें`} style={({ pressed }) => [styles.cityPill, { opacity: pressed ? 0.65 : 1 }]}>
+          <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`पसंदीदा शहर ${city} बदलें`} style={({ pressed }) => [styles.cityPill, { backgroundColor: colors.tint, borderColor: colors.divider, opacity: pressed ? 0.65 : 1 }]}>
             <MapPin size={14} color={colors.primary} /><AppText size={12} bold color={colors.primary} style={styles.cityLabel}>{city}</AppText>
           </Pressable>
         </View>
@@ -148,7 +149,7 @@ export default function HomeScreen() {
             setTodayRule(next);
             showActionToast('आज का नियम बदला', `नियम ${next}`, 'info');
           }} accessibilityRole="button" accessibilityLabel="पिछला नियम" style={({ pressed }) => [styles.ruleNavButton, { borderColor: colors.divider, opacity: pressed ? 0.65 : 1 }]}><AppText size={13} color={colors.primary}>‹ पिछला</AppText></Pressable>
-          <Pressable onPress={() => router.push('/(tabs)/niyam')} accessibilityRole="button" accessibilityLabel="सभी नियम देखें" style={({ pressed }) => [styles.ruleNavMiddle, { opacity: pressed ? 0.65 : 1 }]}><AppText size={13} bold color={colors.primary}>सभी नियम</AppText></Pressable>
+          <Pressable onPress={() => router.push('/(tabs)/niyam')} accessibilityRole="button" accessibilityLabel="सभी नियम देखें" style={({ pressed }) => [styles.ruleNavMiddle, { backgroundColor: colors.accentTint, borderColor: colors.divider, opacity: pressed ? 0.65 : 1 }]}><AppText size={13} bold color={colors.primary}>सभी नियम</AppText><ChevronRight size={14} color={colors.primary} /></Pressable>
           <Pressable onPress={() => {
             const next = todayRule === 29 ? 1 : todayRule + 1;
             setTodayRule(next);
@@ -182,7 +183,7 @@ export default function HomeScreen() {
       </View>
 
       <Card>
-        <View style={styles.splitLine}><AppText size={20} serif bold>जीवन यात्रा</AppText><Pressable onPress={() => router.push('/biography')} accessibilityRole="button"><AppText size={13} bold color={colors.primary}>पूरी जीवनी</AppText></Pressable></View>
+        <View style={styles.splitLine}><AppText size={20} serif bold>जीवन यात्रा</AppText><InlineAction label="पूरी जीवनी" onPress={() => router.push('/biography')} /></View>
         <View style={[styles.timeline, { borderLeftColor: colors.divider }]}>
           {journey.map((item) => (
             <View key={item.year} style={styles.timelineEntry}>
@@ -195,6 +196,7 @@ export default function HomeScreen() {
         </View>
         <AppText size={12} color={colors.muted}>सभी वर्ष विक्रम संवत में</AppText>
       </Card>
+      <AdBanner placement="home" />
     </Screen>
   );
 }
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
   welcomeAction: { minHeight: 44, borderRadius: 24, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 7 },
   welcomeImage: { height: 124, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, flexShrink: 0 },
   calendarPreview: { gap: 6 },
-  cityPill: { minHeight: 44, maxWidth: 180, flexShrink: 1, borderRadius: 22, paddingHorizontal: 9, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  cityPill: { minHeight: 44, maxWidth: 180, flexShrink: 1, borderRadius: 22, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityLabel: { flexShrink: 1, minWidth: 0, textAlign: 'center' },
   splitLine: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
   vratCard: { padding: 16, gap: 14 },
@@ -231,7 +233,7 @@ const styles = StyleSheet.create({
   ruleTitleCopy: { flex: 1, minWidth: 0 },
   ruleNav: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   ruleNavButton: { flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
-  ruleNavMiddle: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  ruleNavMiddle: { flex: 1, minWidth: 0, minHeight: 44, borderWidth: 1, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4 },
   eventList: { padding: 0, gap: 0, overflow: 'hidden', borderRadius: 18 },
   eventRow: { minHeight: 68, paddingHorizontal: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 11 },
   eventCopy: { flex: 1, minWidth: 0, gap: 1 },

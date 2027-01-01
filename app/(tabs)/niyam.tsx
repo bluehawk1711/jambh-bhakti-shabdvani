@@ -9,6 +9,7 @@ import { rules } from '../../src/content/data';
 import { showActionToast } from '../../src/feedback';
 import { bundledContentQuery } from '../../src/repository';
 import { useThemeColors } from '../../src/theme';
+import { AdBanner } from '../../src/components/ad-banner';
 
 const digits = new Intl.NumberFormat('hi-IN-u-nu-deva');
 const categories = [
@@ -90,6 +91,7 @@ export default function NiyamScreen() {
         <AppText size={14} color={colors.muted}>दूसरा शब्द या नियम नंबर खोजें, या सभी नियमों पर लौटें।</AppText>
         <ActionButton title="सभी नियम दिखाएँ" onPress={reset} secondary />
       </Card> : null}
+      <AdBanner placement="niyam" />
       <AppText size={12} color={colors.muted}>ये पारंपरिक धार्मिक नियम हैं। विस्तृत अर्थ सत्यापित सामग्री जुड़ने पर उपलब्ध होगा।</AppText>
     </Screen>
   );

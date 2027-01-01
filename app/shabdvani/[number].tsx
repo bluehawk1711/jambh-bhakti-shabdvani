@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ReaderLayout, ReaderUnavailable } from '../../src/components/reader';
 import { sabads } from '../../src/content/data';
+import { createSabadShareUrl } from '../../src/links/deep-links';
 
 export default function SabadReaderScreen() {
   const router = useRouter();
@@ -19,6 +20,7 @@ export default function SabadReaderScreen() {
       eyebrow={`सबद ${number} / 120${sabad.available ? '' : ' · शीर्षक उपलब्ध नहीं'}`}
       bookmarkId={sabad.id}
       source="स्रोत · गुरु जम्भेश्वर भगवान की शब्दवाणी"
+      shareUrl={createSabadShareUrl(number)}
       excerpt={number === 1 ? `${sabad.title}…` : undefined}
       explanation={number === 1 ? 'सच्चे गुरु को पहचानो और उसी के बताए धर्म की बात करो। गुरु का गहना उसका सहज स्वभाव, शील और ज्ञान है। जैसे कच्चे घड़े में पानी नहीं ठहरता, वैसे ही सच्चे उपदेश के बिना मन नहीं ठहरता।' : undefined}
       context={number === 1 ? 'यह पहला सबद जाम्भोजी ने बाल्यकाल में पुरोहित खेमनराय से कहा, ऐसा टीका में बताया गया है।' : undefined}

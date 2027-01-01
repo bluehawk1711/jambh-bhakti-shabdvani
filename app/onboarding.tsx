@@ -8,13 +8,15 @@ import { ActionButton, AppText, Card, Screen } from '../src/components/ui';
 import { OnboardingHeader } from '../src/components/onboarding-header';
 import { showActionToast } from '../src/feedback';
 import { useAppStore, type Appearance, type FontSize } from '../src/store';
+import { deepLinkTargetHref } from '../src/links/deep-links';
+import { takePendingDeepLink } from '../src/links/pending-deep-link';
 import { useThemeColors } from '../src/theme';
 import { useReducedMotion } from 'react-native-reanimated';
 
 const languageChoices = [
   { code: 'hi', title: 'हिन्दी', native: 'अ', detail: 'सरल एवं स्पष्ट हिंदी में सम्पूर्ण वाणी', available: true },
   { code: 'mwr', title: 'राजस्थानी / मारवाड़ी', native: 'म', detail: 'पारंपरिक मारवाड़ी भावार्थ और मूल वाणी', available: false },
-  { code: 'en', title: 'English', native: 'En', detail: 'Clean English interface & philosophy', available: false },
+  { code: 'en', title: 'English', native: 'En', detail: 'Clean English interface & philosophy', available: true },
 ] as const;
 
 const appearanceChoices: Array<{ value: Appearance; label: string; detail: string; icon: typeof Sun }> = [
@@ -74,13 +76,18 @@ export default function OnboardingScreen() {
   const finish = () => transition(() => {
     setOnboardingComplete(true);
     showActionToast('आपकी पसंद सहेजी गई', 'शब्दवाणी में आपका स्वागत है।');
+    const pendingDeepLink = takePendingDeepLink();
+    if (pendingDeepLink) {
+      router.replace(deepLinkTargetHref(pendingDeepLink));
+      return;
+    }
     if (canGoBack) router.back();
     else router.replace('/(tabs)');
   });
 
-  const chooseLanguage = () => {
-    setLanguage('hi');
-    showActionToast('भाषा चुनी गई', 'हिन्दी', 'info');
+  const chooseLanguage = (code: 'hi' | 'en') => {
+    setLanguage(code);
+    showActionToast('भाषा चुनी गई', code === 'en' ? 'English' : 'हिन्दी', 'info');
   };
 
   return <>
@@ -99,7 +106,9 @@ export default function OnboardingScreen() {
               accessibilityLabel={`${choice.title}${choice.available ? '' : ', जल्द आ रहा है'}`}
               accessibilityState={{ checked: selected, disabled: !choice.available }}
               aria-checked={selected}
-              onPress={chooseLanguage}
+              onPress={() => {
+                if (choice.code === 'hi' || choice.code === 'en') chooseLanguage(choice.code);
+              }}
               style={({ pressed }) => [styles.languageOption, {
                 backgroundColor: selected ? colors.accentTint : colors.surface,
                 borderColor: selected ? colors.primary : colors.divider,

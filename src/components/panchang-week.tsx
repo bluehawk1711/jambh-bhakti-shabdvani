@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { panchangSnapshot } from '../content/data';
-import { useAppStore } from '../store';
 import { useThemeColors } from '../theme';
 import { dateKey, dateTitle } from './month-calendar';
 import { AppText } from './ui';
@@ -17,9 +16,8 @@ const week = Array.from({ length: 6 }, (_, offset) => {
 export function PanchangWeek() {
   const router = useRouter();
   const colors = useThemeColors();
-  const fontSize = useAppStore((state) => state.fontSize);
   const { width, fontScale } = useWindowDimensions();
-  const wrapDays = (width - 32) / (fontScale * (fontSize === 'large' ? 1.16 : 1)) < 238;
+  const wrapDays = (width - 32) / fontScale < 238;
 
   return (
     <View style={styles.preview}>

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ActionButton, AppHeader, AppText, Card, Screen } from '../src/components/ui';
 import { useAppStore } from '../src/store';
 import { useThemeColors } from '../src/theme';
+import { AdBanner } from '../src/components/ad-banner';
 
 export default function NotificationHistoryScreen() {
   const router = useRouter();
@@ -12,8 +13,13 @@ export default function NotificationHistoryScreen() {
   const enabledCount = Object.values(reminders).filter(Boolean).length;
 
   return (
-    <Screen contentStyle={styles.content}>
-      <AppHeader title="सूचना इतिहास" />
+    <Screen contentStyle={styles.content} masthead={
+      <AppHeader
+        variant="masthead"
+        title="सूचना इतिहास"
+        subtitle="याद रखने की पसंद और सहेजी सूचनाएँ"
+      />
+    }>
       <Card style={styles.emptyCard}>
         <View style={[styles.icon, { backgroundColor: colors.tint }]}><Bell size={23} color={colors.primary} /></View>
         <AppText size={23} serif bold>अभी कोई सूचना नहीं</AppText>
@@ -24,12 +30,13 @@ export default function NotificationHistoryScreen() {
         </View>
         <ActionButton title="याद रखने की पसंद" icon={Settings2} secondary onPress={() => router.push('/settings')} />
       </Card>
+      <AdBanner placement="notifications" />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 44, gap: 16 },
+  content: { paddingTop: 16, gap: 16 },
   emptyCard: { alignItems: 'flex-start', padding: 20, gap: 12, borderRadius: 20 },
   icon: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   status: { width: '100%', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14, gap: 2, marginTop: 8 },

@@ -6,15 +6,13 @@ import { AppText } from './ui';
 import { MoonPhaseLink } from './moon-phase-link';
 import { panchangSnapshot as panchang } from '../content/data';
 import { useThemeColors } from '../theme';
-import { useAppStore } from '../store';
 
 export function PanchangBanner() {
   const colors = useThemeColors();
   const router = useRouter();
-  const fontSize = useAppStore((state) => state.fontSize);
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 370;
-  const stacked = (width - 64) / (fontScale * (fontSize === 'large' ? 1.16 : 1)) < 195;
+  const stacked = (width - 64) / fontScale < 195;
   const shortDate = panchang.dateLabel.replace(/^[^,]+,\s*/, '');
   const openPanchang = () => router.push('/panchang');
 

@@ -41,7 +41,7 @@ function Navigation() {
   const reducedMotion = useReducedMotion();
   const segments = useSegments();
   const pathname = usePathname();
-  const hasMasthead = (segments[0] === '(tabs)' && segments.length <= 2) || pathname === '/panchang' || pathname === '/bhakti' || pathname === '/menu' || pathname === '/biography' || pathname === '/bhajan' || pathname === '/dham' || pathname.startsWith('/dham/') || pathname.startsWith('/melas/');
+  const hasMasthead = (segments[0] === '(tabs)' && segments.length <= 2) || pathname === '/panchang' || pathname === '/bhakti' || pathname === '/menu' || pathname === '/biography' || pathname === '/bhajan' || pathname === '/dham' || pathname.startsWith('/dham/') || pathname.startsWith('/melas/') || pathname === '/katha' || pathname === '/moon-gallery' || pathname === '/settings' || pathname === '/saved' || pathname === '/notifications' || pathname === '/search';
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background).catch((error) => {
@@ -86,6 +86,7 @@ function Navigation() {
         <Stack.Screen name="shabdvani/[number]" />
         <Stack.Screen name="niyam/[number]" />
         <Stack.Screen name="melas/[id]" />
+        <Stack.Screen name="deep-link" options={{ animation: reducedMotion ? 'none' : 'fade', animationDuration: fadeDuration }} />
       </Stack>
     </>
   );
@@ -106,7 +107,7 @@ function InitialOnboardingRedirect() {
   }, [hydrated]);
 
   useEffect(() => {
-    if (!hydrated || onboardingComplete || pathname === '/onboarding') return;
+    if (!hydrated || onboardingComplete || pathname === '/onboarding' || pathname === '/deep-link') return;
     router.replace('/onboarding');
   }, [hydrated, onboardingComplete, pathname, router]);
 
@@ -161,7 +162,10 @@ function AndroidBackBehavior() {
         return true;
       }
 
-      if (router.canGoBack()) return false;
+      if (router.canGoBack()) {
+        router.back();
+        return true;
+      }
       router.replace('/(tabs)');
       return true;
     });

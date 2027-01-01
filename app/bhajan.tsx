@@ -8,6 +8,7 @@ import { bhaktiItems, generalBhajans } from '../src/content/data';
 import { useAppStore } from '../src/store';
 import { useThemeColors } from '../src/theme';
 import { showActionToast } from '../src/feedback';
+import { AdBanner } from '../src/components/ad-banner';
 
 const jambhaniBhajans = bhaktiItems.filter((item) => item.type === 'bhajan' && item.id.startsWith('bhajan-'));
 export default function BhajanLibraryScreen() {
@@ -86,6 +87,7 @@ export default function BhajanLibraryScreen() {
           <AppText size={13} color={colors.muted}>दूसरा नाम लिखें या संग्रह बदलें।</AppText>
         </Card>
       )}
+      <AdBanner placement="bhajan" />
     </Screen>
   );
 }

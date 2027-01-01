@@ -1,17 +1,25 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useSegments, type Href } from 'expo-router';
-import { ArrowLeft, BookOpen, Bookmark, CalendarDays, CircleDot, House, ListChecks, Search, X, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, BookOpen, Bookmark, CalendarDays, CircleDot, House, ListChecks, Search, X, type LucideIcon } from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { ReduceMotion, interpolateColor, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { useAppStore } from '../store';
+import { useAppStore, type AppLanguage } from '../store';
+import { translate } from '../i18n';
 import { scaledFont, useThemeColors } from '../theme';
 import { HI } from '../i18n/hi';
 import { showActionToast } from '../feedback';
 
 const rootTabNames = ['index', 'shabdvani', 'jap', 'melas', 'niyam'] as const;
 const rootTabRoutes = ['/(tabs)', '/(tabs)/shabdvani', '/(tabs)/jap', '/(tabs)/melas', '/(tabs)/niyam'] as const;
+
+type ReaderTextSize = 'small' | 'medium' | 'large';
+const ReaderTextSizeContext = createContext<ReaderTextSize | null>(null);
+
+export function ReaderTextSizeProvider({ size, children }: { size: ReaderTextSize; children: ReactNode }) {
+  return <ReaderTextSizeContext.Provider value={size}>{children}</ReaderTextSizeContext.Provider>;
+}
 
 type AppTextProps = {
   children: ReactNode;
@@ -27,19 +35,33 @@ type AppTextProps = {
   accessibilityRole?: 'header';
 };
 
-export function AppText({ children, size = 16, color, serif = false, bold = false, style, ...rest }: AppTextProps) {
+function translateChildren(children: ReactNode, language: AppLanguage): ReactNode {
+  if (typeof children === 'string') return translate(children, language);
+  if (typeof children === 'number') return children;
+  if (Array.isArray(children)) {
+    if (children.every((child) => typeof child === 'string' || typeof child === 'number')) {
+      return translate(children.map(String).join(''), language);
+    }
+    return children.map((child) => translateChildren(child, language));
+  }
+  return children;
+}
+
+export function AppText({ children, size = 16, color, serif = false, bold = false, style, accessibilityLabel, ...rest }: AppTextProps) {
   const colors = useThemeColors();
-  const fontSize = useAppStore((state) => state.fontSize);
+  const language = useAppStore((state) => state.language);
+  const readerTextSize = useContext(ReaderTextSizeContext);
   return (
     <Text
       {...rest}
+      accessibilityLabel={accessibilityLabel ? translate(accessibilityLabel, language) : undefined}
       style={[
         {
           color: color ?? colors.ink,
           fontFamily: serif ? (bold ? 'NotoSerifBold' : 'NotoSerif') : (bold ? 'NotoSansBold' : 'NotoSans'),
-          fontSize: scaledFont(size, fontSize),
+          fontSize: readerTextSize ? scaledFont(size, readerTextSize) : size,
           // React Native scales both fontSize and lineHeight for system text size.
-          lineHeight: scaledFont(Math.round(size * 1.7), fontSize),
+          lineHeight: readerTextSize ? scaledFont(Math.round(size * 1.7), readerTextSize) : Math.round(size * 1.7),
           flexShrink: 1,
           minWidth: 0,
           includeFontPadding: true,
@@ -47,7 +69,7 @@ export function AppText({ children, size = 16, color, serif = false, bold = fals
         style,
       ]}
     >
-      {children}
+      {translateChildren(children, language)}
     </Text>
   );
 }
@@ -167,7 +189,7 @@ export function AppHeader({ title, subtitle, right, back = true, onBack, meta, a
         {meta}
       </View> : null}
       {toolbar}
-      {right && actionsBelow ? <View style={[styles.headerToolbar, { borderTopColor: colors.divider }]}>{right}</View> : null}
+      {right && actionsBelow ? <View style={[styles.headerToolbar, { borderTopColor: filled ? (forest ? colors.forestMuted : colors.heroLine) : colors.divider }]}>{right}</View> : null}
     </View>
   );
 }
@@ -209,12 +231,27 @@ export function Card({ children, style, tone = 'surface' }: { children: ReactNod
   return <View style={[styles.card, { backgroundColor, borderColor: tone === 'forest' ? colors.forest : colors.divider }, style]}>{children}</View>;
 }
 
-export function SectionHeading({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+export function InlineAction({ label, onPress, accessibilityLabel }: { label: string; onPress: () => void; accessibilityLabel?: string }) {
   const colors = useThemeColors();
+  const language = useAppStore((state) => state.language);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={translate(accessibilityLabel ?? label, language)}
+      onPress={onPress}
+      style={({ pressed }) => [styles.inlineAction, { backgroundColor: colors.accentTint, borderColor: colors.divider, opacity: pressed ? 0.7 : 1 }]}
+    >
+      <AppText size={13} bold color={colors.primary}>{label}</AppText>
+      <ArrowRight size={14} color={colors.primary} />
+    </Pressable>
+  );
+}
+
+export function SectionHeading({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={styles.sectionHeading}>
       <AppText size={20} bold style={{ flex: 1, minWidth: 0 }}>{title}</AppText>
-      {action && onAction ? <Pressable onPress={onAction} accessibilityRole="button" style={styles.inlineAction}><AppText size={14} bold color={colors.primary}>{action}</AppText></Pressable> : null}
+      {action && onAction ? <InlineAction label={action} onPress={onAction} /> : null}
     </View>
   );
 }
@@ -413,14 +450,15 @@ export function SearchField({ value, onChangeText, placeholder, accessibilityLab
   autoFocus?: boolean;
 }) {
   const colors = useThemeColors();
+  const language = useAppStore((state) => state.language);
   return (
     <View style={[styles.search, actionButton && styles.searchPill, { backgroundColor: colors.surface, borderColor: colors.divider }]}>
       {!actionButton ? <Search size={19} color={colors.muted} /> : null}
       <TextInput
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={translate(accessibilityLabel, language)}
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
+        placeholder={translate(placeholder, language)}
         placeholderTextColor={colors.muted}
         style={{ flex: 1, minWidth: 0, color: colors.ink, fontFamily: 'NotoSans', fontSize: 15, paddingVertical: 8 }}
         returnKeyType="search"
@@ -430,7 +468,7 @@ export function SearchField({ value, onChangeText, placeholder, accessibilityLab
       />
       {actionButton ? <Pressable
         accessibilityRole="button"
-        accessibilityLabel="सबद खोजें"
+        accessibilityLabel={translate('सबद खोजें', language)}
         onPress={onSubmitEditing}
         style={({ pressed }) => [styles.searchAction, { backgroundColor: colors.primary, opacity: pressed ? 0.75 : 1 }]}
       ><Search size={19} color={colors.onPrimary} /></Pressable> : null}
@@ -506,12 +544,14 @@ const mainTabs = [
 export function BottomNav({ active }: { active?: string }) {
   const router = useRouter();
   const colors = useThemeColors();
+  const language = useAppStore((state) => state.language);
   return (
     <View style={[styles.bottomNav, { backgroundColor: colors.surface, borderTopColor: colors.divider }]}>
       {mainTabs.map(({ title, route, icon: Icon }) => {
         const selected = active === title;
+        const translatedTitle = translate(title, language);
         return (
-          <Pressable key={title} accessibilityRole="tab" accessibilityLabel={`${title} टैब`} accessibilityState={{ selected }} onPress={() => router.replace(route)} style={styles.bottomNavItem}>
+          <Pressable key={title} accessibilityRole="tab" accessibilityLabel={language === 'en' ? `${translatedTitle} tab` : `${title} टैब`} accessibilityState={{ selected }} onPress={() => router.replace(route)} style={styles.bottomNavItem}>
             <Icon size={20} color={selected ? colors.primary : colors.muted} strokeWidth={selected ? 2.4 : 1.8} />
             <AppText size={11} bold={selected} color={selected ? colors.primary : colors.muted}>{title}</AppText>
           </Pressable>
@@ -546,7 +586,7 @@ const styles = StyleSheet.create({
   roundIcon: { borderRadius: 22 },
   card: { borderWidth: 1, borderRadius: 18, padding: 16, gap: 10 },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
-  inlineAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  inlineAction: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, borderWidth: 1, borderRadius: 22, paddingHorizontal: 11, flexShrink: 0 },
   action: { minHeight: 48, borderWidth: 1, borderRadius: 13, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   chip: { minHeight: 44, paddingHorizontal: 14, borderWidth: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   segmentedControl: { minHeight: 54, borderWidth: 1, borderRadius: 16, padding: 4, flexDirection: 'row', position: 'relative' },

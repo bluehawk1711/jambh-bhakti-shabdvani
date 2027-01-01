@@ -7,6 +7,8 @@ import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams, events } from '../../src/content/data';
 import { useThemeColors } from '../../src/theme';
 import { showActionToast } from '../../src/feedback';
+import { AdBanner } from '../../src/components/ad-banner';
+import { createDhamShareUrl } from '../../src/links/deep-links';
 
 function facilityIcon(facility: string): LucideIcon {
   if (facility.includes('हवन')) return Flame;
@@ -39,7 +41,7 @@ export default function DhamDetailScreen() {
   const archRadius = archWidth ? archWidth / 2 : 180;
   const shareDham = async () => {
     try {
-      const result = await Share.share({ message: `${dham.name} · ${dham.subtitle}, ${dham.place}\nजम्भ भक्ति` });
+      const result = await Share.share({ message: `${dham.name} · ${dham.subtitle}, ${dham.place}\n${createDhamShareUrl(dham.id)}\nजम्भ भक्ति` });
       if (result.action === Share.sharedAction) showActionToast('धाम साझा किया गया', dham.name);
     } catch {
       showActionToast('साझा नहीं हो सका', 'फिर से कोशिश करें।', 'warning');
@@ -166,6 +168,7 @@ export default function DhamDetailScreen() {
         </>
       ) : null}
 
+      <AdBanner placement="dham-detail" />
       <AppText size={11} color={colors.muted}>स्थल का सांकेतिक चित्र। मार्ग, समय और सुविधाएँ स्थानीय स्रोत से जाँचें।</AppText>
     </Screen>
   );

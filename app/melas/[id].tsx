@@ -7,6 +7,7 @@ import { events } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
 import { showActionToast } from '../../src/feedback';
+import { AdBanner } from '../../src/components/ad-banner';
 
 export default function MelaDetailScreen() {
   const router = useRouter();
@@ -103,6 +104,7 @@ export default function MelaDetailScreen() {
       <Card style={styles.noteCard}>
         <AppText size={12} color={colors.muted}>यात्रा से पहले स्थानीय आयोजक समिति से तिथि और स्थल की पुष्टि करें।</AppText>
       </Card>
+      <AdBanner placement="mela-detail" />
     </Screen>
   );
 }

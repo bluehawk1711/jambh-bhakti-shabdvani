@@ -7,6 +7,7 @@ import { DhamIllustration } from '../../src/components/dham-illustration';
 import { dhams } from '../../src/content/data';
 import { useThemeColors } from '../../src/theme';
 import { showActionToast } from '../../src/feedback';
+import { AdBanner } from '../../src/components/ad-banner';
 
 const allRegion = 'सभी धाम';
 const hindiNumber = new Intl.NumberFormat('hi-IN-u-nu-deva', { useGrouping: false });
@@ -135,7 +136,7 @@ export default function DhamDirectoryScreen() {
                 tone={searchOpen ? 'mastheadAction' : 'masthead'}
                 onPress={toggleSearch}
               />
-              <IconButton icon={Languages} label="भाषा और पढ़ने की पसंद" tone="mastheadAction" onPress={() => router.push('/onboarding')} />
+              <IconButton icon={Languages} label="भाषा और पढ़ने की पसंद" tone="mastheadAction" onPress={() => router.push('/settings')} />
             </View>
           }
           feature={
@@ -183,6 +184,7 @@ export default function DhamDirectoryScreen() {
       ) : null}
 
       <AppText size={11} color={colors.muted}>सभी चित्र प्रतीकात्मक हैं, किसी वास्तविक धाम की तस्वीर नहीं। मार्ग और परिचय सत्यापित स्रोत से जोड़े जाएँगे।</AppText>
+      <AdBanner placement="dham" />
     </Screen>
   );
 }

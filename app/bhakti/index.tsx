@@ -7,6 +7,7 @@ import { bhaktiCategories, bhaktiItems } from '../../src/content/data';
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
 import { SakhiCollection } from '../../src/components/sakhi-collection';
+import { AdBanner } from '../../src/components/ad-banner';
 
 const hindiDigits = new Intl.NumberFormat('hi-IN-u-nu-deva');
 const chipOrder = [
@@ -136,7 +137,7 @@ function BhaktiCollections({ initialCategory }: { initialCategory?: string }) {
         <Chip label={`सहेजे हुए (${hindiDigits.format(savedCount)})`} selected={savedOnly} onPress={() => setSavedOnly((value) => !value)} />
       </View>
 
-      <Pressable accessibilityRole="button" accessibilityLabel="सभी भजन पुस्तकालय खोलें" onPress={() => router.push('/bhajan')} style={({ pressed }) => [styles.libraryLink, { opacity: pressed ? 0.65 : 1 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="सभी भजन पुस्तकालय खोलें" onPress={() => router.push('/bhajan')} style={({ pressed }) => [styles.libraryLink, { backgroundColor: colors.accentTint, borderColor: colors.divider, opacity: pressed ? 0.7 : 1 }]}>
         <AppText size={13} bold color={colors.primary}>सभी भजन देखें</AppText>
         <ArrowRight size={15} color={colors.primary} />
       </Pressable>
@@ -180,6 +181,7 @@ function BhaktiCollections({ initialCategory }: { initialCategory?: string }) {
           <AppText size={13} color={colors.muted}>{savedOnly ? 'पाठ खोलकर बुकमार्क जोड़ें या दूसरी श्रेणी चुनें।' : 'दूसरी श्रेणी चुनें।'}</AppText>
         </Card>
       ) : null}
+      <AdBanner placement="bhakti" />
     </Screen>
   );
 }
@@ -201,7 +203,7 @@ const styles = StyleSheet.create({
   featurePill: { borderRadius: 16, paddingHorizontal: 11, paddingVertical: 4 },
   featureButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 6 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  libraryLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, minHeight: 44 },
+  libraryLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, minHeight: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 11 },
   entry: { padding: 10, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 16 },
   entryMain: { flex: 1, minWidth: 0, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10 },
   thumb: { width: 54, height: 54, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', flexShrink: 0 },

@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Bookmark, ChevronRight, Languages, Moon, Smartphone, Sun } from 'lucide-react-native';
+import { Bookmark, ChevronRight, Moon, Smartphone, Sun } from 'lucide-react-native';
 import { Switch } from 'panelui-native/components/switch';
 import { AnimatedSegmentedControl, AppHeader, AppText, BottomNav, Card, Chip, Divider, Screen, SectionHeading } from '../src/components/ui';
 import { useAppStore, type Appearance, type FontSize } from '../src/store';
 import { useThemeColors } from '../src/theme';
 import { ModeToggle } from '../components/ui/mode-toggle';
 import { showActionToast } from '../src/feedback';
+import { AdBanner } from '../src/components/ad-banner';
 
 const cities = ['बीकानेर', 'जोधपुर', 'नागौर', 'फलौदी', 'नई दिल्ली'];
 const reminderRows = [
@@ -26,6 +27,8 @@ export default function SettingsScreen() {
   const setAppearance = useAppStore((state) => state.setAppearance);
   const fontSize = useAppStore((state) => state.fontSize);
   const setFontSize = useAppStore((state) => state.setFontSize);
+  const language = useAppStore((state) => state.language);
+  const setLanguage = useAppStore((state) => state.setLanguage);
   const reminders = useAppStore((state) => state.reminders);
   const setReminder = useAppStore((state) => state.setReminder);
   const toggleReminderPreference = (id: string, title: string, enabled: boolean) => {
@@ -33,8 +36,36 @@ export default function SettingsScreen() {
     showActionToast(enabled ? 'याद रखने की पसंद हटाई' : 'याद रखने की पसंद सहेजी', title);
   };
 
-  return <Screen footer={<BottomNav />} contentStyle={styles.content}>
-    <AppHeader title="सेटिंग्स" />
+  return <Screen
+    footer={<BottomNav />}
+    contentStyle={styles.content}
+    masthead={
+      <AppHeader
+        variant="masthead"
+        title="सेटिंग्स"
+        subtitle="रूप, भाषा और याद रखने की पसंद"
+      />
+    }
+  >
+
+    <SectionHeading title="भाषा" />
+    <Card style={styles.group}>
+      <AppText size={12} color={colors.muted}>ऐप की भाषा चुनें। स्रोत पाठ अपनी मूल भाषा में रहेंगे।</AppText>
+      <View style={styles.chips}>
+        {(['hi', 'en'] as const).map((item) => (
+          <Chip
+            key={item}
+            label={item === 'hi' ? 'हिन्दी' : 'English'}
+            selected={language === item}
+            onPress={() => {
+              if (language === item) return;
+              setLanguage(item);
+              showActionToast('भाषा बदली गई', item === 'en' ? 'English' : 'हिन्दी', 'info');
+            }}
+          />
+        ))}
+      </View>
+    </Card>
 
     <SectionHeading title="रूप और पाठ" />
     <Card style={styles.group}>
@@ -75,19 +106,16 @@ export default function SettingsScreen() {
 
     <SectionHeading title="आपकी लाइब्रेरी" />
     <Card style={styles.links}>
-      <Pressable accessibilityRole="button" accessibilityLabel="भाषा और शुरुआती पसंद खोलें" onPress={() => router.push('/onboarding')} style={styles.linkRow}>
-        <Languages size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>भाषा और शुरुआती पसंद</AppText><AppText size={11} color={colors.muted}>हिंदी</AppText></View><ChevronRight size={18} color={colors.muted} />
-      </Pressable>
-      <Divider />
       <Pressable accessibilityRole="button" accessibilityLabel="सहेजे हुए पाठ देखें" onPress={() => router.push('/saved')} style={styles.linkRow}>
         <Bookmark size={20} color={colors.primary} /><View style={styles.flexCopy}><AppText size={15} bold>सहेजे हुए पाठ</AppText></View><ChevronRight size={18} color={colors.muted} />
       </Pressable>
     </Card>
+    <AdBanner placement="settings" />
   </Screen>;
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 14 },
+  content: { paddingTop: 16, gap: 14 },
   group: { gap: 14, borderRadius: 20 },
   flexCopy: { flex: 1, minWidth: 0 },
   modeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

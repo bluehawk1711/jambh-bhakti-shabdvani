@@ -4,7 +4,7 @@ import { useIsFocused } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ModeToggle } from '@/components/ui/mode-toggle';
-import { ActionButton, AppHeader, AppText, BookmarkAction, Card, IconButton, Screen } from './ui';
+import { ActionButton, AppHeader, AppText, BookmarkAction, Card, IconButton, ReaderTextSizeProvider, Screen } from './ui';
 import { useAppStore, type FontSize } from '../store';
 import { useThemeColors } from '../theme';
 import { showActionToast } from '../feedback';
@@ -39,6 +39,7 @@ export function ReaderLayout({
   nextLabel = 'अगला',
   presentation = 'standard',
   subtitle,
+  shareUrl,
 }: {
   headerTitle: string;
   contentTitle: string;
@@ -57,10 +58,11 @@ export function ReaderLayout({
   nextLabel?: string;
   presentation?: 'standard' | 'sabad';
   subtitle?: string;
+  shareUrl?: string;
 }) {
   const colors = useThemeColors();
   const focused = useIsFocused();
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const sabad = presentation === 'sabad';
   const fontSize = useAppStore((state) => state.fontSize);
   const setFontSize = useAppStore((state) => state.setFontSize);
@@ -84,7 +86,10 @@ export function ReaderLayout({
   const hasNavigation = Boolean(previous || next || visiblePosition);
   const shareTitle = async () => {
     try {
-      const result = await Share.share({ message: `${contentTitle}\nजम्भ भक्ति — शब्दवाणी` });
+      const message = shareUrl
+        ? `${contentTitle}\n${shareUrl}\nजम्भ भक्ति — शब्दवाणी`
+        : `${contentTitle}\nजम्भ भक्ति — शब्दवाणी`;
+      const result = await Share.share({ message });
       if (result.action === Share.sharedAction) showActionToast('साझा किया गया', contentTitle);
     } catch {
       showActionToast('साझा नहीं हो सका', 'फिर से कोशिश करें।', 'warning');
@@ -92,26 +97,30 @@ export function ReaderLayout({
   };
 
   return (
-    <SafeAreaView edges={sabad ? ['top'] : ['top', 'bottom']} style={[styles.root, { backgroundColor: sabad ? colors.heroBackground : colors.background }]}>
-      {sabad && focused ? <StatusBar style="light" /> : null}
+    <ReaderTextSizeProvider size={fontSize}>
+    <SafeAreaView edges={sabad ? ['top'] : ['bottom']} style={[styles.root, { backgroundColor: sabad ? colors.heroBackground : colors.background }]}>
+      {focused ? <StatusBar style="light" /> : null}
       {!sabad ? (
-        <AppHeader
-          title={headerTitle}
-          actionsBelow
-          inset
-          right={(
-            <View style={styles.readerActions}>
-              <View style={[styles.fontControls, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
-                <FontButton label="अक्षर छोटे करें" size={14} disabled={fontSize === 'small'} onPress={() => changeFontSize(-1)} />
-                <View style={[styles.fontDivider, { backgroundColor: colors.divider }]} />
-                <FontButton label="अक्षर बड़े करें" size={20} disabled={fontSize === 'large'} onPress={() => changeFontSize(1)} />
+        <View style={{ backgroundColor: colors.heroBackground, paddingTop: top }}>
+          <AppHeader
+            variant="masthead"
+            title={headerTitle}
+            subtitle={subtitle}
+            actionsBelow
+            right={(
+              <View style={styles.readerActions}>
+                <View style={[styles.fontControls, { backgroundColor: colors.tint, borderColor: colors.divider }]}>
+                  <FontButton label="अक्षर छोटे करें" size={14} disabled={fontSize === 'small'} onPress={() => changeFontSize(-1)} />
+                  <View style={[styles.fontDivider, { backgroundColor: colors.divider }]} />
+                  <FontButton label="अक्षर बड़े करें" size={20} disabled={fontSize === 'large'} onPress={() => changeFontSize(1)} />
+                </View>
+                <ModeToggle />
+                <BookmarkAction id={bookmarkId} tone="masthead" />
+                <IconButton icon={Share2} label="शीर्षक साझा करें" tone="mastheadSurface" onPress={shareTitle} />
               </View>
-              <ModeToggle />
-              <BookmarkAction id={bookmarkId} />
-              <IconButton icon={Share2} label="शीर्षक साझा करें" onPress={shareTitle} />
-            </View>
-          )}
-        />
+            )}
+          />
+        </View>
       ) : null}
       <ScrollView
         key={bookmarkId}
@@ -214,6 +223,7 @@ export function ReaderLayout({
         <FooterButton title={nextLabel} direction="next" round={sabad} primary disabled={!next} onPress={() => next?.()} />
       </View> : null}
     </SafeAreaView>
+    </ReaderTextSizeProvider>
   );
 }
 

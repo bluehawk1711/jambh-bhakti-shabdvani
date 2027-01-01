@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ChevronRight, Search, Share2, X } from 'lucide-react-native';
 import { bhaktiItems } from '../content/data';
 import { showActionToast } from '../feedback';
+import { createBhaktiShareUrl } from '../links/deep-links';
 import { useAppStore } from '../store';
 import { useThemeColors } from '../theme';
 import { AppHeader, AppText, BookmarkAction, BottomNav, Card, Chip, IconButton, Screen, SearchField } from './ui';
@@ -39,9 +40,9 @@ export function SakhiCollection() {
     if (searchOpen) setQuery('');
     setSearchOpen(!searchOpen);
   };
-  const shareSakhi = async (title: string) => {
+  const shareSakhi = async (id: string, title: string) => {
     try {
-      const result = await Share.share({ message: `${title}\nजाम्भाणी साखियाँ · जम्भ भक्ति` });
+      const result = await Share.share({ message: `${title}\n${createBhaktiShareUrl(id)}\nजाम्भाणी साखियाँ · जम्भ भक्ति` });
       if (result.action === Share.sharedAction) showActionToast('साखी साझा की गई', title);
     } catch {
       showActionToast('साझा नहीं हो सका', 'फिर से कोशिश करें।', 'warning');
@@ -73,7 +74,7 @@ export function SakhiCollection() {
           <AppText size={12} bold color={colors.sage}>चुनी हुई साखी</AppText>
           <View style={styles.actions}>
             <BookmarkAction id={featured.id} title={featured.title} tone="forest" />
-            <IconButton icon={Share2} label="साखी साझा करें" tone="forestAction" onPress={() => void shareSakhi(featured.displayTitle)} />
+            <IconButton icon={Share2} label="साखी साझा करें" tone="forestAction" onPress={() => void shareSakhi(featured.id, featured.displayTitle)} />
           </View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={`${featured.title} खोलें`} onPress={() => openItem(featured.id)} style={({ pressed }) => [styles.featureLink, { opacity: pressed ? 0.75 : 1 }]}>

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { BookOpen, ChevronRight, Landmark } from 'lucide-react-native';
 import { AppHeader, AppText, BottomNav, Card, Screen, SectionHeading } from '../src/components/ui';
 import { useThemeColors } from '../src/theme';
+import { AdBanner } from '../src/components/ad-banner';
 
 const milestones: Array<{ date: string; title: string; detail: string; image: ImageSourcePropType }> = [
   { date: '1508 · विक्रम संवत', title: 'अवतार', detail: 'परंपरा के अनुसार भादो वदी अष्टमी को पीपासर में जन्म।', image: require('../assets/images/pipasar-dham.jpg') },
@@ -94,6 +95,7 @@ export default function BiographyScreen() {
         </Pressable>
       </View>
 
+      <AdBanner placement="biography" />
       <AppText size={11} color={colors.muted}>चित्र प्रतीकात्मक हैं। वंश-परिचय और पड़ाव परंपरा में प्रचलित उल्लेखों पर आधारित हैं।</AppText>
     </Screen>
   );

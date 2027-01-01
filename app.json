@@ -15,11 +15,70 @@
       "package": "com.example.jambhbhaktishabdvani",
       "backgroundColor": "#FFFFFF",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#F6F0E3",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": true
+      "predictiveBackGestureEnabled": true,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/shabdvani" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/niyam" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jap" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/melas" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/panchang" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/moon-gallery" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/dham" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/bhakti" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/bhajan" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/katha" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/biography" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/search" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/saved" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/settings" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/notifications" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/menu" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/bishnoi-29-niyam-rules" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/bishnoi-calendar" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/aaj-ki-tithi" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/kal-ki-tithi" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jyotish/aaj-ka-panchang" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jyotish/kal-ka-panchang" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/aarti-evam-bhajan" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/sakhi" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/bhajan" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/bishnoi-mantra" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/katha" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/jambhoji-katha" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/samrathal-katha" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/tirth-sthal-ke-bare-mein" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/category/jambhoji-ke-bare-mein" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/about-us" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/mukti-dham-mukam" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/samrathal-dhora" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/pipasar-dham" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jangloo-dham" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/aarti-sangrah" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jambheshwar-bhagwan-ki-aarti" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jambheshwar-bhajan-aarti" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/samrathal-dhore-ka-itihas-jambheshwar-ji-se-purwakalin-bhag-1" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jambheshwar-bhagwan-shishu-avastha-samrathal-dhora-katha-bhag-3" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/gaucharan-avastha-jambheshwar-bhagwan-ki-samrathal-dhora-katha-4" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/bishnoi-panth-sthapna-tatha-samrathal-dhora-katha-bhag-5" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/raja-lunkaran-evam-mahmad-khan-tatha-samrathal-bhag-6" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jat-varg-tatha-samrathal-katha-bhag-7" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/uttar-pradeshiy-jamat-sahit-ude-ka-sambharathal-aagman-bhag-8" },
+            { "scheme": "https", "host": "jambhbhakti.com", "pathPrefix": "/jaitsi-ka-mukam-mandir-mein-aagman" }
+          ]
+        }
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -27,6 +86,13 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ],
       [
         "expo-dev-client",
         {
@@ -46,7 +112,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#FFFFFF"
+          "backgroundColor": "#F6F0E3"
         }
       ]
     ],

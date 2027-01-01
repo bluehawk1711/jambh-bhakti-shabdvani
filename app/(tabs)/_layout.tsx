@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 import { HI } from '../../src/i18n/hi';
+import { translate } from '../../src/i18n';
+import { useAppStore } from '../../src/store';
 import { AnimatedTabBar } from '../../src/components/animated-tab-bar';
 
-const tabItems = [
+const tabRoutes = [
   { name: 'index', title: HI.navigation.home },
   { name: 'shabdvani', title: HI.navigation.sabad },
   { name: 'jap', title: HI.navigation.jap },
@@ -13,6 +15,8 @@ const tabItems = [
 
 export default function TabLayout() {
   const reducedMotion = useReducedMotion();
+  const language = useAppStore((state) => state.language);
+  const tabItems = tabRoutes.map((item) => ({ ...item, title: translate(item.title, language) }));
   return (
     <Tabs
       tabBar={(props) => <AnimatedTabBar {...props} />}
@@ -26,7 +30,7 @@ export default function TabLayout() {
         <Tabs.Screen
           key={name}
           name={name}
-          options={{ title, tabBarAccessibilityLabel: `${title} टैब` }}
+          options={{ title, tabBarAccessibilityLabel: language === 'en' ? `${title} tab` : `${title} टैब` }}
         />
       ))}
     </Tabs>

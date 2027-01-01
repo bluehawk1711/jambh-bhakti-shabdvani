@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.jambhbhaktishabdvani",
+      "sha256_cert_fingerprints": [
+        "10:FF:A5:26:AE:6C:32:72:56:ED:9A:53:82:F4:A0:FE:F8:B4:F1:D2:BC:D9:A0:AE:F4:AC:93:74:36:B3:11:9A",
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+      ]
+    }
+  }
+]

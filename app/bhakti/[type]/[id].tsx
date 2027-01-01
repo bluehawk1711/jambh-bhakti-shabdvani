@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ReaderLayout, ReaderUnavailable } from '../../../src/components/reader';
 import { bhaktiItems } from '../../../src/content/data';
+import { createBhaktiShareUrl } from '../../../src/links/deep-links';
 
 export default function BhaktiReaderScreen() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function BhaktiReaderScreen() {
     contentTitle={item.title}
     eyebrow={`${item.category} · ${index + 1} / ${siblings.length}`}
     bookmarkId={item.id}
+    shareUrl={createBhaktiShareUrl(item.id)}
     source={item.author ? `रचना: ${item.author} · पूरा पाठ प्रमाणित प्रति से जोड़ा जाएगा।` : `${item.category} · पूरा पाठ प्रमाणित प्रति से जोड़ा जाएगा।`}
     previous={index > 0 ? () => router.replace(`/bhakti/${type}/${siblings[index - 1].id}`) : undefined}
     next={index >= 0 && index < siblings.length - 1 ? () => router.replace(`/bhakti/${type}/${siblings[index + 1].id}`) : undefined}

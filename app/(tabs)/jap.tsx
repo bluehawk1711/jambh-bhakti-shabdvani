@@ -12,6 +12,7 @@ import { AnimatedSegmentedControl, AppHeader, AppText, Card, IconButton, Screen 
 import { useAppStore } from '../../src/store';
 import { useThemeColors } from '../../src/theme';
 import { showActionToast } from '../../src/feedback';
+import { AdBanner } from '../../src/components/ad-banner';
 
 const hindiDigits = new Intl.NumberFormat('hi-IN-u-nu-deva', { useGrouping: false });
 const ringSize = 224;
@@ -103,7 +104,7 @@ export default function JapScreen() {
           right={
             <View style={styles.headerActions}>
               <IconButton icon={Bell} label="सूचना इतिहास" tone="masthead" onPress={() => router.push('/notifications')} />
-              <IconButton icon={Languages} label="भाषा और पढ़ने की पसंद" tone="mastheadAction" onPress={() => router.push('/onboarding')} />
+              <IconButton icon={Languages} label="भाषा और पढ़ने की पसंद" tone="mastheadAction" onPress={() => router.push('/settings')} />
             </View>
           }
           feature={
@@ -220,6 +221,7 @@ export default function JapScreen() {
         </View>
       </Card>
 
+      <AdBanner placement="jap" />
       <AppText size={11} color={colors.muted} style={styles.center}>गिनती इस डिवाइस पर सहेजी जाती है। ध्वनि बंद है।</AppText>
 
       <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>

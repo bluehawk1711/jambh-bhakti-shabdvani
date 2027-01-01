@@ -10,8 +10,8 @@ import { MoonDisc } from '../src/components/moon-disc';
 import { closestMoonPhase, moonPhaseForTithi, moonPhases } from '../src/content/moon-phases';
 import { panchangSnapshot } from '../src/content/data';
 import { useThemeColors } from '../src/theme';
-import { useAppStore } from '../src/store';
 import { showActionToast } from '../src/feedback';
+import { AdBanner } from '../src/components/ad-banner';
 
 type GalleryMode = 'phases' | 'rotate' | 'orbit';
 const referencePhase = moonPhaseForTithi(panchangSnapshot.paksha, panchangSnapshot.tithi);
@@ -21,13 +21,12 @@ export default function MoonGalleryScreen() {
   const { phase: phaseParam } = useLocalSearchParams<{ phase?: string }>();
   const colors = useThemeColors();
   const { width, fontScale } = useWindowDimensions();
-  const fontSize = useAppStore((state) => state.fontSize);
   const [mode, setMode] = useState<GalleryMode>('phases');
   const [phase, setPhase] = useState<number>(phaseParam === 'full' ? 0.5 : moonPhases[initialSelection].phase);
   const startPhase = useSharedValue(phase);
   const currentIndex = closestMoonPhase(phase);
   const current = moonPhases[currentIndex];
-  const fourColumns = width / (fontScale * (fontSize === 'large' ? 1.16 : 1)) >= 380;
+  const fourColumns = width / fontScale >= 380;
   const choose = (index: number) => {
     if (index < 0 || index >= moonPhases.length) return;
     setPhase(moonPhases[index].phase);
@@ -56,8 +55,13 @@ export default function MoonGalleryScreen() {
     });
 
   return (
-    <Screen>
-      <AppHeader title="चंद्र कला संग्रह" />
+    <Screen contentStyle={styles.content} masthead={
+      <AppHeader
+        variant="masthead"
+        title="चंद्र कला संग्रह"
+        subtitle="आठ शैक्षिक चंद्र रूप और उनका अर्थ"
+      />
+    }>
       <View>
         <AnimatedSegmentedControl label="चंद्र देखने का तरीका" value={mode} onChange={(value) => {
           setMode(value as GalleryMode);
@@ -119,6 +123,7 @@ export default function MoonGalleryScreen() {
           void Linking.openURL('https://science.nasa.gov/moon/moon-phases/').catch(() => showActionToast('लिंक नहीं खुला', 'फिर कोशिश करें।', 'warning'));
         }} style={styles.source}><AppText size={12} bold color={colors.primary}>NASA · अधिक जानें (अंग्रेज़ी)</AppText><ArrowUpRight size={15} color={colors.primary} /></Pressable>
       </Card>
+      <AdBanner placement="moon-gallery" />
     </Screen>
   );
 }
@@ -145,6 +150,7 @@ function PhaseButton({ direction, disabled, onPress }: { direction: 'previous' |
 }
 
 const styles = StyleSheet.create({
+  content: { paddingTop: 16 },
   viewer: { gap: 11, padding: 14, borderRadius: 24 },
   viewerTop: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   statusDot: { width: 7, height: 7, borderRadius: 4 },

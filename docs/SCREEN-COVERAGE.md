@@ -35,6 +35,10 @@ This map connects the 14 current mobile references in `ui/_1` through `ui/_14` t
 
 The root tab bar contains **होम · सबद · जप · मेले · नियम**. Focused readers hide it and use a sticky previous/current/next footer. The shared `AppHeader` is used across screen families. The Home moon disc is schematic, derived from the displayed paksha/tithi, and opens `/moon-gallery`; it does not claim live astronomy. Its geometry stays within React Native Web supported shapes.
 
+## Ads
+
+Banner ads use `react-native-google-mobile-ads` with Google's test App IDs (`ca-app-pub-3940256099942544~3347511713` Android, `ca-app-pub-3940256099942544~1458002511` iOS) and `TestIds.BANNER` in `src/components/ad-banner.native.tsx`. Replace the App IDs in `app.json` and add real unit IDs per placement before release monetisation. The package has native code: it needs a fresh development or release build, Expo Go does not include the ads module, and web builds skip ads. Real unit IDs per placement go in `PLACEMENT_UNIT_IDS`.
+
 ## Expo development and startup
 
 - `pnpm start` targets the custom Expo development client; `pnpm start:go` explicitly targets Expo Go.
